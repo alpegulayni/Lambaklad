@@ -134,34 +134,70 @@
 
   const createMaintenanceBlock = () => {
     const block = document.createElement("article");
-    block.className = "maintenance-card";
+    block.className = "maintenance-card maintenance-card-alert";
     block.style.gridColumn = "1 / -1";
+    block.setAttribute("role", "status");
+    block.setAttribute("aria-label", "NETUP maintenance announcement");
 
-    const heading = document.createElement("div");
-    heading.className = "maintenance-heading";
+    const top = document.createElement("div");
+    top.className = "maintenance-alert-top";
+
+    const icon = document.createElement("div");
+    icon.className = "maintenance-alert-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = "⚠";
+
+    const headingGroup = document.createElement("div");
+    headingGroup.className = "maintenance-alert-heading";
+
+    const eyebrow = document.createElement("span");
+    eyebrow.className = "maintenance-eyebrow";
+    eyebrow.textContent = "IMPORTANT ANNOUNCEMENT";
 
     const title = document.createElement("strong");
-    title.textContent = maintenance.title || `${maintenance.type || "PMS"} - Planned Maintenance`;
+    title.className = "maintenance-title";
+    title.textContent = maintenance.title || `${maintenance.type || "NETUP"} - Planned Maintenance`;
+
+    headingGroup.append(eyebrow, title);
 
     const badge = document.createElement("span");
-    badge.className = "maintenance-badge";
-    badge.textContent = maintenance.type || "PMS";
-    heading.append(title, badge);
+    badge.className = "maintenance-badge maintenance-badge-alert";
+    badge.textContent = "🔴 " + (maintenance.type || "NETUP");
+
+    top.append(icon, headingGroup, badge);
 
     const dates = document.createElement("div");
-    dates.className = "maintenance-dates";
+    dates.className = "maintenance-dates maintenance-dates-alert";
     const start = parseLocalDate(maintenance.startDate);
     const end = parseLocalDate(maintenance.endDate);
     dates.textContent = `${monthDayLabel(start)} – ${monthDayLabel(end)}, ${end.getFullYear()}`;
 
     const description = document.createElement("p");
+    description.className = "maintenance-description";
     description.textContent = maintenance.description || "No Bantay assignment during this maintenance period.";
 
-    const note = document.createElement("div");
-    note.className = "maintenance-note";
-    note.textContent = "NO BANTAY SCHEDULE · ROTATION PAUSED";
+    const details = document.createElement("div");
+    details.className = "maintenance-details";
 
-    block.append(heading, dates, description, note);
+    const noDuty = document.createElement("div");
+    noDuty.className = "maintenance-detail";
+    noDuty.innerHTML = '<span aria-hidden="true">⛔</span><span><strong>NO BANTAY</strong><small>Assignments are temporarily paused</small></span>';
+
+    const rotation = document.createElement("div");
+    rotation.className = "maintenance-detail";
+    rotation.innerHTML = '<span aria-hidden="true">🔄</span><span><strong>ROTATION PAUSED</strong><small>Groups resume after maintenance</small></span>';
+
+    const calendar = document.createElement("div");
+    calendar.className = "maintenance-detail";
+    calendar.innerHTML = '<span aria-hidden="true">📅</span><span><strong>DATE RANGE</strong><small>Maintenance dates are inclusive</small></span>';
+
+    details.append(noDuty, rotation, calendar);
+
+    const footer = document.createElement("div");
+    footer.className = "maintenance-alert-footer";
+    footer.innerHTML = '<span aria-hidden="true">🔧</span> GUFA NETUP / PLANNED MAINTENANCE';
+
+    block.append(top, dates, description, details, footer);
     return block;
   };
 

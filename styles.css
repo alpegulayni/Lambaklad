@@ -1284,3 +1284,150 @@ body {
   margin-right: auto !important;
   text-align: left !important;
 }
+
+
+/* Professional NETUP / maintenance announcement */
+.maintenance-card-alert {
+  position: relative;
+  overflow: hidden;
+  padding: 20px 22px 15px;
+  border: 1px solid #d9dee5;
+  border-top: 3px solid #b93642;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fb 100%);
+  box-shadow: 0 5px 18px rgba(24, 34, 48, .07);
+}
+.maintenance-alert-top {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.maintenance-alert-icon {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ead0d3;
+  border-radius: 10px;
+  background: #fbf1f2;
+  color: #b93642;
+  font-size: 22px;
+  font-weight: 800;
+}
+.maintenance-alert-heading {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.maintenance-eyebrow {
+  color: #a43a44;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.25px;
+}
+.maintenance-title {
+  color: #202936;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.maintenance-badge-alert {
+  padding: 6px 11px;
+  border: 1px solid #e4b9bd;
+  border-radius: 6px;
+  background: #f9eeee;
+  color: #a8323d;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .7px;
+}
+.maintenance-dates-alert {
+  margin-top: 17px;
+  color: #263343;
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 850;
+  letter-spacing: -.35px;
+}
+.maintenance-description {
+  margin: 6px 0 16px !important;
+  color: #657181 !important;
+  font-size: 12px !important;
+  line-height: 1.6 !important;
+}
+.maintenance-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.maintenance-detail {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #e3e7ec;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #b3424c;
+  font-size: 17px;
+}
+.maintenance-detail > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.maintenance-detail strong {
+  color: #303b49;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .55px;
+}
+.maintenance-detail small {
+  color: #778291;
+  font-size: 9px;
+  line-height: 1.4;
+}
+.maintenance-alert-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 11px;
+  border-top: 1px solid #e5e8ed;
+  color: #8a5660;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .9px;
+}
+@media (max-width: 640px) {
+  .maintenance-card-alert { padding: 15px 14px 13px; }
+  .maintenance-alert-icon { width: 37px; height: 37px; flex-basis: 37px; }
+  .maintenance-title { font-size: 13px; }
+  .maintenance-badge-alert { padding: 5px 8px; font-size: 8px; }
+  .maintenance-dates-alert { font-size: 20px; }
+  .maintenance-details { grid-template-columns: 1fr; gap: 7px; }
+  .maintenance-detail { padding: 9px 10px; }
+}
+
+
+/* Highlight the three NETUP information items */
+.maintenance-detail {
+  background: #fff1f2;
+  border: 1px solid #efc5c9;
+  border-top: 3px solid #c34a55;
+  border-radius: 9px;
+  box-shadow: 0 2px 7px rgba(112, 35, 43, .06);
+}
+.maintenance-detail strong {
+  color: #8f2934;
+}
+.maintenance-detail small {
+  color: #70545a;
+}
+.maintenance-detail > span:first-child {
+  color: #b93642;
+}
