@@ -134,10 +134,10 @@ window.GUFA_SCHEDULE = {
   },
   {
     "id": "M015",
-    "firstName": "Ronie",
+    "firstName": "Yves",
     "lastName": "Ampusta",
     "address": "Looc",
-    "photo": null,
+    "photo": "assets/yves_ampusta.jpg",
     "status": "Active",
     "position": "Member"
   },
@@ -324,15 +324,6 @@ window.GUFA_SCHEDULE = {
   {
     "id": "M036",
     "firstName": "Naro",
-    "lastName": "Ampusta",
-    "address": "Looc",
-    "photo": null,
-    "status": "Active",
-    "position": "Member"
-  },
-  {
-    "id": "M037",
-    "firstName": "Yves",
     "lastName": "Ampusta",
     "address": "Looc",
     "photo": null,
