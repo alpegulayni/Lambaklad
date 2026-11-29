@@ -249,29 +249,29 @@
         const text = (x, y, value, size=9, bold=false, color="0.10 0.15 0.21") => {
           ops.push(`${color} rg BT /${bold ? "F2" : "F1"} ${size} Tf 1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm (${pdfEscape(value)}) Tj ET`);
         };
-        const line = (x1,y1,x2,y2) => ops.push(`0 0 0 RG 0.75 w ${x1} ${y1} m ${x2} ${y2} l S`);
+        const line = (x1,y1,x2,y2) => ops.push(`0 0 0 RG 1.1 w ${x1} ${y1} m ${x2} ${y2} l S`);
         text(left, 805, "GUFA MEMBER MASTERLIST", 14, true, "0.09 0.15 0.22");
         text(left, 790, "GUINACOT UNITED FISHERMEN'S ASSOCIATION", 8, false, "0.34 0.40 0.47");
         if (pageIndex === 0) text(left, 770, "Attendance Date: __________________", 9, true, "0.20 0.27 0.35");
         text(500, 790, `Page ${pageIndex+1} of 4`, 8, true, "0.20 0.27 0.35");
 
-        const tableTop = 748, headerH = 25, rowH = 21;
+        const tableTop = 748, headerH = 30, rowH = 38;
         let x = left;
         ops.push(`0.11 0.16 0.22 rg ${left} ${tableTop-headerH} ${tableWidth} ${headerH} re f`);
         headers.forEach((h,i) => {
-          text(x+5, tableTop-16, h, 7.2, true, "1 1 1");
+          text(x+5, tableTop-19, h, 8.5, true, "1 1 1");
           x += colWidths[i];
         });
         line(left, tableTop-headerH, left+tableWidth, tableTop-headerH);
         pageRows.forEach((row,ri) => {
           const top = tableTop-headerH-ri*rowH;
           const bottom = top-rowH;
-          if (ri%2===1) ops.push(`0.95 0.96 0.97 rg ${left} ${bottom} ${tableWidth} ${rowH} re f`);
+          if (ri%2===1) ops.push(`0.97 0.97 0.97 rg ${left} ${bottom} ${tableWidth} ${rowH} re f`);
           x=left;
           row.forEach((value,ci) => {
             const maxChars = ci===4 || ci===5 ? 27 : (ci===0 ? 5 : 22);
             const display = ascii(value).length > maxChars ? ascii(value).slice(0,maxChars-1)+"…" : ascii(value);
-            text(x+5, bottom+7, display, 8, ci===1 || ci===0, "0.10 0.14 0.19");
+            text(x+5, bottom+14, display, 10.5, ci===1 || ci===0, "0 0 0");
             x += colWidths[ci];
           });
           line(left,bottom,left+tableWidth,bottom);
