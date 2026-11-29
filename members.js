@@ -238,21 +238,22 @@
       const pages = [];
       const pageWidth = 595.28, pageHeight = 841.89;
       const left = 40, right = 40, tableWidth = pageWidth - left - right;
-      const colWidths = [92, 88, 65, 150, 120];
-      const headers = ["LNAME", "FNAME", "STATUS", "SIGNATURE", "PROXY NAME"];
-      const rowsPerPage = Math.ceil(rows.length / 3) || 1;
+      const colWidths = [28, 82, 78, 60, 140, 127];
+      const headers = ["NO.", "LNAME", "FNAME", "STATUS", "SIGNATURE", "PROXY NAME"];
+      const rowsPerPage = Math.ceil(rows.length / 4) || 1;
 
-      for (let pageIndex = 0; pageIndex < 3; pageIndex++) {
-        const pageRows = rows.slice(pageIndex * rowsPerPage, (pageIndex + 1) * rowsPerPage);
+      for (let pageIndex = 0; pageIndex < 4; pageIndex++) {
+        const pageRows = rows.slice(pageIndex * rowsPerPage, (pageIndex + 1) * rowsPerPage)
+          .map((row, rowIndex) => [String(pageIndex * rowsPerPage + rowIndex + 1), ...row]);
         const ops = [];
         const text = (x, y, value, size=9, bold=false, color="0.10 0.15 0.21") => {
           ops.push(`${color} rg BT /${bold ? "F2" : "F1"} ${size} Tf 1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm (${pdfEscape(value)}) Tj ET`);
         };
-        const line = (x1,y1,x2,y2) => ops.push(`0.42 0.47 0.53 RG 0.45 w ${x1} ${y1} m ${x2} ${y2} l S`);
+        const line = (x1,y1,x2,y2) => ops.push(`0 0 0 RG 0.75 w ${x1} ${y1} m ${x2} ${y2} l S`);
         text(left, 805, "GUFA MEMBER MASTERLIST", 14, true, "0.09 0.15 0.22");
         text(left, 790, "GUINACOT UNITED FISHERMEN'S ASSOCIATION", 8, false, "0.34 0.40 0.47");
-        text(left, 770, "Attendance Date: __________________", 9, true, "0.20 0.27 0.35");
-        text(500, 790, `Page ${pageIndex+1} of 3`, 8, true, "0.20 0.27 0.35");
+        if (pageIndex === 0) text(left, 770, "Attendance Date: __________________", 9, true, "0.20 0.27 0.35");
+        text(500, 790, `Page ${pageIndex+1} of 4`, 8, true, "0.20 0.27 0.35");
 
         const tableTop = 748, headerH = 25, rowH = 21;
         let x = left;
@@ -268,9 +269,9 @@
           if (ri%2===1) ops.push(`0.95 0.96 0.97 rg ${left} ${bottom} ${tableWidth} ${rowH} re f`);
           x=left;
           row.forEach((value,ci) => {
-            const maxChars = ci===3 || ci===4 ? 29 : 22;
+            const maxChars = ci===4 || ci===5 ? 27 : (ci===0 ? 5 : 22);
             const display = ascii(value).length > maxChars ? ascii(value).slice(0,maxChars-1)+"…" : ascii(value);
-            text(x+5, bottom+7, display, 8, ci===0, "0.10 0.14 0.19");
+            text(x+5, bottom+7, display, 8, ci===1 || ci===0, "0.10 0.14 0.19");
             x += colWidths[ci];
           });
           line(left,bottom,left+tableWidth,bottom);

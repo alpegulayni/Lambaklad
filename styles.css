@@ -1653,3 +1653,35 @@ body {
   .members-count-actions { gap: 8px; flex-wrap: wrap; }
   .secret-pdf-export { min-height: 32px; padding: 6px 9px; }
 }
+
+
+/* Secret PDF control: stays beside the member count, revealed on hover/focus */
+.members-toolbar { justify-content: flex-start; }
+.members-count-actions { display: inline-flex; align-items: center; gap: 8px; }
+.secret-pdf-export {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  min-width: 25px;
+  height: 25px;
+  min-height: 25px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #8290a0;
+  opacity: .16;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition: opacity .18s ease, color .18s ease, border-color .18s ease, background .18s ease;
+}
+.secret-pdf-export:hover,
+.secret-pdf-export:focus-visible {
+  opacity: 1;
+  color: #45f58a;
+  border-color: #354252;
+  background: #202b38;
+  outline: none;
+}
