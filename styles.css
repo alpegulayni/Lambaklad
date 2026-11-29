@@ -1532,3 +1532,84 @@ body {
   border-top-color: #354252;
   color: #d18b94;
 }
+
+
+/* Discreet/secret masterlist PDF export control */
+.secret-pdf-export {
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #8290a0;
+  opacity: .16;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition: opacity .18s ease, color .18s ease, border-color .18s ease, background .18s ease;
+}
+.secret-pdf-export:hover,
+.secret-pdf-export:focus-visible {
+  opacity: 1;
+  color: #45f58a;
+  border-color: #354252;
+  background: #202b38;
+  outline: none;
+}
+
+
+/* Password gate for masterlist PDF export */
+.pdf-password-backdrop[hidden] { display: none !important; }
+.pdf-password-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(2, 7, 12, .78);
+  backdrop-filter: blur(7px);
+}
+.pdf-password-dialog {
+  position: relative;
+  width: min(100%, 420px);
+  padding: 30px;
+  border: 1px solid #354252;
+  border-top: 3px solid #35d879;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #1b2632, #101821);
+  color: #f4f7fb;
+  box-shadow: 0 24px 70px rgba(0,0,0,.5);
+}
+.pdf-password-close {
+  position: absolute; top: 12px; right: 15px;
+  border: 0; background: transparent; color: #aeb9c6;
+  font-size: 27px; cursor: pointer;
+}
+.pdf-password-icon {
+  display: grid; place-items: center;
+  width: 48px; height: 48px; margin-bottom: 16px;
+  border-radius: 12px; background: #173d2d; color: #45ed91;
+  font-size: 25px;
+}
+.pdf-password-dialog h2 { margin: 0 0 8px; font-size: 21px; font-weight: 800; }
+.pdf-password-dialog p { color: #b8c4d1; font-size: 14px; }
+.pdf-password-dialog label { display: block; margin: 18px 0 7px; font-size: 13px; font-weight: 700; }
+.pdf-password-dialog input {
+  width: 100%; padding: 12px 14px; border: 1px solid #435365;
+  border-radius: 9px; background: #0d151e; color: #fff;
+}
+.pdf-password-dialog input:focus { outline: 2px solid #35d879; border-color: transparent; }
+.pdf-password-error {
+  margin: 9px 0 0 !important; padding: 9px 11px; border-radius: 8px;
+  border: 1px solid #8f3842; background: #3b2028; color: #ff9ca5 !important;
+  font-weight: 700;
+}
+.pdf-password-error[hidden] { display: none !important; }
+.pdf-password-submit {
+  width: 100%; margin-top: 18px; padding: 12px;
+  border: 0; border-radius: 9px; background: #159b55;
+  color: white; font-weight: 800; cursor: pointer;
+}
+.pdf-password-submit:hover { background: #19b866; }

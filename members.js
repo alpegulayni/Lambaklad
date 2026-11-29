@@ -176,6 +176,134 @@
     });
   });
 
+
+  // Discreet masterlist PDF export. Uses the exact currently rendered row order.
+  const pdfExportButton = document.getElementById("secret-pdf-export");
+  if (pdfExportButton) {
+    const passwordModal = document.getElementById("pdf-password-modal");
+    const passwordForm = document.getElementById("pdf-password-form");
+    const passwordInput = document.getElementById("pdf-export-password");
+    const passwordError = document.getElementById("pdf-password-error");
+    const closePasswordModal = () => {
+      passwordModal.hidden = true;
+      passwordForm.reset();
+      passwordError.hidden = true;
+    };
+
+    pdfExportButton.addEventListener("click", () => {
+      passwordModal.hidden = false;
+      passwordError.hidden = true;
+      passwordInput.focus();
+    });
+    document.getElementById("pdf-password-close").addEventListener("click", closePasswordModal);
+    passwordModal.addEventListener("click", event => {
+      if (event.target === passwordModal) closePasswordModal();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !passwordModal.hidden) closePasswordModal();
+    });
+
+    passwordForm.addEventListener("submit", event => {
+      event.preventDefault();
+      if (passwordInput.value !== "gufa") {
+        passwordError.hidden = false;
+        passwordInput.setAttribute("aria-invalid", "true");
+        passwordInput.focus();
+        return;
+      }
+      passwordError.hidden = true;
+      closePasswordModal();
+      downloadMasterlistPdf();
+    });
+
+    function downloadMasterlistPdf() {
+      const JsPDF = window.jspdf?.jsPDF;
+      if (!JsPDF) {
+        window.alert("PDF export is not available. Please check your internet connection and try again.");
+        return;
+      }
+
+      const renderedRows = Array.from(tbody.querySelectorAll("tr.member-data-row"));
+      const exportRows = renderedRows.map(row => {
+        const cells = row.querySelectorAll("td");
+        return [
+          cells[0]?.textContent.trim() === "—" ? "" : cells[0]?.textContent.trim() || "",
+          cells[1]?.textContent.trim() === "—" ? "" : cells[1]?.textContent.trim() || "",
+          cells[3]?.textContent.trim() || "",
+          "",
+          ""
+        ];
+      });
+
+      const doc = new JsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const rowsPerPage = Math.ceil(exportRows.length / 3) || 1;
+      const pageTitle = "GUFA MEMBER MASTERLIST";
+      const pageSubtitle = "GUINACOT UNITED FISHERMEN'S ASSOCIATION";
+      const today = new Date().toLocaleDateString("en-PH", {
+        year: "numeric", month: "long", day: "numeric"
+      });
+
+      for (let pageIndex = 0; pageIndex < 3; pageIndex++) {
+        if (pageIndex > 0) doc.addPage();
+        const start = pageIndex * rowsPerPage;
+        const pageRows = exportRows.slice(start, start + rowsPerPage);
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(13);
+        doc.text(pageTitle, 14, 16);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8);
+        doc.text(pageSubtitle, 14, 22);
+        doc.text(`Printed: ${today}`, 196, 16, { align: "right" });
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9);
+        doc.text(`Page ${pageIndex + 1} of 3`, 196, 22, { align: "right" });
+
+        doc.autoTable({
+          startY: 29,
+          head: [["LNAME", "FNAME", "STATUS", "SIGNATURE", "PROXY NAME"]],
+          body: pageRows,
+          theme: "grid",
+          margin: { left: 14, right: 14, top: 29, bottom: 14 },
+          tableWidth: 182,
+          styles: {
+            font: "helvetica",
+            fontSize: 8,
+            textColor: [25, 35, 48],
+            lineColor: [105, 115, 125],
+            lineWidth: 0.2,
+            cellPadding: 2.1,
+            minCellHeight: 12,
+            valign: "middle",
+            overflow: "linebreak"
+          },
+          headStyles: {
+            fillColor: [29, 42, 56],
+            textColor: [255, 255, 255],
+            fontStyle: "bold",
+            halign: "center",
+            minCellHeight: 9
+          },
+          columnStyles: {
+            0: { cellWidth: 36, fontStyle: "bold" },
+            1: { cellWidth: 32 },
+            2: { cellWidth: 24, halign: "center" },
+            3: { cellWidth: 48 },
+            4: { cellWidth: 42 }
+          },
+          didDrawPage: () => {
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(7);
+            doc.setTextColor(110, 120, 130);
+            doc.text("GUFA • Member Masterlist", 14, 287);
+          }
+        });
+      }
+
+      doc.save("GUFA-Member-Masterlist.pdf");
+    }
+  }
+
   const searchControl = document.getElementById("member-search");
   if (searchControl) searchControl.addEventListener("input", render);
   ["member-status-filter", "member-address-filter"].forEach(id => {
