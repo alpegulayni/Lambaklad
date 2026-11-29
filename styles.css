@@ -1496,3 +1496,39 @@ body {
     font-size: 8px;
   }
 }
+
+
+
+/* Final NETUP announcement panel — match the existing GUFA dark theme */
+.maintenance-card-alert {
+  border: 1px solid #354252;
+  border-top: 3px solid #b93642;
+  background: linear-gradient(135deg, #1b2430 0%, #121a24 100%);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .24);
+}
+.maintenance-alert-icon {
+  border-color: #75404a;
+  background: linear-gradient(145deg, #65313e, #432832);
+  color: #ff9ba3;
+}
+.maintenance-eyebrow {
+  color: #ef7d88;
+}
+.maintenance-title {
+  color: #f4f7fb;
+}
+.maintenance-badge-alert {
+  border-color: #75404a;
+  background: #432832;
+  color: #ffb0b7;
+}
+.maintenance-dates-alert {
+  color: #ffffff;
+}
+.maintenance-description {
+  color: #bdc8d5 !important;
+}
+.maintenance-alert-footer {
+  border-top-color: #354252;
+  color: #d18b94;
+}
