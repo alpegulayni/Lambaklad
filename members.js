@@ -249,7 +249,7 @@
         const text = (x, y, value, size=9, bold=false, color="0.10 0.15 0.21") => {
           ops.push(`${color} rg BT /${bold ? "F2" : "F1"} ${size} Tf 1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm (${pdfEscape(value)}) Tj ET`);
         };
-        const line = (x1,y1,x2,y2) => ops.push(`0 0 0 RG 1.1 w ${x1} ${y1} m ${x2} ${y2} l S`);
+        const line = (x1,y1,x2,y2) => ops.push(`0 0 0 RG 1.25 w ${x1} ${y1} m ${x2} ${y2} l S`);
         text(left, 805, "GUFA MEMBER MASTERLIST", 14, true, "0.09 0.15 0.22");
         text(left, 790, "GUINACOT UNITED FISHERMEN'S ASSOCIATION", 8, false, "0.34 0.40 0.47");
         if (pageIndex === 0) text(left, 770, "Attendance Date: __________________", 9, true, "0.20 0.27 0.35");
@@ -266,7 +266,6 @@
         pageRows.forEach((row,ri) => {
           const top = tableTop-headerH-ri*rowH;
           const bottom = top-rowH;
-          if (ri%2===1) ops.push(`0.97 0.97 0.97 rg ${left} ${bottom} ${tableWidth} ${rowH} re f`);
           x=left;
           row.forEach((value,ci) => {
             const maxChars = ci===4 || ci===5 ? 27 : (ci===0 ? 5 : 22);
