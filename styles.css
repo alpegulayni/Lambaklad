@@ -1414,20 +1414,20 @@ body {
 }
 
 
-/* Highlight the three NETUP information items */
+/* Highlight the three NETUP information items using the existing dark project theme */
 .maintenance-detail {
-  background: #fff1f2;
-  border: 1px solid #efc5c9;
-  border-top: 3px solid #c34a55;
+  background: #303640;
+  border: 1px solid #4b535f;
+  border-top: 3px solid #c75a64;
   border-radius: 9px;
-  box-shadow: 0 2px 7px rgba(112, 35, 43, .06);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .16);
 }
 .maintenance-detail strong {
-  color: #8f2934;
+  color: #f0f2f5;
 }
 .maintenance-detail small {
-  color: #70545a;
+  color: #bac2cd;
 }
 .maintenance-detail > span:first-child {
-  color: #b93642;
+  color: #f08c95;
 }
