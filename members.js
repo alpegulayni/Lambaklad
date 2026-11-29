@@ -255,7 +255,7 @@
         if (pageIndex === 0) text(left, 770, "Attendance Date: __________________", 9, true, "0.20 0.27 0.35");
         text(500, 790, `Page ${pageIndex+1} of 4`, 8, true, "0.20 0.27 0.35");
 
-        const tableTop = 748, headerH = 30, rowH = 38;
+        const tableTop = 748, headerH = 30, rowH = 28;
         let x = left;
         ops.push(`0.11 0.16 0.22 rg ${left} ${tableTop-headerH} ${tableWidth} ${headerH} re f`);
         headers.forEach((h,i) => {
@@ -271,7 +271,7 @@
           row.forEach((value,ci) => {
             const maxChars = ci===4 || ci===5 ? 27 : (ci===0 ? 5 : 22);
             const display = ascii(value).length > maxChars ? ascii(value).slice(0,maxChars-1)+"…" : ascii(value);
-            text(x+5, bottom+14, display, 10.5, ci===1 || ci===0, "0 0 0");
+            text(x+5, bottom+9, display, 10, ci===1 || ci===0, "0 0 0");
             x += colWidths[ci];
           });
           line(left,bottom,left+tableWidth,bottom);
@@ -282,7 +282,7 @@
           line(xx,tableTop,xx,tableTop-headerH-pageRows.length*rowH);
         });
         line(left,tableTop,left+tableWidth,tableTop);
-        text(left, 24, "GUFA - Member Masterlist", 7, false, "0.42 0.47 0.53");
+        text(left, 18, "GUFA - Member Masterlist", 7, false, "0.42 0.47 0.53");
         pages.push(ops.join("\n"));
       }
 
