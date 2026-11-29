@@ -217,14 +217,9 @@
     });
 
     function downloadMasterlistPdf() {
-      const JsPDF = window.jspdf?.jsPDF;
-      if (!JsPDF) {
-        window.alert("PDF export is not available. Please check your internet connection and try again.");
-        return;
-      }
-
+      // Build a small, dependency-free PDF so export works even when CDNs are blocked.
       const renderedRows = Array.from(tbody.querySelectorAll("tr.member-data-row"));
-      const exportRows = renderedRows.map(row => {
+      const rows = renderedRows.map(row => {
         const cells = row.querySelectorAll("td");
         return [
           cells[0]?.textContent.trim() === "—" ? "" : cells[0]?.textContent.trim() || "",
@@ -235,72 +230,96 @@
         ];
       });
 
-      const doc = new JsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-      const rowsPerPage = Math.ceil(exportRows.length / 3) || 1;
-      const pageTitle = "GUFA MEMBER MASTERLIST";
-      const pageSubtitle = "GUINACOT UNITED FISHERMEN'S ASSOCIATION";
-      const today = new Date().toLocaleDateString("en-PH", {
-        year: "numeric", month: "long", day: "numeric"
-      });
+      const ascii = value => String(value ?? "")
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^\x20-\x7E]/g, "");
+      const pdfEscape = value => ascii(value).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+      const pages = [];
+      const pageWidth = 595.28, pageHeight = 841.89;
+      const left = 40, right = 40, tableWidth = pageWidth - left - right;
+      const colWidths = [92, 88, 65, 150, 120];
+      const headers = ["LNAME", "FNAME", "STATUS", "SIGNATURE", "PROXY NAME"];
+      const rowsPerPage = Math.ceil(rows.length / 3) || 1;
 
       for (let pageIndex = 0; pageIndex < 3; pageIndex++) {
-        if (pageIndex > 0) doc.addPage();
-        const start = pageIndex * rowsPerPage;
-        const pageRows = exportRows.slice(start, start + rowsPerPage);
+        const pageRows = rows.slice(pageIndex * rowsPerPage, (pageIndex + 1) * rowsPerPage);
+        const ops = [];
+        const text = (x, y, value, size=9, bold=false, color="0.10 0.15 0.21") => {
+          ops.push(`${color} rg BT /${bold ? "F2" : "F1"} ${size} Tf 1 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)} Tm (${pdfEscape(value)}) Tj ET`);
+        };
+        const line = (x1,y1,x2,y2) => ops.push(`0.42 0.47 0.53 RG 0.45 w ${x1} ${y1} m ${x2} ${y2} l S`);
+        text(left, 805, "GUFA MEMBER MASTERLIST", 14, true, "0.09 0.15 0.22");
+        text(left, 790, "GUINACOT UNITED FISHERMEN'S ASSOCIATION", 8, false, "0.34 0.40 0.47");
+        text(left, 770, "Attendance Date: __________________", 9, true, "0.20 0.27 0.35");
+        text(500, 790, `Page ${pageIndex+1} of 3`, 8, true, "0.20 0.27 0.35");
 
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(13);
-        doc.text(pageTitle, 14, 16);
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(8);
-        doc.text(pageSubtitle, 14, 22);
-        doc.text(`Printed: ${today}`, 196, 16, { align: "right" });
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(9);
-        doc.text(`Page ${pageIndex + 1} of 3`, 196, 22, { align: "right" });
-
-        doc.autoTable({
-          startY: 29,
-          head: [["LNAME", "FNAME", "STATUS", "SIGNATURE", "PROXY NAME"]],
-          body: pageRows,
-          theme: "grid",
-          margin: { left: 14, right: 14, top: 29, bottom: 14 },
-          tableWidth: 182,
-          styles: {
-            font: "helvetica",
-            fontSize: 8,
-            textColor: [25, 35, 48],
-            lineColor: [105, 115, 125],
-            lineWidth: 0.2,
-            cellPadding: 2.1,
-            minCellHeight: 12,
-            valign: "middle",
-            overflow: "linebreak"
-          },
-          headStyles: {
-            fillColor: [29, 42, 56],
-            textColor: [255, 255, 255],
-            fontStyle: "bold",
-            halign: "center",
-            minCellHeight: 9
-          },
-          columnStyles: {
-            0: { cellWidth: 36, fontStyle: "bold" },
-            1: { cellWidth: 32 },
-            2: { cellWidth: 24, halign: "center" },
-            3: { cellWidth: 48 },
-            4: { cellWidth: 42 }
-          },
-          didDrawPage: () => {
-            doc.setFont("helvetica", "normal");
-            doc.setFontSize(7);
-            doc.setTextColor(110, 120, 130);
-            doc.text("GUFA • Member Masterlist", 14, 287);
-          }
+        const tableTop = 748, headerH = 25, rowH = 21;
+        let x = left;
+        ops.push(`0.11 0.16 0.22 rg ${left} ${tableTop-headerH} ${tableWidth} ${headerH} re f`);
+        headers.forEach((h,i) => {
+          text(x+5, tableTop-16, h, 7.2, true, "1 1 1");
+          x += colWidths[i];
         });
+        line(left, tableTop-headerH, left+tableWidth, tableTop-headerH);
+        pageRows.forEach((row,ri) => {
+          const top = tableTop-headerH-ri*rowH;
+          const bottom = top-rowH;
+          if (ri%2===1) ops.push(`0.95 0.96 0.97 rg ${left} ${bottom} ${tableWidth} ${rowH} re f`);
+          x=left;
+          row.forEach((value,ci) => {
+            const maxChars = ci===3 || ci===4 ? 29 : 22;
+            const display = ascii(value).length > maxChars ? ascii(value).slice(0,maxChars-1)+"…" : ascii(value);
+            text(x+5, bottom+7, display, 8, ci===0, "0.10 0.14 0.19");
+            x += colWidths[ci];
+          });
+          line(left,bottom,left+tableWidth,bottom);
+        });
+        let xx=left;
+        [0,...colWidths].forEach((w,idx) => {
+          if(idx>0) xx += w;
+          line(xx,tableTop,xx,tableTop-headerH-pageRows.length*rowH);
+        });
+        line(left,tableTop,left+tableWidth,tableTop);
+        text(left, 24, "GUFA - Member Masterlist", 7, false, "0.42 0.47 0.53");
+        pages.push(ops.join("\n"));
       }
 
-      doc.save("GUFA-Member-Masterlist.pdf");
+      const objects = [];
+      const add = body => { objects.push(body); return objects.length; };
+      const catalogId = add("<< /Type /Catalog /Pages 2 0 R >>");
+      const pagesId = add("");
+      const fontRegularId = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+      const fontBoldId = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+      const pageIds = [];
+      pages.forEach(content => {
+        const stream = `<< /Length ${content.length} >>\nstream\n${content}\nendstream`;
+        const contentId = add(stream);
+        const pageId = add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /Font << /F1 ${fontRegularId} 0 R /F2 ${fontBoldId} 0 R >> >> /Contents ${contentId} 0 R >>`);
+        pageIds.push(pageId);
+      });
+      objects[pagesId-1] = `<< /Type /Pages /Kids [${pageIds.map(id=>`${id} 0 R`).join(" ")}] /Count 3 >>`;
+
+      let pdf = "%PDF-1.4\n";
+      const offsets=[0];
+      objects.forEach((obj,i) => {
+        offsets.push(pdf.length);
+        pdf += `${i+1} 0 obj\n${obj}\nendobj\n`;
+      });
+      const xrefOffset=pdf.length;
+      pdf += `xref\n0 ${objects.length+1}\n0000000000 65535 f \n`;
+      for(let i=1;i<offsets.length;i++) pdf += `${String(offsets[i]).padStart(10,"0")} 00000 n \n`;
+      pdf += `trailer\n<< /Size ${objects.length+1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+
+      const blob = new Blob([pdf], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "GUFA-Member-Masterlist.pdf";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
   }
 

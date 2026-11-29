@@ -1613,3 +1613,43 @@ body {
   color: white; font-weight: 800; cursor: pointer;
 }
 .pdf-password-submit:hover { background: #19b866; }
+
+
+/* Keep the member count and PDF export action together */
+.members-toolbar {
+  justify-content: flex-start;
+}
+.members-count-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.secret-pdf-export {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: auto;
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 1px solid #286b4a;
+  border-radius: 8px;
+  background: #123d29;
+  color: #55f29a;
+  opacity: 1;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.secret-pdf-export:hover,
+.secret-pdf-export:focus-visible {
+  border-color: #45f58a;
+  background: #185337;
+  color: #ffffff;
+  opacity: 1;
+}
+@media (max-width: 480px) {
+  .members-count-actions { gap: 8px; flex-wrap: wrap; }
+  .secret-pdf-export { min-height: 32px; padding: 6px 9px; }
+}
