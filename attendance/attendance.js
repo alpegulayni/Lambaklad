@@ -14,7 +14,7 @@
   // Default absence penalty is ₱600 per date.
   // Add only half-day dates here; those dates are charged 50% (₱300).
   // Example: "2026-11-22": "half"
-  const ATTENDANCE_DAY_TYPES = {};
+  const ATTENDANCE_DAY_TYPES = { "2026-11-30": "half" };
   const getDayPenalty = date => ATTENDANCE_DAY_TYPES[date] === "half"
     ? ABSENCE_PENALTY * 0.5
     : ABSENCE_PENALTY;
