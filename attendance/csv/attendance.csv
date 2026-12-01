@@ -1,25 +1,25 @@
 MemberID,FirstName,LastName,2026-11-20,2026-11-30
-M009,Samuel,Acedo,1,0.5
+M009,Samuel,Acedo,1,1
 M017,Henry,Acido,1,0
 M003,Archangel V.,Acierto,1,0
 M042,Jaime,Aligado,0,0
 M089,Niel,Amoguis,1,0
 M088,Noel,Amoguis,1,0
-M005,Anthony,Amoncio,1,0.5
-M020,Licarl Joseph,Amoncio,1,0.5
+M005,Anthony,Amoncio,1,1
+M020,Licarl Joseph,Amoncio,1,1
 M039,Noel,Amoncio,1,0
 M038,Serapion,Amoncio,1,0
 M040,Jessie,Amprinto,1,0
 M041,Domingo,Ampusta,1,0
 M036,Naro,Ampusta,1,0
 M043,Randy,Ampusta,1,0
-M018,Ronald,Ampusta,1,0.5
-M015,Yves,Ampusta,1,0.5
+M018,Ronald,Ampusta,1,1
+M015,Yves,Ampusta,1,1
 M045,Joelito P.,Antipuesto,1,0
 M047,Agaton,Asilo,1,0
 M012,Albano,Asilo,1,0
 M046,Francisco,Asilo,1,0
-M004,Lugresio,Asilo,0,0.5
+M004,Lugresio,Asilo,0,1
 M001,Rosalito,Asilo,1,0
 M061,Sulpicio,Asilo,0,0
 M062,Chris John,Aton,0,0
@@ -33,17 +33,17 @@ M092,Engelbert,Berou,0,0
 M066,Epimaco,Berou,1,0
 M023,Gabriel,Berou,1,0
 M093,Natividad,Berou,0,0
-M010,Victor,Berou,1,0.5
+M010,Victor,Berou,1,1
 M021,Junry A.,Bersabal,1,0
 M022,Jushua,Bersabal,1,0
 M068,Jhon Earl,Bersaluna,0,0
 M067,Jovito,Bersaluna,0,0
-M024,Benedict,Beruan,1,0.5
+M024,Benedict,Beruan,1,1
 M058,Ismael,Cachapero,1,0
 M048,Reynaldo,Cachapero,1,0
 M069,Cesar,Cadorna,0,0
 M035,Constancio,Casicas,1,0
-M049,Marlon,Casicas,1,0.5
+M049,Marlon,Casicas,1,1
 M070,Benjamin,Castulo,0,0
 M029,Jessie,Cuestas,1,0
 M071,Randel,Dahan,0,0
@@ -53,13 +53,13 @@ M072,Frimo,Dela Cruz,1,0
 M073,Frincez Kaye,Dela Peña,0,0
 M050,William,Delig,1,0
 M051,Albert,Diez,1,0
-M002,Fernando,Escleto,1,0.5
+M002,Fernando,Escleto,1,1
 M074,Hilario,Escleto,0,0
 M034,Alejandro,Escol,1,0
-M052,Roman,Escol,1,0.5
+M052,Roman,Escol,1,1
 M075,Dino,Farba,0,0
-M053,Lucino,Galabo,1,0.5
-M006,Alpe,Gulay,1,0.5
+M053,Lucino,Galabo,1,1
+M006,Alpe,Gulay,1,1
 M076,Renato,Gultiano,1,0
 M079,Edgardo,Jamisola,1,0
 M030,Eduardo,Jamisola,1,0
@@ -67,7 +67,7 @@ M019,Hommer,Jamisola,1,0
 M077,Jorge,Jamisola,1,0
 M078,Michael,Jamisola,0,0
 M031,Restituto,Jamisola,1,0
-M054,Saturnino,Jamisola,1,0.5
+M054,Saturnino,Jamisola,1,1
 M032,Eugenio,Laga,1,0
 M055,Necomedes,Macabasag,1,0
 M025,Menardo,Manapil,1,0
