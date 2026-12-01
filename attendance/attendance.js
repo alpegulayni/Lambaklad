@@ -28,6 +28,8 @@
     const toggle=dropdown.querySelector('[data-filter-action="toggle"]');
     if(toggle) toggle.textContent=selected.length===total && total>0?"Deselect all":"Select all";
   };
+  const isValidSortKey = key => key === "name" || key === "absent" || key === "penalty" ||
+    (key.startsWith("date:") && dates.includes(key.slice(5)));
   const readFilters = () => {
     const params=new URLSearchParams(location.search);
     controls.q.value=params.get("q")||"";
@@ -36,11 +38,16 @@
       controls[key].querySelectorAll('input[type="checkbox"]').forEach(input=>{input.checked=selected.has(input.value);});
       updateFilterSummary(key);
     });
+    const requestedSort=params.get("sort")||"name";
+    sortKey=isValidSortKey(requestedSort)?requestedSort:"name";
+    sortDirection=params.get("dir")==="desc"?"desc":"asc";
   };
   const syncUrl = () => {
     const url=new URL(location.href);
     const values={q:controls.q.value.trim(),status:checkedValues("status").join(","),address:checkedValues("address").join(",")};
     Object.entries(values).forEach(([key,value])=>{if(!value)url.searchParams.delete(key);else url.searchParams.set(key,value);});
+    url.searchParams.set("sort",sortKey);
+    url.searchParams.set("dir",sortDirection);
     history.replaceState({},"",url.pathname+url.search+url.hash);
   };
   ["status","address"].forEach(key=>{
