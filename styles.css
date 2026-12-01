@@ -1685,3 +1685,8 @@ body {
   background: #202b38;
   outline: none;
 }
+
+
+/* Attendance date headers: sortable dates and visible half-day marker. */
+.attendance-table .attendance-date-sort { display:flex; align-items:center; justify-content:center; gap:2px; width:100%; padding:0; }
+.attendance-table .attendance-day-type { display:block; margin-top:2px; color:#f5c46a; font-size:7px; font-weight:800; line-height:1; letter-spacing:.02em; white-space:nowrap; }
