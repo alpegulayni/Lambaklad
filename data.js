@@ -62,7 +62,7 @@ window.GUFA_SCHEDULE = {
   },
   {
     "id": "M007",
-    "firstName": "Richard Maris",
+    "firstName": "Maris/Richard",
     "lastName": "Tinampay",
     "address": "Looc",
     "photo": "assets/richard_maris_tinampay.jpg",
@@ -170,7 +170,7 @@ window.GUFA_SCHEDULE = {
   },
   {
     "id": "M019",
-    "firstName": "Homer",
+    "firstName": "Hommer",
     "lastName": "Jamisola",
     "address": "Looc",
     "photo": null,
@@ -234,7 +234,7 @@ window.GUFA_SCHEDULE = {
   {
     "id": "M026",
     "firstName": "Jayson",
-    "lastName": "Sabillaga",
+    "lastName": "Sabellaga",
     "address": "East Guinacot",
     "photo": null,
     "status": "Active",
