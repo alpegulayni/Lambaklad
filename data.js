@@ -879,7 +879,7 @@ window.GUFA_SCHEDULE = {
     enabled: true,
     type: "NETUP",
     startDate: "2026-11-19",
-    endDate: "2026-12-06",
+    endDate: "2026-12-21",
     title: "NETUP - Planned Maintenance",
     description: "No Bantay assignment during the network maintenance period."
   },
