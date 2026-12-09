@@ -127,7 +127,7 @@ window.GUFA_SCHEDULE = {
     "id": "M014",
     "firstName": "Ronel",
     "lastName": "Narisma",
-    "address": "Looc",
+    "address": "Manga",
     "photo": null,
     "status": "Active",
     "position": "Member"
@@ -484,15 +484,6 @@ window.GUFA_SCHEDULE = {
     "position": "Member"
   },
   {
-    "id": "M056",
-    "firstName": "Ronel",
-    "lastName": "Narisma",
-    "address": "Manga",
-    "photo": null,
-    "status": "Suspended",
-    "position": "Member"
-  },
-  {
     "id": "M057",
     "firstName": "Michael",
     "lastName": "Manapil",
@@ -508,15 +499,6 @@ window.GUFA_SCHEDULE = {
     "address": "Manga",
     "photo": null,
     "status": "Suspended",
-    "position": "Member"
-  },
-  {
-    "id": "M059",
-    "firstName": "Baby",
-    "lastName": "Narisma",
-    "address": "Manga",
-    "photo": null,
-    "status": "Active",
     "position": "Member"
   },
   {
