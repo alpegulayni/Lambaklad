@@ -253,7 +253,7 @@ window.GUFA_SCHEDULE = {
     "id": "M028",
     "firstName": "Domingo",
     "lastName": "Narisma",
-    "address": "Looc",
+    "address": "Manga",
     "photo": null,
     "status": "Active",
     "position": "Member"
