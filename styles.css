@@ -1781,7 +1781,7 @@ body {
 .attendance-table td.attendance-absent {
   background: #241f17 !important;
   color: #ffd28a !important;
-  box-shadow: inset 1px 0 #5b4527, inset -1px 0 #5b4527;
+  
 }
 .attendance-table td.attendance-absent .attendance-absent-value {
   color: #ffd28a !important;
@@ -1799,9 +1799,55 @@ body {
 /* Highlight the total Absent days column so the summary is easy to scan. */
 .attendance-table th.attendance-absent-header { background: #3a2d1b !important; color: #ffd28a !important; }
 .attendance-table th.attendance-absent-header .column-sort { color: inherit !important; }
-.attendance-table td.attendance-absent { background: #241f17 !important; color: #ffd28a !important; box-shadow: inset 1px 0 #5b4527, inset -1px 0 #5b4527; }
+.attendance-table td.attendance-absent { background: #241f17 !important; color: #ffd28a !important;  }
 .attendance-table td.attendance-absent .attendance-absent-value { color: #ffd28a !important; font-weight: 900; }
 @media (max-width: 767.98px) {
   .attendance-table th.attendance-absent-header { background: #3a2d1b !important; }
   .attendance-table td.attendance-absent { background: #241f17 !important; }
+}
+
+
+/* Refined attendance totals: clean edges and a coordinated penalty treatment. */
+.attendance-table td.attendance-absent {
+  box-shadow: none !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+}
+.attendance-table th.attendance-absent-header {
+  white-space: normal;
+  line-height: 1.05;
+}
+.attendance-table th.attendance-penalty-header {
+  background: #38242a !important;
+  color: #ffb4a8 !important;
+}
+.attendance-table th.attendance-penalty-header .column-sort {
+  color: inherit !important;
+}
+.attendance-table td.attendance-penalty {
+  background: #241a20 !important;
+  color: #ffb4a8 !important;
+  font-weight: 850;
+}
+.attendance-table td.attendance-penalty .attendance-penalty-value {
+  display: inline-block;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: #43252b;
+  color: #ffc0b7 !important;
+  font-size: 9px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+@media (max-width: 767.98px) {
+  .attendance-table th.attendance-absent-header {
+    white-space: normal !important;
+    line-height: 1.05 !important;
+  }
+  .attendance-table td.attendance-penalty .attendance-penalty-value {
+    padding: 2px 1px;
+    border-radius: 3px;
+    font-size: 7px !important;
+    letter-spacing: -.35px;
+  }
 }
