@@ -1770,3 +1770,12 @@ body {
   }
 }
 
+/* Highlight the total Absent days column so the summary is easy to scan. */
+.attendance-table th.attendance-absent-header { background: #3a2d1b !important; color: #ffd28a !important; }
+.attendance-table th.attendance-absent-header .column-sort { color: inherit !important; }
+.attendance-table td.attendance-absent { background: #241f17 !important; color: #ffd28a !important; box-shadow: inset 1px 0 #5b4527, inset -1px 0 #5b4527; }
+.attendance-table td.attendance-absent .attendance-absent-value { color: #ffd28a !important; font-weight: 900; }
+@media (max-width: 767.98px) {
+  .attendance-table th.attendance-absent-header { background: #3a2d1b !important; }
+  .attendance-table td.attendance-absent { background: #241f17 !important; }
+}
