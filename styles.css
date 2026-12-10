@@ -1690,3 +1690,28 @@ body {
 /* Attendance date headers: sortable dates and visible half-day marker. */
 .attendance-table .attendance-date-sort { display:flex; align-items:center; justify-content:center; gap:2px; width:100%; padding:0; }
 .attendance-table .attendance-day-type { display:block; margin-top:2px; color:#f5c46a; font-size:7px; font-weight:800; line-height:1; letter-spacing:.02em; white-space:nowrap; }
+
+/* Mobile attendance: reduce the Penalty column to roughly half its desktop width. */
+@media (max-width: 767.98px) {
+  .attendance-table th:last-child,
+  .attendance-table td.attendance-penalty {
+    width: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+    padding-left: 1px !important;
+    padding-right: 1px !important;
+  }
+  .attendance-table th:last-child {
+    font-size: 8px !important;
+    letter-spacing: 0 !important;
+    text-align: center !important;
+  }
+  .attendance-table td.attendance-penalty {
+    text-align: center !important;
+  }
+  .attendance-table td.attendance-penalty .attendance-penalty-value {
+    font-size: 8px !important;
+    letter-spacing: -.25px;
+  }
+}
+
