@@ -12,12 +12,8 @@
   let sortKey = "name", sortDirection = "asc";
   const ABSENCE_PENALTY = 600;
   // Default absence penalty is ₱600 per date.
-  // Add only half-day dates here; those dates are charged 50% (₱300).
-  // Example: "2026-11-22": "half"
-  const ATTENDANCE_DAY_TYPES = { "2026-11-30": "half", "2026-12-10": "half" };
-  const getDayPenalty = date => ATTENDANCE_DAY_TYPES[date] === "half"
-    ? ABSENCE_PENALTY * 0.5
-    : ABSENCE_PENALTY;
+  // Voluntary attendance dates are stored separately and are excluded from penalties.
+  const getDayPenalty = () => ABSENCE_PENALTY;
   const fullName = m => [m.firstName, m.lastName].filter(Boolean).join(" ");
   const displayName = m => [m.lastName, m.firstName].filter(Boolean).join(", ");
   const checkedValues = key => Array.from(controls[key].querySelectorAll('input[type="checkbox"]:checked')).map(input => input.value);
@@ -83,7 +79,7 @@
     const headers=(rows.shift()||[]).map(x=>x.trim().replace(/^\uFEFF/,""));
     return rows.filter(r=>r.some(x=>x.trim())).map(r=>Object.fromEntries(headers.map((h,i)=>[h,(r[i]||"").trim()])));
   };
-  const absent = id => dates.reduce((sum,date)=>sum+(attendance[id]?.[date]?0:(ATTENDANCE_DAY_TYPES[date] === "half" ? 0.5 : 1)),0);
+  const absent = id => dates.reduce((sum,date)=>sum+(attendance[id]?.[date]?0:1),0);
   const getPenalty = id => dates.reduce((sum,date)=>sum+(attendance[id]?.[date]?0:getDayPenalty(date)),0);
   const render = () => {
     syncUrl();
@@ -168,7 +164,7 @@ tbody.replaceChildren();
     const addSort=(label,key)=>{const th=document.createElement("th"),button=document.createElement("button");if(key==="absent")th.className="attendance-absent-header";if(key==="penalty")th.className="attendance-penalty-header";button.type="button";button.className="column-sort";button.dataset.attSort=key;button.innerHTML=key==="absent"?`Absent<br>days <span class="sort-indicator">↕</span>`:`${label} <span class="sort-indicator">↕</span>`;th.append(button);tr.append(th);};
     const addPlain=(label)=>{const th=document.createElement("th");th.textContent=label;tr.append(th);};
     addSort("Name","name");
-    dates.forEach(date=>{const d=new Date(`${date}T12:00:00`),th=document.createElement("th");th.className="attendance-date-header";const button=document.createElement("button");button.type="button";button.className="column-sort attendance-date-sort";button.dataset.attSort=`date:${date}`;button.innerHTML=`${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getDate()).padStart(2,"0")} <span class="sort-indicator">↕</span>`;if(ATTENDANCE_DAY_TYPES[date] === "half"){const badge=document.createElement("span");badge.className="attendance-day-type";badge.textContent="½ DAY";badge.title="Half-day attendance (50%)";th.append(button,badge);}else{th.append(button);}tr.append(th);});
+    dates.forEach(date=>{const d=new Date(`${date}T12:00:00`),th=document.createElement("th");th.className="attendance-date-header";const button=document.createElement("button");button.type="button";button.className="column-sort attendance-date-sort";button.dataset.attSort=`date:${date}`;button.innerHTML=`${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getDate()).padStart(2,"0")} <span class="sort-indicator">↕</span>`;th.append(button);tr.append(th);});
     addSort("Absent days","absent");addSort("Penalty","penalty");thead.replaceChildren(tr);
     thead.querySelectorAll("[data-att-sort]").forEach(button=>button.addEventListener("click",()=>{const key=button.dataset.attSort;if(sortKey===key)sortDirection=sortDirection==="asc"?"desc":"asc";else{sortKey=key;sortDirection="asc";}render();}));
     readFilters();render();
