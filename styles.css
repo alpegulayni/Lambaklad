@@ -1851,3 +1851,32 @@ body {
     letter-spacing: -.35px;
   }
 }
+
+
+/* Voluntary attendance: positive green styling for total Present days. */
+.attendance-table th.attendance-present-header {
+  background: #153d2c !important;
+  color: #8af0b2 !important;
+}
+.attendance-table th.attendance-present-header .column-sort { color: inherit !important; }
+.attendance-table td.attendance-present {
+  background: #102d22 !important;
+  color: #8af0b2 !important;
+  box-shadow: none !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+}
+.attendance-table td.attendance-present .attendance-present-value {
+  display: inline-block;
+  min-width: 22px;
+  padding: 3px 6px;
+  border: 1px solid #286b49;
+  border-radius: 6px;
+  background: #174b34;
+  color: #a5f3c2 !important;
+  font-weight: 900;
+}
+@media (max-width: 767.98px) {
+  .attendance-table th.attendance-present-header { background: #153d2c !important; }
+  .attendance-table td.attendance-present { background: #102d22 !important; }
+}
