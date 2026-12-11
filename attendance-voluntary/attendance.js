@@ -85,8 +85,8 @@
       (!addresses.length || addresses.some(value=>value==="Unassigned"?!m.address:m.address===value)));
     filtered.sort((a,b)=>{
       const dateKey=sortKey.startsWith("date:")?sortKey.slice(5):null;
-      const av=sortKey==="name"?`${a.lastName||""}, ${a.firstName||""}`:sortKey==="absent"?absent(a.id):dateKey?(attendance[a.id]?.[dateKey]?1:0):getPenalty(a.id);
-      const bv=sortKey==="name"?`${b.lastName||""}, ${b.firstName||""}`:sortKey==="absent"?absent(b.id):dateKey?(attendance[b.id]?.[dateKey]?1:0):getPenalty(b.id);
+      const av=sortKey==="name"?`${a.lastName||""}, ${a.firstName||""}`:sortKey==="absent"?absent(a.id):dateKey?(attendance[a.id]?.[dateKey]?1:0):absent(a.id);
+      const bv=sortKey==="name"?`${b.lastName||""}, ${b.firstName||""}`:sortKey==="absent"?absent(b.id):dateKey?(attendance[b.id]?.[dateKey]?1:0):absent(b.id);
       return (typeof av==="number"?av-bv:String(av).localeCompare(String(bv),undefined,{sensitivity:"base"}))*(sortDirection==="asc"?1:-1);
     });
     document.querySelectorAll("[data-att-sort]").forEach(button=>{
@@ -140,7 +140,7 @@ tbody.replaceChildren();
     const response=await fetch("csv/voluntary-attendance.csv",{cache:"no-store"});
     if(!response.ok) throw new Error(`voluntary-attendance.csv returned ${response.status}`);
     const rows=parseCsv(await response.text());
-    if(!rows.length) throw new Error("attendance.csv contains no records");
+    if(!rows.length) throw new Error("voluntary-attendance.csv contains no records");
     const headers=Object.keys(rows[0]);
     dates=headers.filter(h=>/^\d{4}-\d{2}-\d{2}$/.test(h)).sort();
     if(!dates.length) throw new Error("No attendance date columns found in CSV");
