@@ -20,7 +20,7 @@
     const toggle=dropdown.querySelector('[data-filter-action="toggle"]');
     if(toggle) toggle.textContent=selected.length===total && total>0?"Deselect all":"Select all";
   };
-  const isValidSortKey = key => key === "name" || key === "absent" ||
+  const isValidSortKey = key => key === "name" || key === "present" ||
     (key.startsWith("date:") && dates.includes(key.slice(5)));
   const readFilters = () => {
     const params=new URLSearchParams(location.search);
@@ -75,7 +75,7 @@
     const headers=(rows.shift()||[]).map(x=>x.trim().replace(/^\uFEFF/,""));
     return rows.filter(r=>r.some(x=>x.trim())).map(r=>Object.fromEntries(headers.map((h,i)=>[h,(r[i]||"").trim()])));
   };
-  const absent = id => dates.reduce((sum,date)=>sum+(attendance[id]?.[date]?0:1),0);
+  const present = id => dates.reduce((sum,date)=>sum+(attendance[id]?.[date]?1:0),0);
   
   const render = () => {
     syncUrl();
@@ -85,8 +85,8 @@
       (!addresses.length || addresses.some(value=>value==="Unassigned"?!m.address:m.address===value)));
     filtered.sort((a,b)=>{
       const dateKey=sortKey.startsWith("date:")?sortKey.slice(5):null;
-      const av=sortKey==="name"?`${a.lastName||""}, ${a.firstName||""}`:sortKey==="absent"?absent(a.id):dateKey?(attendance[a.id]?.[dateKey]?1:0):absent(a.id);
-      const bv=sortKey==="name"?`${b.lastName||""}, ${b.firstName||""}`:sortKey==="absent"?absent(b.id):dateKey?(attendance[b.id]?.[dateKey]?1:0):absent(b.id);
+      const av=sortKey==="name"?`${a.lastName||""}, ${a.firstName||""}`:sortKey==="present"?present(a.id):dateKey?(attendance[a.id]?.[dateKey]?1:0):present(a.id);
+      const bv=sortKey==="name"?`${b.lastName||""}, ${b.firstName||""}`:sortKey==="present"?present(b.id):dateKey?(attendance[b.id]?.[dateKey]?1:0):present(b.id);
       return (typeof av==="number"?av-bv:String(av).localeCompare(String(bv),undefined,{sensitivity:"base"}))*(sortDirection==="asc"?1:-1);
     });
     document.querySelectorAll("[data-att-sort]").forEach(button=>{
@@ -130,9 +130,9 @@ tbody.replaceChildren();
         mark.setAttribute("aria-label",`${fullName(member)}, ${date}: ${present?"present":"absent"}`);
         td.append(mark);tr.append(td);
       });
-      const absentDays=absent(member.id);
-      const total=document.createElement("td");total.className="attendance-absent";
-      const absentValue=document.createElement("span");absentValue.className="attendance-absent-value";absentValue.textContent=String(absentDays);total.append(absentValue);tr.append(total);
+      const presentDays=present(member.id);
+      const total=document.createElement("td");total.className="attendance-present";
+      const absentValue=document.createElement("span");absentValue.className="attendance-present-value";absentValue.textContent=String(presentDays);total.append(absentValue);tr.append(total);
       tbody.append(tr);
     });
   };
@@ -154,11 +154,11 @@ tbody.replaceChildren();
       dates.forEach(date=>attendance[id][date]=row[date]==="1" || row[date].toLowerCase()==="true");
     });
     const thead=document.querySelector(".attendance-table thead"), tr=document.createElement("tr");tr.className="day-heading";
-    const addSort=(label,key)=>{const th=document.createElement("th"),button=document.createElement("button");if(key==="absent")th.className="attendance-absent-header";button.type="button";button.className="column-sort";button.dataset.attSort=key;button.innerHTML=key==="absent"?`Absent<br>days <span class="sort-indicator">↕</span>`:`${label} <span class="sort-indicator">↕</span>`;th.append(button);tr.append(th);};
+    const addSort=(label,key)=>{const th=document.createElement("th"),button=document.createElement("button");if(key==="present")th.className="attendance-present-header";button.type="button";button.className="column-sort";button.dataset.attSort=key;button.innerHTML=key==="present"?`Present<br>days <span class="sort-indicator">↕</span>`:`${label} <span class="sort-indicator">↕</span>`;th.append(button);tr.append(th);};
     const addPlain=(label)=>{const th=document.createElement("th");th.textContent=label;tr.append(th);};
     addSort("Name","name");
     dates.forEach(date=>{const d=new Date(`${date}T12:00:00`),th=document.createElement("th");th.className="attendance-date-header";const button=document.createElement("button");button.type="button";button.className="column-sort attendance-date-sort";button.dataset.attSort=`date:${date}`;button.innerHTML=`${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getDate()).padStart(2,"0")} <span class="sort-indicator">↕</span>`;th.append(button);tr.append(th);});
-    addSort("Absent days","absent");thead.replaceChildren(tr);
+    addSort("Present days","present");thead.replaceChildren(tr);
     thead.querySelectorAll("[data-att-sort]").forEach(button=>button.addEventListener("click",()=>{const key=button.dataset.attSort;if(sortKey===key)sortDirection=sortDirection==="asc"?"desc":"asc";else{sortKey=key;sortDirection="asc";}render();}));
     readFilters();render();
   };
