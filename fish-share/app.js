@@ -1,28 +1,208 @@
 (() => {
-const c=window.GUFA_SCHEDULE,root=document.getElementById("fish-share-order");if(!c||!root)return;
-const byId=new Map(c.members.map(m=>[m.id,m])),name=m=>[m.firstName,m.lastName].filter(Boolean).join(" ");
-const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
-const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
-const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
-const maintenance=c.maintenance||{enabled:false},paused=d=>maintenance.enabled&&maintenance.startDate&&maintenance.endDate&&iso(d)>=maintenance.startDate&&iso(d)<=maintenance.endDate;
-const groupFor=date=>{const anchor=parse(c.rotationAnchor),dir=date>=anchor?1:-1;let active=0;for(let d=new Date(anchor);dir>0?d<date:d>date;d=add(d,dir))if(!paused(d))active+=dir;return ((c.rotationAnchorGroup-1+((active%c.teams.length+c.teams.length)%c.teams.length))%c.teams.length)+1};
-const person=m=>{const s=document.createElement("span");s.textContent=`${name(m)} · ${m.address||"Location not listed"}${m.position&&m.position!=="Member"?" · "+m.position:""}`;return s};
-let selectedGroup=groupFor(today());
-const controls=document.createElement("div");controls.className="fish-share-navigation";controls.setAttribute("aria-label","Navigate recipient groups");
-const prev=document.createElement("button");prev.type="button";prev.className="fish-share-nav-button";prev.textContent="← Previous";
-const status=document.createElement("span");status.className="fish-share-nav-status";status.setAttribute("aria-live","polite");
-const next=document.createElement("button");next.type="button";next.className="fish-share-nav-button";next.textContent="Next →";
-controls.append(prev,status,next);root.before(controls);
-const move=step=>{selectedGroup=((selectedGroup-1+step+c.teams.length)%c.teams.length)+1;render()};
-prev.addEventListener("click",()=>move(-1));next.addEventListener("click",()=>move(1));
-const render=()=>{let first=today();const isPaused=paused(first);while(paused(first))first=add(first,1);const scheduled=groupFor(first);
-if(!Number.isInteger(selectedGroup)||selectedGroup<1||selectedGroup>c.teams.length)selectedGroup=scheduled;
-status.textContent=`Group ${selectedGroup} of ${c.teams.length}`;
-const hero=document.createElement("div");hero.className="fish-share-current";const eyebrow=document.createElement("span");eyebrow.className="fish-share-eyebrow";eyebrow.textContent=selectedGroup===scheduled?"CURRENT FIRST RECIPIENT":"SELECTED RECIPIENT";const current=document.createElement("strong");current.textContent=`GROUP ${selectedGroup}`;const date=document.createElement("small");date.textContent=`${first.toLocaleDateString("en-US",{month:"short",day:"numeric"})}, ${first.getFullYear()} · ${selectedGroup===scheduled?"Based on the Bantay rotation":"Manually selected group"}`;hero.append(eyebrow,current,date);root.replaceChildren(hero);
-const list=document.createElement("div");list.className="fish-share-recipient-list";for(let i=0;i<c.teams.length;i++){const n=(selectedGroup-1+i)%c.teams.length+1,card=document.createElement("button");card.type="button";card.className="fish-share-recipient"+(n===selectedGroup?" is-selected":"")+(n===scheduled?" is-first":"");card.setAttribute("aria-pressed",String(n===selectedGroup));card.setAttribute("aria-label",`Select Group ${n}`);card.addEventListener("click",()=>{selectedGroup=n;render()});const top=document.createElement("div");top.className="fish-share-recipient-top";const title=document.createElement("strong");title.textContent=`Group ${n}`;const tag=document.createElement("span");tag.textContent=i===0?"ACTIVE":n===scheduled?"SCHEDULED FIRST":"NEXT IN ORDER";top.append(title,tag);const people=document.createElement("div");people.className="fish-share-people";c.teams[n-1].forEach(id=>{const m=byId.get(id);if(m)people.append(person(m))});card.append(top,people);list.append(card)}root.append(list);
-const officials=(title,ids)=>{const section=document.createElement("section");section.className="fish-share-officials";const h=document.createElement("h3");h.textContent=title;section.append(h);const people=document.createElement("div");people.className="fish-share-people";ids.forEach(id=>{const m=byId.get(id);if(m)people.append(person(m))});section.append(people);root.append(section)};
-officials("After all 9 Bantay groups · GUFA Officials",["M009","M049","M046","M038","M048"]);officials("Last recipients · Barangay Officials",["M047","M052"]);
-const note=document.createElement("p");note.className="fish-share-excluded";note.textContent="Swimmer/Pumpboat is excluded from this distribution order. Incomplete-attendance members are not displayed.";root.append(note)};
-render();document.addEventListener("visibilitychange",()=>{if(!document.hidden){const first=today();if(selectedGroup===groupFor(add(first,-1)))selectedGroup=groupFor(first);render()}});window.setInterval(render,60000);
+  const schedule = window.GUFA_SCHEDULE;
+  const root = document.getElementById("fish-share-order");
+  if (!schedule || !root) return;
+
+  const memberById = new Map(schedule.members.map(member => [member.id, member]));
+  const fullName = member => [member.firstName, member.lastName].filter(Boolean).join(" ");
+  const today = () => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  };
+  const parseDate = value => {
+    const [year, month, day] = value.split("-").map(Number);
+    return new Date(year, month - 1, day);
+  };
+  const toDateKey = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  const addDays = (date, amount) => {
+    const next = new Date(date);
+    next.setDate(next.getDate() + amount);
+    return next;
+  };
+  const maintenance = schedule.maintenance || { enabled: false };
+  const isPaused = date => maintenance.enabled && maintenance.startDate && maintenance.endDate &&
+    toDateKey(date) >= maintenance.startDate && toDateKey(date) <= maintenance.endDate;
+  const groupFor = date => {
+    const anchor = parseDate(schedule.rotationAnchor);
+    const direction = date >= anchor ? 1 : -1;
+    let activeDays = 0;
+    for (let dateCursor = new Date(anchor); direction > 0 ? dateCursor < date : dateCursor > date; dateCursor = addDays(dateCursor, direction)) {
+      if (!isPaused(dateCursor)) activeDays += direction;
+    }
+    return ((schedule.rotationAnchorGroup - 1 + ((activeDays % schedule.teams.length + schedule.teams.length) % schedule.teams.length)) % schedule.teams.length) + 1;
+  };
+
+  const dateKey = toDateKey(today());
+  const storageKey = `gufa-fish-share-attendance:${dateKey}`;
+  const readAttendance = () => {
+    try {
+      const value = JSON.parse(localStorage.getItem(storageKey) || "{}");
+      return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+    } catch {
+      return {};
+    }
+  };
+  let attendance = readAttendance();
+  let selectedGroup = groupFor(today());
+
+  const saveAttendance = () => {
+    localStorage.setItem(storageKey, JSON.stringify(attendance));
+    render();
+  };
+  const create = (tag, className, text) => {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  };
+
+  const toolbar = create("section", "fish-share-attendance-toolbar");
+  toolbar.setAttribute("aria-label", "Daily attendance controls");
+  const summary = create("div", "fish-share-attendance-summary");
+  const summaryText = create("div", "fish-share-attendance-counts");
+  const clearButton = create("button", "fish-share-clear-button", "Clear today's attendance");
+  clearButton.type = "button";
+  clearButton.addEventListener("click", () => {
+    const password = window.prompt("Enter the GUFA password to clear today's attendance:");
+    if (password === null) return;
+    if (password !== "gufa") {
+      window.alert("Incorrect password. Today's attendance was not cleared.");
+      return;
+    }
+    if (!window.confirm("Clear all Present / Absent marks saved for today? This cannot be undone.")) return;
+    localStorage.removeItem(storageKey);
+    attendance = {};
+    render();
+  });
+  summary.append(summaryText, clearButton);
+  toolbar.append(summary);
+  root.before(toolbar);
+
+  const navigation = create("div", "fish-share-navigation");
+  navigation.setAttribute("aria-label", "Navigate recipient groups");
+  const previous = create("button", "fish-share-nav-button", "← Previous");
+  previous.type = "button";
+  const navStatus = create("span", "fish-share-nav-status");
+  navStatus.setAttribute("aria-live", "polite");
+  const next = create("button", "fish-share-nav-button", "Next →");
+  next.type = "button";
+  previous.addEventListener("click", () => {
+    selectedGroup = ((selectedGroup - 2 + schedule.teams.length) % schedule.teams.length) + 1;
+    render();
+  });
+  next.addEventListener("click", () => {
+    selectedGroup = (selectedGroup % schedule.teams.length) + 1;
+    render();
+  });
+  navigation.append(previous, navStatus, next);
+  toolbar.after(navigation);
+
+  const officials = [
+    { title: "GUFA Officials", ids: ["M009", "M049", "M046", "M038", "M048"] },
+    { title: "Barangay Officials", ids: ["M047", "M052"] }
+  ];
+
+  const createMemberRow = member => {
+    const row = create("div", "fish-share-member-row");
+    const details = create("div", "fish-share-member-details");
+    details.append(create("span", "fish-share-member-name", fullName(member)));
+    const meta = [member.address, member.position && member.position !== "Member" ? member.position : ""].filter(Boolean).join(" · ");
+    if (meta) details.append(create("small", "fish-share-member-meta", meta));
+
+    const actions = create("div", "fish-share-member-actions");
+    actions.setAttribute("role", "group");
+    actions.setAttribute("aria-label", `Attendance for ${fullName(member)}`);
+    ["present", "absent"].forEach(status => {
+      const button = create("button", `fish-share-attendance-button is-${status}`);
+      button.type = "button";
+      button.dataset.status = status;
+      button.setAttribute("aria-pressed", String(attendance[member.id] === status));
+      button.setAttribute("aria-label", `Mark ${fullName(member)} ${status}`);
+      button.title = status === "present" ? "Mark Present" : "Mark Absent";
+      const icon = create("span", "fish-share-attendance-icon", status === "present" ? "✓" : "✕");
+      icon.setAttribute("aria-hidden", "true");
+      button.append(icon, document.createTextNode(status === "present" ? "Present" : "Absent"));
+      if (attendance[member.id] === status) button.classList.add("is-active");
+      button.addEventListener("click", () => {
+        attendance[member.id] = status;
+        saveAttendance();
+      });
+      actions.append(button);
+    });
+    row.append(details, actions);
+    return row;
+  };
+
+  const createMemberSection = (title, ids, className = "fish-share-officials") => {
+    const section = create("section", className);
+    const heading = create("h3", "", title);
+    section.append(heading);
+    const list = create("div", "fish-share-member-list");
+    ids.forEach(id => {
+      const member = memberById.get(id);
+      if (member) list.append(createMemberRow(member));
+    });
+    section.append(list);
+    return section;
+  };
+
+  const render = () => {
+    let firstDistributionDate = today();
+    while (isPaused(firstDistributionDate)) firstDistributionDate = addDays(firstDistributionDate, 1);
+    const scheduledGroup = groupFor(firstDistributionDate);
+    if (!Number.isInteger(selectedGroup) || selectedGroup < 1 || selectedGroup > schedule.teams.length) selectedGroup = scheduledGroup;
+
+    const allRecipientIds = schedule.teams.flat().concat(officials.flatMap(section => section.ids));
+    const presentCount = allRecipientIds.filter(id => attendance[id] === "present").length;
+    const absentCount = allRecipientIds.filter(id => attendance[id] === "absent").length;
+    const unmarkedCount = allRecipientIds.length - presentCount - absentCount;
+    summaryText.replaceChildren();
+    [
+      ["Present", presentCount, "present"],
+      ["Absent", absentCount, "absent"],
+      ["Unmarked", unmarkedCount, "unmarked"]
+    ].forEach(([label, count, type]) => {
+      const item = create("span", `fish-share-summary-item is-${type}`);
+      item.append(create("strong", "", String(count)), document.createTextNode(label));
+      summaryText.append(item);
+    });
+
+    navStatus.textContent = `Group ${selectedGroup} of ${schedule.teams.length}`;
+    const hero = create("div", "fish-share-current");
+    hero.append(
+      create("span", "fish-share-eyebrow", selectedGroup === scheduledGroup ? "CURRENT FIRST RECIPIENT" : "SELECTED RECIPIENT"),
+      create("strong", "", `GROUP ${selectedGroup}`),
+      create("small", "", `${firstDistributionDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}, ${firstDistributionDate.getFullYear()} · ${selectedGroup === scheduledGroup ? "Based on the Bantay rotation" : "Manually selected group"}`)
+    );
+
+    const list = create("div", "fish-share-recipient-list");
+    for (let offset = 0; offset < schedule.teams.length; offset++) {
+      const groupNumber = ((selectedGroup - 1 + offset) % schedule.teams.length) + 1;
+      const card = create("section", "fish-share-recipient" + (groupNumber === selectedGroup ? " is-selected" : "") + (groupNumber === scheduledGroup ? " is-first" : ""));
+      const top = create("div", "fish-share-recipient-top");
+      const select = create("button", "fish-share-group-select", `Group ${groupNumber}`);
+      select.type = "button";
+      select.setAttribute("aria-pressed", String(groupNumber === selectedGroup));
+      select.addEventListener("click", () => { selectedGroup = groupNumber; render(); });
+      const tag = create("span", "", groupNumber === scheduledGroup ? "SCHEDULED FIRST" : offset === 0 ? "SELECTED" : "NEXT IN ORDER");
+      top.append(select, tag);
+      const members = create("div", "fish-share-member-list");
+      schedule.teams[groupNumber - 1].forEach(id => {
+        const member = memberById.get(id);
+        if (member) members.append(createMemberRow(member));
+      });
+      card.append(top, members);
+      list.append(card);
+    }
+
+    root.replaceChildren(hero, list);
+    officials.forEach(section => root.append(createMemberSection(section.title, section.ids)));
+    const note = create("p", "fish-share-excluded", "Swimmer/Pumpboat is excluded from this distribution order. Incomplete-attendance members are not displayed.");
+    root.append(note);
+  };
+
+  render();
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && toDateKey(today()) !== dateKey) window.location.reload();
+  });
 })();

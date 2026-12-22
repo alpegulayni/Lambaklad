@@ -1916,3 +1916,37 @@ body {
 .fish-share-recipient.is-selected .fish-share-recipient-top span{color:#8af0b2}
 .fish-share-recipient .fish-share-people{pointer-events:none}
 @media(max-width:480px){.fish-share-navigation{gap:7px}.fish-share-nav-button{padding:8px 10px;font-size:10px}}
+
+
+/* Daily fish-share attendance controls */
+.fish-share-attendance-toolbar{margin:14px 0 8px;padding:12px 14px;border:1px solid #354252;border-radius:12px;background:#131f2b}
+.fish-share-attendance-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fish-share-attendance-counts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fish-share-summary-item{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #3a4a5c;border-radius:8px;background:#1b2937;color:#cbd5e1;font-size:10px;font-weight:800}
+.fish-share-summary-item strong{font-size:13px;color:#fff}
+.fish-share-summary-item.is-present strong{color:#8af0b2}
+.fish-share-summary-item.is-absent strong{color:#ffaaa3}
+.fish-share-summary-item.is-unmarked strong{color:#f5d58a}
+.fish-share-clear-button{padding:8px 11px;border:1px solid #78444a;border-radius:8px;background:#382329;color:#ffc1c1;font-size:10px;font-weight:850}
+.fish-share-clear-button:hover,.fish-share-clear-button:focus-visible{background:#512b32;color:#fff;outline:2px solid #d87878;outline-offset:2px}
+.fish-share-member-list{display:grid;gap:6px}
+.fish-share-member-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:8px 9px;border:1px solid #344456;border-radius:8px;background:#202b38}
+.fish-share-member-details{display:flex;flex:1 1 auto;flex-direction:column;min-width:0;gap:2px}
+.fish-share-member-name{color:#e7edf4;font-size:11px;font-weight:800;overflow-wrap:anywhere}
+.fish-share-member-meta{color:#91a4b8;font-size:9px}
+.fish-share-member-actions{display:flex;flex:0 0 auto;gap:5px}
+.fish-share-attendance-button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:76px;padding:7px 8px;border:1px solid #526174;border-radius:7px;background:#172330;color:#cbd5e1;font-size:10px;font-weight:850;cursor:pointer}
+.fish-share-attendance-button.is-present.is-active{border-color:#2f9b63;background:#123d29;color:#a5f3c2}
+.fish-share-attendance-button.is-absent.is-active{border-color:#b65c62;background:#43242b;color:#ffc0c0}
+.fish-share-attendance-icon{font-size:12px;line-height:1}
+.fish-share-attendance-button:focus-visible,.fish-share-group-select:focus-visible{outline:2px solid #8af0b2;outline-offset:2px}
+.fish-share-group-select{padding:0;border:0;background:transparent;color:#f1f5f9;font-size:12px;font-weight:900;text-align:left;cursor:pointer}
+.fish-share-recipient-top{margin-bottom:8px}
+.fish-share-officials .fish-share-member-row{background:#1d2c3a}
+@media(max-width:520px){
+ .fish-share-member-row{align-items:flex-start;flex-direction:column}
+ .fish-share-member-actions{width:100%}
+ .fish-share-attendance-button{flex:1}
+ .fish-share-attendance-summary{align-items:flex-start}
+ .fish-share-clear-button{width:100%}
+}
