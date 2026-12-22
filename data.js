@@ -409,7 +409,7 @@ window.GUFA_SCHEDULE = {
     "address": "Looc",
     "photo": null,
     "status": "Active",
-    "position": "Member"
+    "position": "Barangay Official"
   },
   {
     "id": "M048",
@@ -454,7 +454,7 @@ window.GUFA_SCHEDULE = {
     "address": "Manga",
     "photo": null,
     "status": "Active",
-    "position": "Member"
+    "position": "Barangay Official"
   },
   {
     "id": "M053",
