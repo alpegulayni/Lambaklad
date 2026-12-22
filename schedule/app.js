@@ -266,94 +266,14 @@
   };
 
 
-  // Fish-share distribution follows the live Bantay rotation, then GUFA and Barangay officials.
-  const renderFishShareOrder = () => {
-    const today = localToday();
-    let firstDutyDate = new Date(today);
-    // Maintenance pauses Bantay duty; start with the next active scheduled group.
-    while (isMaintenanceDate(firstDutyDate)) firstDutyDate = addDays(firstDutyDate, 1);
-    const firstGroup = getGroupNumber(firstDutyDate);
-    const container = document.getElementById("fish-share-order");
-    if (!container) return;
-    container.replaceChildren();
-
-    const heading = document.createElement("div");
-    heading.className = "fish-share-current";
-    const eyebrow = document.createElement("span");
-    eyebrow.className = "fish-share-eyebrow";
-    eyebrow.textContent = isMaintenanceDate(today) ? "NEXT SCHEDULED RECIPIENT" : "FIRST RECIPIENT";
-    const current = document.createElement("strong");
-    current.textContent = `GROUP ${firstGroup}`;
-    const detail = document.createElement("small");
-    detail.textContent = `${monthDayLabel(firstDutyDate)}, ${firstDutyDate.getFullYear()} • Follows the Bantay rotation`;
-    heading.append(eyebrow, current, detail);
-    container.append(heading);
-
-    const groupList = document.createElement("div");
-    groupList.className = "fish-share-recipient-list";
-    for (let offset = 0; offset < config.teams.length; offset++) {
-      const groupNumber = ((firstGroup - 1 + offset) % config.teams.length) + 1;
-      const item = document.createElement("article");
-      item.className = `fish-share-recipient${offset === 0 ? " is-first" : ""}`;
-      const top = document.createElement("div");
-      top.className = "fish-share-recipient-top";
-      const title = document.createElement("strong");
-      title.textContent = ` ${offset + 1}. Group ${groupNumber}`;
-      const tag = document.createElement("span");
-      tag.textContent = offset === 0 ? "FIRST" : "IN ROTATION";
-      top.append(title, tag);
-      const people = document.createElement("div");
-      people.className = "fish-share-people";
-      config.teams[groupNumber - 1].forEach(id => {
-        const member = membersById.get(id);
-        if (!member) return;
-        const person = document.createElement("span");
-        person.textContent = `${[member.firstName, member.lastName].filter(Boolean).join(" ")} · ${member.address || "Location not listed"}`;
-        people.append(person);
-      });
-      item.append(top, people);
-      groupList.append(item);
-    }
-    container.append(groupList);
-
-    const appendOfficials = (titleText, ids, className) => {
-      const section = document.createElement("section");
-      section.className = "fish-share-officials";
-      const title = document.createElement("h3");
-      title.textContent = titleText;
-      section.append(title);
-      const people = document.createElement("div");
-      people.className = "fish-share-people";
-      ids.forEach(id => {
-        const member = membersById.get(id);
-        if (!member) return;
-        const person = document.createElement("span");
-        const position = member.position && member.position !== "Member" ? ` · ${member.position}` : "";
-        person.textContent = `${[member.firstName, member.lastName].filter(Boolean).join(" ")} · ${member.address || "Location not listed"}${position}`;
-        people.append(person);
-      });
-      section.append(people);
-      container.append(section);
-    };
-
-    appendOfficials("After all 9 Bantay groups · GUFA Officials", ["M009", "M049", "M046", "M038", "M048"], "gufa");
-    appendOfficials("Last recipients · Barangay Officials", ["M047", "M052"], "barangay");
-
-    const excluded = document.createElement("p");
-    excluded.className = "fish-share-excluded";
-    excluded.textContent = "Swimmer/Pumpboat category is not included in this fish-share distribution order.";
-    container.append(excluded);
-  };
-
   renderSchedule();
-  renderFishShareOrder();
 
   // Re-check when the browser tab becomes active, so a page left open overnight
   // updates to the new local date without requiring a manual refresh.
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) { renderSchedule(); renderFishShareOrder(); }
+    if (!document.hidden) renderSchedule();
   });
 
   // Also check periodically in case the page remains open across midnight.
-  window.setInterval(() => { renderSchedule(); renderFishShareOrder(); }, 60 * 1000);
+  window.setInterval(renderSchedule, 60 * 1000);
 })();
