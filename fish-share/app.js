@@ -342,9 +342,9 @@
       content.push(hero);
     }
 
-    const list = create("div", "fish-share-recipient-list");
     orderedItems.forEach(item => {
       if (item.type === "group") {
+        const list = create("div", "fish-share-recipient-list");
         const groupNumber = item.groupNumber;
         const card = create("section", "fish-share-recipient" + (groupNumber === selectedGroup ? " is-selected" : "") + (groupNumber === scheduledGroup ? " is-first" : ""));
         const top = create("div", "fish-share-recipient-top");
@@ -358,11 +358,11 @@
         item.matchingIds.forEach(id => members.append(createMemberRow(memberById.get(id))));
         card.append(top, members);
         list.append(card);
+        content.push(list);
       } else {
         content.push(createMemberSection(item.title, item.matchingIds));
       }
     });
-    if (list.children.length) content.unshift(list);
     if (memberSearchQuery && resultCount === 0) {
       content.push(create("p", "fish-share-search-empty", `No members found for “${searchInput.value.trim()}”. Try another name.`));
     }
