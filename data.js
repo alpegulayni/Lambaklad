@@ -418,7 +418,7 @@ globalThis.GUFA_SCHEDULE = {
     "address": "East Guinacot",
     "photo": null,
     "status": "Active",
-    "position": "Member"
+    "position": "Secretary"
   },
   {
     "id": "M049",
