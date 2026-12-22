@@ -1956,7 +1956,24 @@ body {
 .fish-share-lock-control{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:7px 11px;border:1px solid #8a6b36;border-radius:8px;background:#302819;color:#f5d58a;font-size:11px;font-weight:850;cursor:pointer;user-select:none}
 .fish-share-lock-checkbox{width:16px;height:16px;margin:0;accent-color:#d5a441;cursor:pointer}
 .fish-share-lock-label{white-space:nowrap}
-.fish-share-attendance-button:disabled,.fish-share-clear-button:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.45)}
 .fish-share-attendance-toolbar.is-locked{border-color:#8a6b36;background:#211e19}
 .fish-share-attendance-toolbar.is-locked .fish-share-lock-control{border-color:#d5a441;background:#4a371b;color:#ffe2a3}
 .fish-share-locked-notice{margin:0 0 12px;padding:10px 12px;border:1px solid #8a6b36;border-radius:8px;background:#302819;color:#ffe2a3;font-size:11px;font-weight:800}
+
+
+/* Bootstrap confirmation dialogs styled to match the existing GUFA dark UI. */
+.fish-share-modal .modal-content{border:1px solid #405267;border-top:3px solid #45f58a;border-radius:14px;background:linear-gradient(145deg,#1b2632,#101821);color:#f1f5f9;box-shadow:0 24px 70px rgba(0,0,0,.5)}
+.fish-share-modal .modal-header{border-bottom:1px solid #354252}
+.fish-share-modal .modal-title{color:#f1f5f9;font-size:17px;font-weight:850}
+.fish-share-modal .modal-body{color:#cbd5e1;font-size:13px}
+.fish-share-modal .modal-footer{border-top:1px solid #354252}
+.fish-share-modal-message{margin:0 0 14px;color:#cbd5e1;line-height:1.55}
+.fish-share-modal .form-label{color:#e7edf4;font-size:12px;font-weight:800}
+.fish-share-modal-input{border:1px solid #435365;background:#0d151e;color:#fff}
+.fish-share-modal-input:focus{border-color:#45f58a;background:#0d151e;color:#fff;box-shadow:0 0 0 .2rem rgba(69,245,138,.16)}
+.fish-share-modal-error{margin:12px 0 0;padding:9px 11px;font-size:12px}
+.fish-share-modal-error[hidden]{display:none!important}
+.fish-share-modal .btn-success{border-color:#159b55;background:#159b55;font-weight:800}
+.fish-share-modal .btn-danger{font-weight:800}
+.fish-share-modal .btn-outline-light{font-weight:750}
+.modal-backdrop.show{opacity:.78}
