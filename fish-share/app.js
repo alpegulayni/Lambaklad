@@ -34,6 +34,8 @@
 
   const dateKey = toDateKey(today());
   const storageKey = `gufa-fish-share-attendance:${dateKey}`;
+  const lockStorageKey = `gufa-fish-share-attendance-locked:${dateKey}`;
+  let isLocked = localStorage.getItem(lockStorageKey) === "true";
   const readAttendance = () => {
     try {
       const value = JSON.parse(localStorage.getItem(storageKey) || "{}");
@@ -60,9 +62,21 @@
   toolbar.setAttribute("aria-label", "Daily attendance controls");
   const summary = create("div", "fish-share-attendance-summary");
   const summaryText = create("div", "fish-share-attendance-counts");
+  const lockControl = create("label", "fish-share-lock-control");
+  const lockCheckbox = create("input", "fish-share-lock-checkbox");
+  lockCheckbox.type = "checkbox";
+  lockCheckbox.checked = isLocked;
+  const lockLabel = create("span", "fish-share-lock-label", "Lock attendance");
+  lockControl.append(lockCheckbox, lockLabel);
+  lockCheckbox.addEventListener("change", () => {
+    isLocked = lockCheckbox.checked;
+    localStorage.setItem(lockStorageKey, String(isLocked));
+    render();
+  });
   const clearButton = create("button", "fish-share-clear-button", "Clear today's attendance");
   clearButton.type = "button";
   clearButton.addEventListener("click", () => {
+    if (isLocked) return;
     const password = window.prompt("Enter the GUFA password to clear today's attendance:");
     if (password === null) return;
     if (password !== "gufa") {
@@ -74,7 +88,7 @@
     attendance = {};
     render();
   });
-  summary.append(summaryText, clearButton);
+  summary.append(summaryText, lockControl, clearButton);
   toolbar.append(summary);
   root.before(toolbar);
 
@@ -123,7 +137,10 @@
       icon.setAttribute("aria-hidden", "true");
       button.append(icon, document.createTextNode(status === "present" ? "Present" : "Absent"));
       if (attendance[member.id] === status) button.classList.add("is-active");
+      button.disabled = isLocked;
+      if (isLocked) button.title = "Attendance is locked. Uncheck Lock attendance to make changes.";
       button.addEventListener("click", () => {
+        if (isLocked) return;
         attendance[member.id] = status;
         saveAttendance();
       });
@@ -157,6 +174,11 @@
     const absentCount = allRecipientIds.filter(id => attendance[id] === "absent").length;
     const unmarkedCount = allRecipientIds.length - presentCount - absentCount;
     summaryText.replaceChildren();
+    clearButton.disabled = isLocked;
+    clearButton.title = isLocked ? "Unlock attendance before clearing today's marks." : "Clear today's attendance";
+    lockCheckbox.checked = isLocked;
+    lockLabel.textContent = isLocked ? "Attendance locked" : "Lock attendance";
+    toolbar.classList.toggle("is-locked", isLocked);
     [
       ["Present", presentCount, "present"],
       ["Absent", absentCount, "absent"],
@@ -197,6 +219,11 @@
 
     root.replaceChildren(hero, list);
     officials.forEach(section => root.append(createMemberSection(section.title, section.ids)));
+    if (isLocked) {
+      const lockedNotice = create("div", "fish-share-locked-notice", "🔒 Attendance is locked. Present / Absent marks and clearing are disabled. Uncheck the lock above to make changes.");
+      lockedNotice.setAttribute("role", "status");
+      root.prepend(lockedNotice);
+    }
     const note = create("p", "fish-share-excluded", "Swimmer/Pumpboat is excluded from this distribution order. Incomplete-attendance members are not displayed.");
     root.append(note);
   };
