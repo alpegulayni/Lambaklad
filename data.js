@@ -811,11 +811,68 @@ window.GUFA_SCHEDULE = {
 
   // Bantay group assignments reference member IDs from the masterlist.
   teams: [
-  [
-    "M001",
-    "M002",
-    "M003",
-    "M004"
+    [
+      "M005",
+      "M006",
+      "M013",
+      "M018"
+    ],
+    [
+      "M020",
+      "M036",
+      "M019",
+      "M008"
+    ],
+    [
+      "M015",
+      "M003",
+      "M007",
+      "M035"
+    ],
+    [
+      "M016",
+      "M024",
+      "M027",
+      "M043"
+    ],
+    [
+      "M045",
+      "M053",
+      "M054",
+      "M014"
+    ],
+    [
+      "M021",
+      "M022",
+      "M030",
+      "M031"
+    ],
+    [
+      "M032",
+      "M028",
+      "M023",
+      "M029"
+    ],
+    [
+      "M039",
+      "M040",
+      "M010",
+      "M026",
+      "M051"
+    ],
+    [
+      "M001",
+      "M002",
+      "M017",
+      "M004"
+    ],
+    [
+      "M011",
+      "M012",
+      "M025",
+      "M034",
+      "M057"
+    ]
   ],
   [
     "M005",
@@ -868,7 +925,7 @@ window.GUFA_SCHEDULE = {
 ],
 
   // Rotation anchor: October 21, 2026 = Group 1.
-  // The group advances by one every day and repeats after all 9 groups.
+  // The group advances by one every day and repeats after all 10 groups.
   rotationAnchor: "2026-10-21",
   rotationAnchorGroup: 1,
 
