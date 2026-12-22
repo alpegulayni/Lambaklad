@@ -114,7 +114,9 @@
       if (member.photo) {
         avatar = document.createElement("img");
         avatar.className = "avatar";
-        avatar.src = member.photo;
+        // Member photo paths are stored relative to the repository root (data.js),
+        // while this script runs from /schedule/. Resolve them from the schedule page's parent.
+        avatar.src = new URL(`../${member.photo.replace(/^\\/+/, "")}`, window.location.href).href;
         avatar.alt = `${[member.firstName, member.lastName].filter(Boolean).join(" ")} profile`;
         avatar.onerror = () => avatar.replaceWith(createDefaultAvatar());
       } else {
