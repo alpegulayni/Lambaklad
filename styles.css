@@ -1881,22 +1881,10 @@ body {
   .attendance-table td.attendance-present { background: #102d22 !important; }
 }
 
-
-/* Fish-share distribution order — coordinated with the Bantay schedule theme. */
-.fish-share-section {
-  margin-top: 22px;
-  padding: 18px;
-  border: 1px solid #354252;
-  border-radius: 16px;
-  background: linear-gradient(145deg, #151f2b, #101923);
-}
-.fish-share-section-heading {
-  display:flex; align-items:flex-start; justify-content:space-between; gap:16px;
-  padding-bottom:15px; border-bottom:1px solid #2d3b4a;
-}
-.fish-share-kicker,.fish-share-eyebrow {
-  display:block; color:#8fa4b8; font-size:9px; font-weight:900; letter-spacing:1px;
-}
+/* Fish-share distribution page. */
+.fish-share-section { margin-top:22px; padding:18px; border:1px solid #354252; border-radius:16px; background:linear-gradient(145deg,#151f2b,#101923); }
+.fish-share-section-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding-bottom:15px; border-bottom:1px solid #2d3b4a; }
+.fish-share-kicker,.fish-share-eyebrow { display:block; color:#8fa4b8; font-size:9px; font-weight:900; letter-spacing:1px; }
 .fish-share-section-heading h2 { margin:5px 0 6px; color:var(--green); font-size:clamp(17px,2.2vw,22px); font-weight:900; }
 .fish-share-section-heading p { max-width:700px; margin:0; color:#b6c3d1; font-size:12px; line-height:1.5; }
 .fish-share-total { flex:0 0 auto; padding:6px 9px; border:1px solid #286b49; border-radius:8px; background:#123d29; color:#a5f3c2; font-size:10px; font-weight:850; }
@@ -1915,9 +1903,4 @@ body {
 .fish-share-officials { margin-top:12px; padding:13px; border:1px solid #3a5064; border-radius:10px; background:#182635; }
 .fish-share-officials h3 { margin:0 0 9px; color:#9fc7ed; font-size:12px; font-weight:900; }
 .fish-share-excluded { margin:12px 0 0; color:#93a1af; font-size:10px; }
-@media(max-width:700px) {
-  .fish-share-section { padding:13px; }
-  .fish-share-section-heading { flex-direction:column; }
-  .fish-share-recipient-list { grid-template-columns:1fr; }
-  .fish-share-people { grid-template-columns:1fr; }
-}
+@media(max-width:700px){.fish-share-section{padding:13px}.fish-share-section-heading{flex-direction:column}.fish-share-recipient-list,.fish-share-people{grid-template-columns:1fr}}
