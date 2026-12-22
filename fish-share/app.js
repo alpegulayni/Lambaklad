@@ -92,11 +92,15 @@
     button.addEventListener("click", onClick);
     return button;
   };
-  const showLockedMessage = () => {
-    const message = create("p", "fish-share-modal-message", "Attendance is currently locked. Uncheck “Lock attendance” above before changing any Present / Absent marks or clearing today's attendance.");
-    showModal("Attendance is locked", message, [
-      modalButton("OK", "btn btn-success", () => attendanceModal?.hide())
-    ]);
+  const lockToast = create("div", "fish-share-lock-toast");
+  lockToast.setAttribute("role", "status");
+  lockToast.setAttribute("aria-live", "polite");
+  let lockToastTimer;
+  const showLockToast = () => {
+    lockToast.textContent = "🔒 Attendance is locked. Unlock it above to make changes.";
+    lockToast.classList.add("is-visible");
+    window.clearTimeout(lockToastTimer);
+    lockToastTimer = window.setTimeout(() => lockToast.classList.remove("is-visible"), 2400);
   };
 
   const toolbar = create("section", "fish-share-attendance-toolbar");
@@ -126,7 +130,7 @@
   clearButton.type = "button";
   clearButton.addEventListener("click", () => {
     if (isLocked) {
-      showLockedMessage();
+      showLockToast();
       return;
     }
     const content = create("div", "fish-share-clear-dialog");
@@ -161,6 +165,7 @@
   summary.append(summaryText, lockControl, clearButton);
   toolbar.append(summary);
   root.before(toolbar);
+  toolbar.after(lockToast);
 
   const officials = [
     { title: "GUFA Officials", ids: ["M009", "M049", "M046", "M038", "M048"] },
@@ -240,7 +245,7 @@
       if (isLocked) button.title = "Attendance is locked. Uncheck Lock attendance to make changes.";
       button.addEventListener("click", () => {
         if (isLocked) {
-          showLockedMessage();
+          showLockToast();
           return;
         }
         attendance[member.id] = status;
