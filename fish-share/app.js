@@ -45,7 +45,7 @@
     }
   };
   let attendance = readAttendance();
-  let selectedGroup = groupFor(today());
+  let selectedPosition = groupFor(today()) - 1;
 
   const saveAttendance = () => {
     localStorage.setItem(storageKey, JSON.stringify(attendance));
@@ -162,6 +162,11 @@
   toolbar.append(summary);
   root.before(toolbar);
 
+  const officials = [
+    { title: "GUFA Officials", ids: ["M009", "M049", "M046", "M038", "M048"] },
+    { title: "Barangay Officials", ids: ["M047", "M052"] }
+  ];
+
   const navigation = create("div", "fish-share-navigation");
   navigation.setAttribute("aria-label", "Navigate recipient groups");
   const previous = create("button", "fish-share-nav-button", "← Previous");
@@ -171,11 +176,11 @@
   const next = create("button", "fish-share-nav-button", "Next →");
   next.type = "button";
   previous.addEventListener("click", () => {
-    selectedGroup = ((selectedGroup - 2 + schedule.teams.length) % schedule.teams.length) + 1;
+    selectedPosition = (selectedPosition - 1 + schedule.teams.length + officials.length) % (schedule.teams.length + officials.length);
     render();
   });
   next.addEventListener("click", () => {
-    selectedGroup = (selectedGroup % schedule.teams.length) + 1;
+    selectedPosition = (selectedPosition + 1) % (schedule.teams.length + officials.length);
     render();
   });
   navigation.append(previous, navStatus, next);
@@ -206,11 +211,6 @@
     render();
     searchInput.focus();
   });
-
-  const officials = [
-    { title: "GUFA Officials", ids: ["M009", "M049", "M046", "M038", "M048"] },
-    { title: "Barangay Officials", ids: ["M047", "M052"] }
-  ];
 
   const createMemberRow = member => {
     const row = create("div", "fish-share-member-row");
@@ -269,7 +269,9 @@
     let firstDistributionDate = today();
     while (isPaused(firstDistributionDate)) firstDistributionDate = addDays(firstDistributionDate, 1);
     const scheduledGroup = groupFor(firstDistributionDate);
-    if (!Number.isInteger(selectedGroup) || selectedGroup < 1 || selectedGroup > schedule.teams.length) selectedGroup = scheduledGroup;
+    const sequenceLength = schedule.teams.length + officials.length;
+    if (!Number.isInteger(selectedPosition) || selectedPosition < 0 || selectedPosition >= sequenceLength) selectedPosition = scheduledGroup - 1;
+    const selectedGroup = selectedPosition < schedule.teams.length ? selectedPosition + 1 : null;
 
     const allRecipientIds = schedule.teams.flat().concat(officials.flatMap(section => section.ids));
     const presentCount = allRecipientIds.filter(id => attendance[id] === "present").length;
@@ -293,57 +295,74 @@
       summaryText.append(item);
     });
 
-    navStatus.textContent = `Group ${selectedGroup} of ${schedule.teams.length}`;
+    const selectedLabel = selectedPosition < schedule.teams.length ? `Group ${selectedPosition + 1}` : officials[selectedPosition - schedule.teams.length].title;
+    navStatus.textContent = `${selectedLabel} · ${selectedPosition + 1} of ${sequenceLength}`;
     const matchesMember = member => !memberSearchQuery || fullName(member).toLocaleLowerCase().includes(memberSearchQuery);
-    const matchingGroups = [];
-    for (let offset = 0; offset < schedule.teams.length; offset++) {
-      const groupNumber = ((selectedGroup - 1 + offset) % schedule.teams.length) + 1;
-      const matchingIds = schedule.teams[groupNumber - 1].filter(id => {
-        const member = memberById.get(id);
-        return member && matchesMember(member);
-      });
-      if (matchingIds.length) matchingGroups.push({ groupNumber, offset, matchingIds });
+    const orderedItems = [];
+    for (let offset = 0; offset < sequenceLength; offset++) {
+      const position = (selectedPosition + offset) % sequenceLength;
+      if (position < schedule.teams.length) {
+        const groupNumber = position + 1;
+        const matchingIds = schedule.teams[position].filter(id => {
+          const member = memberById.get(id);
+          return member && matchesMember(member);
+        });
+        if (matchingIds.length) orderedItems.push({ type: "group", groupNumber, matchingIds, offset });
+      } else {
+        const section = officials[position - schedule.teams.length];
+        const matchingIds = section.ids.filter(id => {
+          const member = memberById.get(id);
+          return member && matchesMember(member);
+        });
+        if (matchingIds.length) orderedItems.push({ type: "officials", title: section.title, matchingIds });
+      }
     }
-    const matchingOfficials = officials.map(section => ({
-      ...section,
-      ids: section.ids.filter(id => {
-        const member = memberById.get(id);
-        return member && matchesMember(member);
-      })
-    })).filter(section => section.ids.length);
-    const resultCount = matchingGroups.reduce((count, group) => count + group.matchingIds.length, 0) +
-      matchingOfficials.reduce((count, section) => count + section.ids.length, 0);
+    const resultCount = orderedItems.reduce((count, item) => count + item.matchingIds.length, 0);
     searchCount.textContent = memberSearchQuery ? `${resultCount} ${resultCount === 1 ? "member" : "members"} found` : `${allRecipientIds.length} members`;
     searchClear.hidden = !memberSearchQuery;
 
     const content = [];
     if (!memberSearchQuery) {
+      const isGroup = selectedPosition < schedule.teams.length;
       const hero = create("div", "fish-share-current");
-      hero.append(
-        create("span", "fish-share-eyebrow", selectedGroup === scheduledGroup ? "CURRENT FIRST RECIPIENT" : "SELECTED RECIPIENT"),
-        create("strong", "", `GROUP ${selectedGroup}`),
-        create("small", "", `${firstDistributionDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}, ${firstDistributionDate.getFullYear()} · ${selectedGroup === scheduledGroup ? "Based on the Bantay rotation" : "Manually selected group"}`)
-      );
+      if (isGroup) {
+        const groupNumber = selectedPosition + 1;
+        hero.append(
+          create("span", "fish-share-eyebrow", groupNumber === scheduledGroup ? "CURRENT FIRST RECIPIENT" : "SELECTED RECIPIENT"),
+          create("strong", "", `GROUP ${groupNumber}`),
+          create("small", "", `${firstDistributionDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}, ${firstDistributionDate.getFullYear()} · ${groupNumber === scheduledGroup ? "Based on the Bantay rotation" : "Manually selected group"}`)
+        );
+      } else {
+        hero.append(
+          create("span", "fish-share-eyebrow", "NEXT IN DISTRIBUTION ORDER"),
+          create("strong", "", officials[selectedPosition - schedule.teams.length].title.toUpperCase()),
+          create("small", "", "Official attendance")
+        );
+      }
       content.push(hero);
     }
 
     const list = create("div", "fish-share-recipient-list");
-    matchingGroups.forEach(({ groupNumber, offset, matchingIds }) => {
-      const card = create("section", "fish-share-recipient" + (groupNumber === selectedGroup ? " is-selected" : "") + (groupNumber === scheduledGroup ? " is-first" : ""));
-      const top = create("div", "fish-share-recipient-top");
-      const select = create("button", "fish-share-group-select", `Group ${groupNumber}`);
-      select.type = "button";
-      select.setAttribute("aria-pressed", String(groupNumber === selectedGroup));
-      select.addEventListener("click", () => { selectedGroup = groupNumber; render(); });
-      const tag = create("span", "", groupNumber === scheduledGroup ? "SCHEDULED FIRST" : offset === 0 ? "SELECTED" : "NEXT IN ORDER");
-      top.append(select, tag);
-      const members = create("div", "fish-share-member-list");
-      matchingIds.forEach(id => members.append(createMemberRow(memberById.get(id))));
-      card.append(top, members);
-      list.append(card);
+    orderedItems.forEach(item => {
+      if (item.type === "group") {
+        const groupNumber = item.groupNumber;
+        const card = create("section", "fish-share-recipient" + (groupNumber === selectedGroup ? " is-selected" : "") + (groupNumber === scheduledGroup ? " is-first" : ""));
+        const top = create("div", "fish-share-recipient-top");
+        const select = create("button", "fish-share-group-select", `Group ${groupNumber}`);
+        select.type = "button";
+        select.setAttribute("aria-pressed", String(groupNumber === selectedGroup));
+        select.addEventListener("click", () => { selectedPosition = groupNumber - 1; render(); });
+        const tag = create("span", "", groupNumber === scheduledGroup ? "SCHEDULED FIRST" : item.offset === 0 ? "SELECTED" : "NEXT IN ORDER");
+        top.append(select, tag);
+        const members = create("div", "fish-share-member-list");
+        item.matchingIds.forEach(id => members.append(createMemberRow(memberById.get(id))));
+        card.append(top, members);
+        list.append(card);
+      } else {
+        content.push(createMemberSection(item.title, item.matchingIds));
+      }
     });
-    if (matchingGroups.length) content.push(list);
-    matchingOfficials.forEach(section => content.push(createMemberSection(section.title, section.ids)));
+    if (list.children.length) content.unshift(list);
     if (memberSearchQuery && resultCount === 0) {
       content.push(create("p", "fish-share-search-empty", `No members found for “${searchInput.value.trim()}”. Try another name.`));
     }
