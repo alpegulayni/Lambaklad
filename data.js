@@ -10,7 +10,7 @@ window.GUFA_SCHEDULE = {
     "id": "M001",
     "firstName": "Rosalito",
     "lastName": "Asilo",
-    "address": "Looc",
+    "address": "Catadman",
     "photo": null,
     "status": "Active",
     "position": "Member"
@@ -19,7 +19,7 @@ window.GUFA_SCHEDULE = {
     "id": "M002",
     "firstName": "Fernando",
     "lastName": "Escleto",
-    "address": "Looc",
+    "address": "Catadman",
     "photo": null,
     "status": "Active",
     "position": "Member"
@@ -91,7 +91,7 @@ window.GUFA_SCHEDULE = {
     "id": "M010",
     "firstName": "Victor",
     "lastName": "Berou",
-    "address": "Looc",
+    "address": "Catadman",
     "photo": null,
     "status": "Active",
     "position": "Member"
@@ -100,7 +100,7 @@ window.GUFA_SCHEDULE = {
     "id": "M011",
     "firstName": "Rene",
     "lastName": "Peligro",
-    "address": "Tawid Pasan",
+    "address": "Pasan",
     "photo": null,
     "status": "Active",
     "position": "Member"
@@ -109,7 +109,7 @@ window.GUFA_SCHEDULE = {
     "id": "M012",
     "firstName": "Albano",
     "lastName": "Asilo",
-    "address": "Tawid Pasan",
+    "address": "Pasan",
     "photo": null,
     "status": "Active",
     "position": "Member"
@@ -154,7 +154,7 @@ window.GUFA_SCHEDULE = {
     "id": "M017",
     "firstName": "Henry",
     "lastName": "Acido",
-    "address": "Looc",
+    "address": "Catadman",
     "photo": null,
     "status": "Active",
     "position": "Member"
@@ -298,7 +298,7 @@ window.GUFA_SCHEDULE = {
     "id": "M033",
     "firstName": "Edwin",
     "lastName": "Bahian",
-    "address": null,
+    "address": "Masayag",
     "photo": null,
     "status": "Inactive",
     "position": "Member"
@@ -433,7 +433,7 @@ window.GUFA_SCHEDULE = {
     "id": "M050",
     "firstName": "William",
     "lastName": "Delig",
-    "address": "Tawid Pasan",
+    "address": "Pasan",
     "photo": null,
     "status": "Active",
     "position": "Member"
@@ -611,8 +611,8 @@ window.GUFA_SCHEDULE = {
   },
   {
     "id": "M072",
-    "firstName": "Frimo Dela",
-    "lastName": "Cruz",
+    "firstName": "Frimo",
+    "lastName": "Dela Cruz",
     "address": "East Guinacot",
     "photo": null,
     "status": "Suspended",
@@ -703,7 +703,7 @@ window.GUFA_SCHEDULE = {
     "id": "M082",
     "firstName": "Dennis",
     "lastName": "Molina",
-    "address": null,
+    "address": "East Guinacot",
     "photo": null,
     "status": "Inactive",
     "position": "Member"
@@ -775,7 +775,7 @@ window.GUFA_SCHEDULE = {
     "id": "M090",
     "firstName": "Jonathan",
     "lastName": "Bahian",
-    "address": null,
+    "address": "Masayag",
     "photo": null,
     "status": "Inactive",
     "position": "Member"
