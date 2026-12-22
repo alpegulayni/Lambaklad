@@ -58,6 +58,47 @@
     return element;
   };
 
+  const modalElement = create("div", "modal fade fish-share-modal");
+  modalElement.tabIndex = -1;
+  modalElement.setAttribute("aria-hidden", "true");
+  modalElement.innerHTML = `
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"></h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body"></div>
+        <div class="modal-footer"></div>
+      </div>
+    </div>`;
+  document.body.append(modalElement);
+  const modalTitle = modalElement.querySelector(".modal-title");
+  const modalBody = modalElement.querySelector(".modal-body");
+  const modalFooter = modalElement.querySelector(".modal-footer");
+  const attendanceModal = window.bootstrap?.Modal
+    ? window.bootstrap.Modal.getOrCreateInstance(modalElement)
+    : null;
+  const showModal = (title, body, actions = []) => {
+    modalTitle.textContent = title;
+    modalBody.replaceChildren(body);
+    modalFooter.replaceChildren();
+    actions.forEach(action => modalFooter.append(action));
+    if (attendanceModal) attendanceModal.show();
+  };
+  const modalButton = (label, className, onClick) => {
+    const button = create("button", className, label);
+    button.type = "button";
+    button.addEventListener("click", onClick);
+    return button;
+  };
+  const showLockedMessage = () => {
+    const message = create("p", "fish-share-modal-message", "Attendance is currently locked. Uncheck “Lock attendance” above before changing any Present / Absent marks or clearing today's attendance.");
+    showModal("Attendance is locked", message, [
+      modalButton("OK", "btn btn-success", () => attendanceModal?.hide())
+    ]);
+  };
+
   const toolbar = create("section", "fish-share-attendance-toolbar");
   toolbar.setAttribute("aria-label", "Daily attendance controls");
   const summary = create("div", "fish-share-attendance-summary");
@@ -76,17 +117,38 @@
   const clearButton = create("button", "fish-share-clear-button", "Clear today's attendance");
   clearButton.type = "button";
   clearButton.addEventListener("click", () => {
-    if (isLocked) return;
-    const password = window.prompt("Enter the GUFA password to clear today's attendance:");
-    if (password === null) return;
-    if (password !== "gufa") {
-      window.alert("Incorrect password. Today's attendance was not cleared.");
+    if (isLocked) {
+      showLockedMessage();
       return;
     }
-    if (!window.confirm("Clear all Present / Absent marks saved for today? This cannot be undone.")) return;
-    localStorage.removeItem(storageKey);
-    attendance = {};
-    render();
+    const content = create("div", "fish-share-clear-dialog");
+    const description = create("p", "fish-share-modal-message", "Enter the GUFA password to continue. All Present / Absent marks saved for today will be permanently cleared.");
+    const label = create("label", "form-label", "GUFA password");
+    label.htmlFor = "fish-share-clear-password";
+    const passwordInput = create("input", "form-control fish-share-modal-input");
+    passwordInput.id = "fish-share-clear-password";
+    passwordInput.type = "password";
+    passwordInput.autocomplete = "current-password";
+    passwordInput.placeholder = "Enter password";
+    const error = create("div", "alert alert-danger fish-share-modal-error");
+    error.hidden = true;
+    error.setAttribute("role", "alert");
+    error.textContent = "Incorrect password. Today's attendance was not cleared.";
+    content.append(description, label, passwordInput, error);
+    const cancel = modalButton("Cancel", "btn btn-outline-light", () => attendanceModal?.hide());
+    const confirm = modalButton("Clear attendance", "btn btn-danger", () => {
+      if (passwordInput.value !== "gufa") {
+        error.hidden = false;
+        passwordInput.focus();
+        return;
+      }
+      localStorage.removeItem(storageKey);
+      attendance = {};
+      attendanceModal?.hide();
+      render();
+    });
+    showModal("Clear today's attendance?", content, [cancel, confirm]);
+    passwordInput.focus();
   });
   summary.append(summaryText, lockControl, clearButton);
   toolbar.append(summary);
@@ -137,10 +199,12 @@
       icon.setAttribute("aria-hidden", "true");
       button.append(icon, document.createTextNode(status === "present" ? "Present" : "Absent"));
       if (attendance[member.id] === status) button.classList.add("is-active");
-      button.disabled = isLocked;
       if (isLocked) button.title = "Attendance is locked. Uncheck Lock attendance to make changes.";
       button.addEventListener("click", () => {
-        if (isLocked) return;
+        if (isLocked) {
+          showLockedMessage();
+          return;
+        }
         attendance[member.id] = status;
         saveAttendance();
       });
@@ -174,8 +238,7 @@
     const absentCount = allRecipientIds.filter(id => attendance[id] === "absent").length;
     const unmarkedCount = allRecipientIds.length - presentCount - absentCount;
     summaryText.replaceChildren();
-    clearButton.disabled = isLocked;
-    clearButton.title = isLocked ? "Unlock attendance before clearing today's marks." : "Clear today's attendance";
+    clearButton.title = isLocked ? "Attendance is locked. Uncheck Lock attendance to clear today's marks." : "Clear today's attendance";
     lockCheckbox.checked = isLocked;
     lockLabel.textContent = isLocked ? "Attendance locked" : "Lock attendance";
     toolbar.classList.toggle("is-locked", isLocked);
@@ -220,7 +283,7 @@
     root.replaceChildren(hero, list);
     officials.forEach(section => root.append(createMemberSection(section.title, section.ids)));
     if (isLocked) {
-      const lockedNotice = create("div", "fish-share-locked-notice", "🔒 Attendance is locked. Present / Absent marks and clearing are disabled. Uncheck the lock above to make changes.");
+      const lockedNotice = create("div", "fish-share-locked-notice", "🔒 Attendance is locked. Uncheck the lock above to make changes.");
       lockedNotice.setAttribute("role", "status");
       root.prepend(lockedNotice);
     }
