@@ -759,7 +759,7 @@ window.GUFA_SCHEDULE = {
     "lastName": "Amoguis",
     "address": "Manga",
     "photo": null,
-    "status": "Suspended",
+    "status": "Active",
     "position": "Member"
   },
   {
@@ -768,7 +768,7 @@ window.GUFA_SCHEDULE = {
     "lastName": "Amoguis",
     "address": "Manga",
     "photo": null,
-    "status": "Suspended",
+    "status": "Active",
     "position": "Member"
   },
   {
