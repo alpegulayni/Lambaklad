@@ -1,5 +1,5 @@
 (() => {
-  const config = window.GUFA_SCHEDULE;
+  const config = globalThis.GUFA_SCHEDULE;
   if (!config?.members) return;
 
   // The JavaScript datasource is the single source of truth. This page is read-only.
@@ -69,7 +69,7 @@
     }));
   });
   const readFiltersFromUrl = () => {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(globalThis.location.search);
     if (filterControls.q) filterControls.q.value = params.get("q") || "";
     ["status", "address"].forEach(key => {
       const selected = new Set((params.get(key) || "").split(",").filter(Boolean));
@@ -77,7 +77,7 @@
     });
   };
   const syncFiltersToUrl = () => {
-    const url = new URL(window.location.href);
+    const url = new URL(globalThis.location.href);
     const values = {
       q: filterControls.q?.value.trim() || "",
       status: checkedValues("status").join(","),
@@ -87,7 +87,7 @@
       if (!value) url.searchParams.delete(key);
       else url.searchParams.set(key, value);
     });
-    window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+    globalThis.history.replaceState({}, "", url.pathname + url.search + url.hash);
   };
   readFiltersFromUrl();
   ["status", "address"].forEach(updateFilterSummary);
@@ -216,7 +216,7 @@
       downloadMasterlistPdf();
     });
 
-    function downloadMasterlistPdf() {
+    const downloadMasterlistPdf = () => {
       // Build a small, dependency-free PDF so export works even when CDNs are blocked.
       const renderedRows = Array.from(tbody.querySelectorAll("tr.member-data-row"));
       const rows = renderedRows.map(row => {
@@ -320,7 +320,7 @@
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
-    }
+    };
   }
 
   const searchControl = document.getElementById("member-search");
@@ -328,7 +328,7 @@
   ["member-status-filter", "member-address-filter"].forEach(id => {
     document.getElementById(id)?.addEventListener("change", render);
   });
-  window.addEventListener("popstate", () => {
+  globalThis.addEventListener("popstate", () => {
     readFiltersFromUrl();
     render();
   });
