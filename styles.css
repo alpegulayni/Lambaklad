@@ -1904,3 +1904,15 @@ body {
 .fish-share-officials h3 { margin:0 0 9px; color:#9fc7ed; font-size:12px; font-weight:900; }
 .fish-share-excluded { margin:12px 0 0; color:#93a1af; font-size:10px; }
 @media(max-width:700px){.fish-share-section{padding:13px}.fish-share-section-heading{flex-direction:column}.fish-share-recipient-list,.fish-share-people{grid-template-columns:1fr}}
+
+/* Fish-share group selection and cyclic navigation. */
+.fish-share-navigation{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px 0 12px}
+.fish-share-nav-button{padding:9px 15px;border:1px solid #286b49;border-radius:8px;background:#123d29;color:#a5f3c2;font-size:11px;font-weight:850;cursor:pointer}
+.fish-share-nav-button:hover,.fish-share-nav-button:focus-visible{border-color:#45f58a;background:#185337;color:#fff;outline:none}
+.fish-share-nav-status{min-width:92px;color:#dce5ed;text-align:center;font-size:11px;font-weight:850}
+.fish-share-recipient{display:block;width:100%;text-align:left;color:inherit;cursor:pointer;transition:border-color .15s ease,background .15s ease,box-shadow .15s ease}
+.fish-share-recipient:hover,.fish-share-recipient:focus-visible{border-color:#45f58a;outline:none}
+.fish-share-recipient.is-selected{border:2px solid #45f58a;background:#123d29;box-shadow:0 0 0 2px rgba(69,245,138,.12)}
+.fish-share-recipient.is-selected .fish-share-recipient-top span{color:#8af0b2}
+.fish-share-recipient .fish-share-people{pointer-events:none}
+@media(max-width:480px){.fish-share-navigation{gap:7px}.fish-share-nav-button{padding:8px 10px;font-size:10px}}
