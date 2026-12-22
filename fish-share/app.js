@@ -169,7 +169,7 @@
 
   const officials = [
     { title: "GUFA Officials", ids: ["M009", "M049", "M046", "M038", "M048"] },
-    { title: "Barangay Officials", ids: ["M047", "M052"] }
+    { title: "Barangay Officials", ids: ["M047", "M052", "M094"] }
   ];
 
   const navigation = create("div", "fish-share-navigation");
