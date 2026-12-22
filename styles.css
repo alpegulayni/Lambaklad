@@ -1980,7 +1980,7 @@ body {
 
 
 /* Professional attendance lock switch — preserve the existing green/red attendance states. */
-.fish-share-lock-control{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:7px 13px;border:1px solid #354b5d;border-radius:11px;background:linear-gradient(145deg,#1b2937,#14202b);color:#e8eef5;cursor:pointer;user-select:none;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease}
+.fish-share-lock-control{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:7px 13px;border:1px solid #354b5d;border-radius:11px;background:linear-gradient(145deg,#1b2937,#14202b);color:#e8eef5;cursor:pointer;user-select:none;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease}
 .fish-share-lock-control:hover{border-color:#6a8298;background:#202f3e}
 .fish-share-lock-checkbox{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
 .fish-share-lock-checkbox:focus-visible+.fish-share-lock-switch{outline:2px solid #8af0b2;outline-offset:3px}
