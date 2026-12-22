@@ -5,7 +5,7 @@ M003,Archangel V.,Acierto,1,1,0,1
 M042,Jaime,Aligado,0,0,0,0
 M089,Niel,Amoguis,1,1,1,1
 M088,Noel,Amoguis,1,1,1,1
-M005,Anthony,Amoncio,1,0,1,1
+M005,Anthony,Amoncio,1,1,1,1
 M020,Licarl Joseph,Amoncio,1,1,1,1
 M039,Noel,Amoncio,1,0,1,0
 M038,Serapion,Amoncio,1,1,1,1
@@ -78,7 +78,7 @@ M082,Dennis,Molina,1,1,1,0
 M014,Ronel,Narisma,1,1,1,1
 M028,Domingo,Narisma,0,1,1,1
 M083,Roland,Narisma,1,1,1,1
-M027,Alberto,Narisma,0,1,0,0
+M027,Alberto,Narisma,0,1,1,0
 M084,Vicente J.,Olier,0,0,0,0
 M011,Rene,Peligro,1,1,1,1
 M085,Nino,Reyes,0,0,0,0
@@ -86,5 +86,5 @@ M026,Jayson,Sabellaga,1,1,1,0
 M060,Balong,Segobia,1,1,1,1
 M086,Junmar,Sueman,0,0,0,0
 M087,Joevan,Sumagang,0,0,0,0
-M013,Ruel,Tadem,1,0,1,1
+M013,Ruel,Tadem,1,1,1,1
 M007,Maris/Richard,Tinampay,1,1,0,0
