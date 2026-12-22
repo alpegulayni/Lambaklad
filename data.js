@@ -894,7 +894,7 @@ window.GUFA_SCHEDULE = {
   // Set enabled=true and provide inclusive dates to pause Bantay assignments.
   // Maintenance dates do not consume a group in the rotation.
   maintenance: {
-    enabled: true,
+    enabled: false,
     type: "NETUP",
     startDate: "2026-11-19",
     endDate: "2026-12-22",
