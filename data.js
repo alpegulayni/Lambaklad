@@ -924,9 +924,9 @@ window.GUFA_SCHEDULE = {
   ]
 ],
 
-  // Rotation anchor: October 21, 2026 = Group 1.
+  // Rotation anchor: December 23, 2026 = Group 1.
   // The group advances by one every day and repeats after all 10 groups.
-  rotationAnchor: "2026-10-21",
+  rotationAnchor: "2026-12-23",
   rotationAnchorGroup: 1,
 
   // Planned Maintenance Schedule (PMS).
