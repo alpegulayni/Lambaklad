@@ -107,8 +107,16 @@
   const lockCheckbox = create("input", "fish-share-lock-checkbox");
   lockCheckbox.type = "checkbox";
   lockCheckbox.checked = isLocked;
-  const lockLabel = create("span", "fish-share-lock-label", "Lock attendance");
-  lockControl.append(lockCheckbox, lockLabel);
+  lockCheckbox.setAttribute("aria-label", "Lock attendance editing");
+  const lockVisual = create("span", "fish-share-lock-switch");
+  lockVisual.setAttribute("aria-hidden", "true");
+  const lockIcon = create("span", "fish-share-lock-icon", isLocked ? "🔒" : "🔓");
+  lockVisual.append(lockIcon);
+  const lockText = create("span", "fish-share-lock-copy");
+  const lockLabel = create("strong", "fish-share-lock-label", "Attendance lock");
+  const lockStatus = create("small", "fish-share-lock-status", isLocked ? "Locked" : "Unlocked");
+  lockText.append(lockLabel, lockStatus);
+  lockControl.append(lockCheckbox, lockVisual, lockText);
   lockCheckbox.addEventListener("change", () => {
     isLocked = lockCheckbox.checked;
     localStorage.setItem(lockStorageKey, String(isLocked));
@@ -240,7 +248,10 @@
     summaryText.replaceChildren();
     clearButton.title = isLocked ? "Attendance is locked. Uncheck Lock attendance to clear today's marks." : "Clear today's attendance";
     lockCheckbox.checked = isLocked;
-    lockLabel.textContent = isLocked ? "Attendance locked" : "Lock attendance";
+    lockCheckbox.checked = isLocked;
+    lockIcon.textContent = isLocked ? "🔒" : "🔓";
+    lockStatus.textContent = isLocked ? "Locked" : "Unlocked";
+    lockControl.setAttribute("data-locked", String(isLocked));
     toolbar.classList.toggle("is-locked", isLocked);
     [
       ["Present", presentCount, "present"],
