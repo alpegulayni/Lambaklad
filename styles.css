@@ -2085,3 +2085,8 @@ body {
   .fish-share-attendance-button { min-height:44px; min-width:0; padding:9px 8px; font-size:11px; }
   .fish-share-attendance-button.is-active::after { right:4px; top:-7px; font-size:6px; }
 }
+
+
+/* Keep unselected attendance actions icon-free; JS adds the icon only to the active choice. */
+.fish-share-attendance-button:not(.is-active) .fish-share-attendance-icon { display:none !important; }
+.fish-share-attendance-button.is-active .fish-share-attendance-icon { margin-right:2px; }

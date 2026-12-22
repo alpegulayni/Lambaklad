@@ -203,10 +203,14 @@
       button.setAttribute("aria-pressed", String(attendance[member.id] === status));
       button.setAttribute("aria-label", `Mark ${fullName(member)} ${status}`);
       button.title = status === "present" ? "Mark Present" : "Mark Absent";
-      const icon = create("span", "fish-share-attendance-icon", status === "present" ? "✓" : "✕");
-      icon.setAttribute("aria-hidden", "true");
-      button.append(icon, document.createTextNode(status === "present" ? "Present" : "Absent"));
-      if (attendance[member.id] === status) button.classList.add("is-active");
+      const isSelected = attendance[member.id] === status;
+      if (isSelected) {
+        const icon = create("span", "fish-share-attendance-icon", status === "present" ? "✓" : "✕");
+        icon.setAttribute("aria-hidden", "true");
+        button.append(icon);
+        button.classList.add("is-active");
+      }
+      button.append(document.createTextNode(status === "present" ? "Present" : "Absent"));
       if (isLocked) button.title = "Attendance is locked. Uncheck Lock attendance to make changes.";
       button.addEventListener("click", () => {
         if (isLocked) {
