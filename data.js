@@ -2,7 +2,7 @@
 // The display dates and current date are calculated automatically in the browser.
 // Only edit the team roster or rotation anchor when the rotation setup changes.
 
-window.GUFA_SCHEDULE = {
+globalThis.GUFA_SCHEDULE = {
   association: "GUINACOT UNITED FISHERMEN'S ASSOCIATION",
   // Master member registry: shared source for Bantay Schedule and Attendance.
   members: [
@@ -884,7 +884,7 @@ window.GUFA_SCHEDULE = {
     description: "No Bantay assignment during the network maintenance period."
   },
 
-  // Display window: yesterday + today + upcoming days.
+  // Display globalThis: yesterday + today + upcoming days.
   daysBeforeToday: 1,
   daysAfterToday: 7
 };
