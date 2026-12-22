@@ -1,7 +1,7 @@
 MemberID,FirstName,LastName,2026-11-20,2026-11-21,2026-12-21,2026-12-22
 M009,Samuel,Acedo,1,0,0,1
 M017,Henry,Acido,1,1,1,1
-M003,Archangel V.,Acierto,1,1,0,1
+M003,Archangel V.,Acierto,1,1,1,1
 M042,Jaime,Aligado,0,0,0,0
 M089,Niel,Amoguis,1,1,1,1
 M088,Noel,Amoguis,1,1,1,1
@@ -19,7 +19,7 @@ M045,Joelito P.,Antipuesto,1,1,1,1
 M047,Agaton,Asilo,1,1,1,0
 M012,Albano,Asilo,1,0,1,1
 M046,Francisco,Asilo,1,1,0,0
-M004,Lugresio,Asilo,0,0,1,1
+M004,Lugresio,Asilo,1,1,1,1
 M001,Rosalito,Asilo,1,1,1,1
 M061,Sulpicio,Asilo,0,0,0,1
 M062,Chris John,Aton,0,0,0,0
@@ -47,7 +47,7 @@ M049,Marlon,Casicas,1,1,1,1
 M070,Benjamin,Castulo,0,0,0,0
 M029,Jessie,Cuestas,1,1,0,0
 M071,Randel,Dahan,0,0,0,0
-M008,Fulgencio,Damasing,0,0,1,1
+M008,Fulgencio,Damasing,1,1,1,1
 M016,Rogelio,Datahan,1,0,1,1
 M072,Frimo,Dela Cruz,1,1,1,1
 M073,Frincez Kaye,Dela Peña,0,0,0,0
@@ -82,7 +82,7 @@ M027,Alberto,Narisma,0,1,1,0
 M084,Vicente J.,Olier,0,0,0,0
 M011,Rene,Peligro,1,1,1,1
 M085,Nino,Reyes,0,0,0,0
-M026,Jayson,Sabellaga,1,1,1,0
+M026,Jayson,Sabellaga,1,1,1,1
 M060,Balong,Segobia,1,1,1,1
 M086,Junmar,Sueman,0,0,0,0
 M087,Joevan,Sumagang,0,0,0,0
