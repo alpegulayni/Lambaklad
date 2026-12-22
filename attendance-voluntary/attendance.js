@@ -1,5 +1,5 @@
 (() => {
-  const config = window.GUFA_SCHEDULE;
+  const config = globalThis.GUFA_SCHEDULE;
   if (!config?.members) return;
   const tbody = document.getElementById("attendance-table-body");
   const controls = {
@@ -93,7 +93,6 @@
       const active=button.dataset.attSort===sortKey;
       button.querySelector(".sort-indicator").textContent=active?(sortDirection==="asc"?"▲":"▼"):"↕";
     });
-    const active=filtered.filter(m=>m.status==="Active").length, suspended=filtered.filter(m=>m.status==="Suspended").length, inactive=filtered.filter(m=>m.status==="Inactive").length;
 tbody.replaceChildren();
     filtered.forEach(member=>{
       const tr=document.createElement("tr");
@@ -155,7 +154,6 @@ tbody.replaceChildren();
     });
     const thead=document.querySelector(".attendance-table thead"), tr=document.createElement("tr");tr.className="day-heading";
     const addSort=(label,key)=>{const th=document.createElement("th"),button=document.createElement("button");if(key==="present")th.className="attendance-present-header";button.type="button";button.className="column-sort";button.dataset.attSort=key;button.innerHTML=key==="present"?`Present<br>days <span class="sort-indicator">↕</span>`:`${label} <span class="sort-indicator">↕</span>`;th.append(button);tr.append(th);};
-    const addPlain=(label)=>{const th=document.createElement("th");th.textContent=label;tr.append(th);};
     addSort("Name","name");
     dates.forEach(date=>{const d=new Date(`${date}T12:00:00`),th=document.createElement("th");th.className="attendance-date-header";const button=document.createElement("button");button.type="button";button.className="column-sort attendance-date-sort";button.dataset.attSort=`date:${date}`;button.innerHTML=`${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getDate()).padStart(2,"0")} <span class="sort-indicator">↕</span>`;th.append(button);tr.append(th);});
     addSort("Present days","present");thead.replaceChildren(tr);
@@ -163,7 +161,7 @@ tbody.replaceChildren();
     readFilters();render();
   };
   controls.q.addEventListener("input",render);
-  window.addEventListener("popstate",()=>{readFilters();render();});
+  globalThis.addEventListener("popstate",()=>{readFilters();render();});
   loadCsv().catch(error=>{console.error(error);
 });
 })();
