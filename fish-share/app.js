@@ -181,6 +181,32 @@
   navigation.append(previous, navStatus, next);
   toolbar.after(navigation);
 
+  let memberSearchQuery = "";
+  const searchPanel = create("div", "fish-share-search");
+  const searchIcon = create("span", "fish-share-search-icon", "⌕");
+  searchIcon.setAttribute("aria-hidden", "true");
+  const searchInput = create("input", "fish-share-search-input");
+  searchInput.type = "search";
+  searchInput.placeholder = "Search member by name...";
+  searchInput.setAttribute("aria-label", "Search all fish-share members by name");
+  searchInput.autocomplete = "off";
+  const searchClear = create("button", "fish-share-search-clear", "Clear");
+  searchClear.type = "button";
+  searchClear.hidden = true;
+  const searchCount = create("span", "fish-share-search-count");
+  searchPanel.append(searchIcon, searchInput, searchClear, searchCount);
+  navigation.after(searchPanel);
+  searchInput.addEventListener("input", () => {
+    memberSearchQuery = searchInput.value.trim().toLocaleLowerCase();
+    render();
+  });
+  searchClear.addEventListener("click", () => {
+    searchInput.value = "";
+    memberSearchQuery = "";
+    render();
+    searchInput.focus();
+  });
+
   const officials = [
     { title: "GUFA Officials", ids: ["M009", "M049", "M046", "M038", "M048"] },
     { title: "Barangay Officials", ids: ["M047", "M052"] }
@@ -268,16 +294,41 @@
     });
 
     navStatus.textContent = `Group ${selectedGroup} of ${schedule.teams.length}`;
-    const hero = create("div", "fish-share-current");
-    hero.append(
-      create("span", "fish-share-eyebrow", selectedGroup === scheduledGroup ? "CURRENT FIRST RECIPIENT" : "SELECTED RECIPIENT"),
-      create("strong", "", `GROUP ${selectedGroup}`),
-      create("small", "", `${firstDistributionDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}, ${firstDistributionDate.getFullYear()} · ${selectedGroup === scheduledGroup ? "Based on the Bantay rotation" : "Manually selected group"}`)
-    );
-
-    const list = create("div", "fish-share-recipient-list");
+    const matchesMember = member => !memberSearchQuery || fullName(member).toLocaleLowerCase().includes(memberSearchQuery);
+    const matchingGroups = [];
     for (let offset = 0; offset < schedule.teams.length; offset++) {
       const groupNumber = ((selectedGroup - 1 + offset) % schedule.teams.length) + 1;
+      const matchingIds = schedule.teams[groupNumber - 1].filter(id => {
+        const member = memberById.get(id);
+        return member && matchesMember(member);
+      });
+      if (matchingIds.length) matchingGroups.push({ groupNumber, offset, matchingIds });
+    }
+    const matchingOfficials = officials.map(section => ({
+      ...section,
+      ids: section.ids.filter(id => {
+        const member = memberById.get(id);
+        return member && matchesMember(member);
+      })
+    })).filter(section => section.ids.length);
+    const resultCount = matchingGroups.reduce((count, group) => count + group.matchingIds.length, 0) +
+      matchingOfficials.reduce((count, section) => count + section.ids.length, 0);
+    searchCount.textContent = memberSearchQuery ? `${resultCount} ${resultCount === 1 ? "member" : "members"} found` : `${allRecipientIds.length} members`;
+    searchClear.hidden = !memberSearchQuery;
+
+    const content = [];
+    if (!memberSearchQuery) {
+      const hero = create("div", "fish-share-current");
+      hero.append(
+        create("span", "fish-share-eyebrow", selectedGroup === scheduledGroup ? "CURRENT FIRST RECIPIENT" : "SELECTED RECIPIENT"),
+        create("strong", "", `GROUP ${selectedGroup}`),
+        create("small", "", `${firstDistributionDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}, ${firstDistributionDate.getFullYear()} · ${selectedGroup === scheduledGroup ? "Based on the Bantay rotation" : "Manually selected group"}`)
+      );
+      content.push(hero);
+    }
+
+    const list = create("div", "fish-share-recipient-list");
+    matchingGroups.forEach(({ groupNumber, offset, matchingIds }) => {
       const card = create("section", "fish-share-recipient" + (groupNumber === selectedGroup ? " is-selected" : "") + (groupNumber === scheduledGroup ? " is-first" : ""));
       const top = create("div", "fish-share-recipient-top");
       const select = create("button", "fish-share-group-select", `Group ${groupNumber}`);
@@ -287,16 +338,17 @@
       const tag = create("span", "", groupNumber === scheduledGroup ? "SCHEDULED FIRST" : offset === 0 ? "SELECTED" : "NEXT IN ORDER");
       top.append(select, tag);
       const members = create("div", "fish-share-member-list");
-      schedule.teams[groupNumber - 1].forEach(id => {
-        const member = memberById.get(id);
-        if (member) members.append(createMemberRow(member));
-      });
+      matchingIds.forEach(id => members.append(createMemberRow(memberById.get(id))));
       card.append(top, members);
       list.append(card);
+    });
+    if (matchingGroups.length) content.push(list);
+    matchingOfficials.forEach(section => content.push(createMemberSection(section.title, section.ids)));
+    if (memberSearchQuery && resultCount === 0) {
+      content.push(create("p", "fish-share-search-empty", `No members found for “${searchInput.value.trim()}”. Try another name.`));
     }
 
-    root.replaceChildren(hero, list);
-    officials.forEach(section => root.append(createMemberSection(section.title, section.ids)));
+    root.replaceChildren(...content);
     if (isLocked) {
       const lockedNotice = create("div", "fish-share-locked-notice", "🔒 Attendance is locked. Uncheck the lock above to make changes.");
       lockedNotice.setAttribute("role", "status");
