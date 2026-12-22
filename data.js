@@ -874,59 +874,10 @@ window.GUFA_SCHEDULE = {
       "M057"
     ]
   ],
-  [
-    "M005",
-    "M006",
-    "M007",
-    "M008"
-  ],
-  [
-    "M009",
-    "M010",
-    "M011",
-    "M012"
-  ],
-  [
-    "M013",
-    "M014",
-    "M015",
-    "M016"
-  ],
-  [
-    "M017",
-    "M018",
-    "M019",
-    "M020"
-  ],
-  [
-    "M021",
-    "M022",
-    "M023",
-    "M024"
-  ],
-  [
-    "M025",
-    "M026",
-    "M027",
-    "M028"
-  ],
-  [
-    "M029",
-    "M030",
-    "M031",
-    "M032"
-  ],
-  [
-    "M033",
-    "M034",
-    "M035",
-    "M036"
-  ]
-],
 
-  // Rotation anchor: October 21, 2026 = Group 1.
+  // Rotation anchor: December 23, 2026 = Group 1.
   // The group advances by one every day and repeats after all 10 groups.
-  rotationAnchor: "2026-10-21",
+  rotationAnchor: "2026-12-23",
   rotationAnchorGroup: 1,
 
   // Planned Maintenance Schedule (PMS).
