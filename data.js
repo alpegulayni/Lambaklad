@@ -806,6 +806,15 @@ window.GUFA_SCHEDULE = {
     "photo": null,
     "status": "Inactive",
     "position": "Member"
+  },
+  {
+    "id": "M094",
+    "firstName": "Bentot",
+    "lastName": "Bersaluna",
+    "address": "East Guinacot",
+    "photo": null,
+    "status": "Active",
+    "position": "Barangay Official"
   }
 ],
 
