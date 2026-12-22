@@ -85,7 +85,7 @@ window.GUFA_SCHEDULE = {
     "address": "Looc",
     "photo": "assets/samuel_acido.jpg",
     "status": "Active",
-    "position": "Member"
+    "position": "President"
   },
   {
     "id": "M010",
@@ -337,7 +337,7 @@ window.GUFA_SCHEDULE = {
     "address": "Looc",
     "photo": null,
     "status": "Active",
-    "position": "Member"
+    "position": "Auditor"
   },
   {
     "id": "M039",
@@ -400,7 +400,7 @@ window.GUFA_SCHEDULE = {
     "address": "Looc",
     "photo": null,
     "status": "Active",
-    "position": "Member"
+    "position": "Treasurer"
   },
   {
     "id": "M047",
@@ -427,7 +427,7 @@ window.GUFA_SCHEDULE = {
     "address": "Looc",
     "photo": null,
     "status": "Active",
-    "position": "Member"
+    "position": "Vice President"
   },
   {
     "id": "M050",
@@ -824,10 +824,10 @@ window.GUFA_SCHEDULE = {
     "M008"
   ],
   [
-    "M009",
     "M010",
     "M011",
-    "M012"
+    "M012",
+    "M043"
   ],
   [
     "M013",
