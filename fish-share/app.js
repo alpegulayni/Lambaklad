@@ -1,0 +1,18 @@
+(() => {
+const c=window.GUFA_SCHEDULE,root=document.getElementById("fish-share-order");if(!c||!root)return;
+const byId=new Map(c.members.map(m=>[m.id,m])),name=m=>[m.firstName,m.lastName].filter(Boolean).join(" ");
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const maintenance=c.maintenance||{enabled:false},paused=d=>maintenance.enabled&&maintenance.startDate&&maintenance.endDate&&iso(d)>=maintenance.startDate&&iso(d)<=maintenance.endDate;
+const groupFor=date=>{const anchor=parse(c.rotationAnchor),dir=date>=anchor?1:-1;let active=0;for(let d=new Date(anchor);dir>0?d<date:d>date;d=add(d,dir))if(!paused(d))active+=dir;return ((c.rotationAnchorGroup-1+((active%c.teams.length+c.teams.length)%c.teams.length))%c.teams.length)+1};
+const person=m=>{const s=document.createElement("span");s.textContent=`${name(m)} · ${m.address||"Location not listed"}${m.position&&m.position!=="Member"?" · "+m.position:""}`;return s};
+const render=()=>{let first=today();const isPaused=paused(first);while(paused(first))first=add(first,1);const start=groupFor(first);root.replaceChildren();
+const hero=document.createElement("div");hero.className="fish-share-current";const eyebrow=document.createElement("span");eyebrow.className="fish-share-eyebrow";eyebrow.textContent=isPaused?"NEXT SCHEDULED RECIPIENT":"FIRST RECIPIENT";const current=document.createElement("strong");current.textContent=`GROUP ${start}`;const date=document.createElement("small");date.textContent=`${first.toLocaleDateString("en-US",{month:"short",day:"numeric"})}, ${first.getFullYear()} · Based on the Bantay rotation`;hero.append(eyebrow,current,date);root.append(hero);
+const list=document.createElement("div");list.className="fish-share-recipient-list";for(let i=0;i<c.teams.length;i++){const n=(start-1+i)%c.teams.length+1,card=document.createElement("article");card.className="fish-share-recipient"+(i===0?" is-first":"");const top=document.createElement("div");top.className="fish-share-recipient-top";const title=document.createElement("strong");title.textContent=`${i+1}. Group ${n}`;const tag=document.createElement("span");tag.textContent=i===0?"FIRST":"IN ROTATION";top.append(title,tag);const people=document.createElement("div");people.className="fish-share-people";c.teams[n-1].forEach(id=>{const m=byId.get(id);if(m)people.append(person(m))});card.append(top,people);list.append(card)}root.append(list);
+const officials=(title,ids)=>{const section=document.createElement("section");section.className="fish-share-officials";const h=document.createElement("h3");h.textContent=title;section.append(h);const people=document.createElement("div");people.className="fish-share-people";ids.forEach(id=>{const m=byId.get(id);if(m)people.append(person(m))});section.append(people);root.append(section)};
+officials("After all 9 Bantay groups · GUFA Officials",["M009","M049","M046","M038","M048"]);officials("Last recipients · Barangay Officials",["M047","M052"]);
+const note=document.createElement("p");note.className="fish-share-excluded";note.textContent="Swimmer/Pumpboat is excluded from this distribution order. Incomplete-attendance members are not displayed.";root.append(note)};
+render();document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});window.setInterval(render,60000);
+})();
