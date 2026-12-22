@@ -337,7 +337,7 @@ window.GUFA_SCHEDULE = {
     "address": "Looc",
     "photo": null,
     "status": "Active",
-    "position": "Treasurer"
+    "position": "Auditor"
   },
   {
     "id": "M039",
