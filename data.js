@@ -300,7 +300,7 @@ window.GUFA_SCHEDULE = {
     "lastName": "Bahian",
     "address": "Masayag",
     "photo": null,
-    "status": "Inactive",
+    "status": "Active",
     "position": "Member"
   },
   {
@@ -498,7 +498,7 @@ window.GUFA_SCHEDULE = {
     "lastName": "Cachapero",
     "address": "Manga",
     "photo": null,
-    "status": "Suspended",
+    "status": "Active",
     "position": "Member"
   },
   {
@@ -543,7 +543,7 @@ window.GUFA_SCHEDULE = {
     "lastName": "Bahian",
     "address": "Masayag",
     "photo": null,
-    "status": "Inactive",
+    "status": "Active",
     "position": "Member"
   },
   {
@@ -588,7 +588,7 @@ window.GUFA_SCHEDULE = {
     "lastName": "Cadorna",
     "address": "East Guinacot",
     "photo": null,
-    "status": "Inactive",
+    "status": "Active",
     "position": "Member"
   },
   {
@@ -615,7 +615,7 @@ window.GUFA_SCHEDULE = {
     "lastName": "Dela Cruz",
     "address": "East Guinacot",
     "photo": null,
-    "status": "Suspended",
+    "status": "Active",
     "position": "Member"
   },
   {
@@ -651,7 +651,7 @@ window.GUFA_SCHEDULE = {
     "lastName": "Gultiano",
     "address": "Manga",
     "photo": null,
-    "status": "Suspended",
+    "status": "Active",
     "position": "Member"
   },
   {
@@ -705,7 +705,7 @@ window.GUFA_SCHEDULE = {
     "lastName": "Molina",
     "address": "East Guinacot",
     "photo": null,
-    "status": "Inactive",
+    "status": "Active",
     "position": "Member"
   },
   {
@@ -714,7 +714,7 @@ window.GUFA_SCHEDULE = {
     "lastName": "Narisma",
     "address": "Manga",
     "photo": null,
-    "status": "Suspended",
+    "status": "Active",
     "position": "Member"
   },
   {
