@@ -1,5 +1,5 @@
 (() => {
-  const config = window.GUFA_SCHEDULE;
+  const config = globalThis.GUFA_SCHEDULE;
   const grid = document.getElementById("schedule-grid");
   const membersById = new Map(config.members.map((member) => [member.id, member]));
 
@@ -251,14 +251,6 @@
     document.getElementById("upcoming-range").textContent = upcomingDates.length
       ? `· ${monthDayLabel(upcomingDates[0])}–${monthDayLabel(upcomingDates[upcomingDates.length - 1])}`
       : "";
-
-    const maintenanceDaysShown = maintenance.enabled
-      ? Math.max(0, Math.min(
-          Math.round((parseLocalDate(maintenance.endDate) - parseLocalDate(maintenance.startDate)) / 86400000) + 1,
-          Math.round((addDays(firstDate, displayedGroups + 30) - parseLocalDate(maintenance.startDate)) / 86400000) + 1
-        ))
-      : 0;
-
     document.getElementById("schedule-summary").textContent =
       `⚓ GUFA • ${yesterdayCount} YESTERDAY • CURRENT • ${upcomingCount} UPCOMING`;
   };
@@ -272,5 +264,5 @@
   });
 
   // Also check periodically in case the page remains open across midnight.
-  window.setInterval(renderSchedule, 60 * 1000);
+  globalThis.setInterval(renderSchedule, 60 * 1000);
 })();
