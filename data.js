@@ -442,7 +442,7 @@ window.GUFA_SCHEDULE = {
     "id": "M051",
     "firstName": "Albert",
     "lastName": "Diez",
-    "address": null,
+    "address": "East Guinacot",
     "photo": null,
     "status": "Active",
     "position": "Member"
