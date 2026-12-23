@@ -123,7 +123,7 @@
     } else photo.textContent = "👤";
     const details = document.getElementById("profile-details");
     details.replaceChildren();
-    const fields = [["First name",member.firstName],["Last name",member.lastName],["Address",member.address],["Status",member.status || "Active"],["Position",member.position],["Member ID",member.id]];
+    const fields = [["First name",member.firstName],["Last name",member.lastName],["Nickname",member.nickname],["Address",member.address],["Status",member.status || "Active"],["Position",member.position],["Member ID",member.id]];
     fields.forEach(([label,value]) => {
       const item = document.createElement("div"); item.className = "member-profile-field";
       const caption = document.createElement("span"); caption.textContent = label;
