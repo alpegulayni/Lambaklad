@@ -69,6 +69,7 @@
     const status = getStatus(date, today);
     const card = document.createElement("article");
     card.className = `schedule-card${status === "TODAY" ? " is-today" : status === "YESTERDAY" ? " is-yesterday" : ""}`;
+    card.dataset.groupNumber = String(groupNumber);
 
     const top = document.createElement("div");
     top.className = "card-top";
@@ -203,6 +204,9 @@
     return block;
   };
 
+  const requestedMemberId = new URLSearchParams(window.location.search).get("member");
+  const requestedGroupIndex = requestedMemberId ? config.teams.findIndex(team => team.includes(requestedMemberId)) : -1;
+
   const renderSchedule = () => {
     const today = localToday();
     const firstDate = addDays(today, -config.daysBeforeToday);
@@ -260,6 +264,23 @@
           Math.round((addDays(firstDate, displayedGroups + 30) - parseLocalDate(maintenance.startDate)) / 86400000) + 1
         ))
       : 0;
+
+    if (requestedGroupIndex >= 0) {
+      const targetGroup = String(requestedGroupIndex + 1);
+      const targetCard = Array.from(grid.querySelectorAll(".schedule-card")).find(card => card.dataset.groupNumber === targetGroup);
+      if (targetCard) {
+        targetCard.classList.add("is-member-target");
+        const member = membersById.get(requestedMemberId);
+        const targetPerson = Array.from(targetCard.querySelectorAll(".fisherman")).find(person => person.textContent.trim() === [member?.firstName, member?.lastName].filter(Boolean).join(" "));
+        if (targetPerson) targetPerson.classList.add("is-member-target-person");
+        requestAnimationFrame(() => targetCard.scrollIntoView({ behavior: "smooth", block: "center" }));
+      }
+    } else if (requestedMemberId) {
+      const notice = document.createElement("p");
+      notice.className = "schedule-member-notice";
+      notice.textContent = "This member is not assigned to a Bantay group.";
+      grid.prepend(notice);
+    }
 
     document.getElementById("schedule-summary").textContent =
       `⚓ GUFA • ${yesterdayCount} YESTERDAY • CURRENT • ${upcomingCount} UPCOMING`;
