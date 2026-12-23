@@ -8,3 +8,17 @@
 .member-view-profile-button{padding:6px 9px;border:1px solid #34875a;border-radius:7px;background:#17633d;color:#fff;font-size:10px;font-weight:850;white-space:nowrap;cursor:pointer}
 .member-view-profile-button:hover,.member-view-profile-button:focus-visible{background:#21864f;outline:2px solid #8af0b2;outline-offset:2px}
 @media(max-width:480px){.member-profile-top{align-items:center;flex-direction:column;text-align:center;padding-right:0}.member-profile-photo{flex-basis:190px;width:190px;height:190px}}
+
+/* Share profile link popup */
+.member-share-overlay[hidden]{display:none!important}
+.member-share-overlay{position:fixed;z-index:11020;inset:0;display:grid;place-items:center;padding:16px;background:rgba(2,7,12,.86);backdrop-filter:blur(7px)}
+.member-share-dialog{position:relative;width:min(100%,500px);padding:24px;border:1px solid #40576b;border-radius:16px;background:linear-gradient(145deg,#1b2937,#101923);color:#e7edf4;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.member-share-dialog h2{margin:8px 32px 8px 0;color:#f1f5f9;font-size:21px;font-weight:900}
+.member-share-dialog p{color:#aebdca;font-size:13px;line-height:1.5}
+.member-share-close{position:absolute;right:14px;top:10px;border:0;background:transparent;color:#cbd5e1;font-size:28px}
+.member-share-link-row{display:flex;gap:8px;margin-top:16px}
+.member-share-link-row input{min-width:0;flex:1;padding:11px 12px;border:1px solid #526a80;border-radius:8px;background:#0b141e;color:#e7edf4;font-size:12px}
+.member-share-link-row button{padding:0 16px;border:1px solid #34875a;border-radius:8px;background:#17633d;color:#fff;font-size:12px;font-weight:850;white-space:nowrap}
+.member-share-link-row button:hover,.member-share-link-row button:focus-visible{background:#21864f;outline:2px solid #8af0b2;outline-offset:2px}
+#member-share-feedback{display:block;min-height:18px;margin-top:10px;color:#8af0b2;font-size:12px}
+@media(max-width:420px){.member-share-link-row{flex-direction:column}.member-share-link-row button{min-height:42px}}
