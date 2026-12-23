@@ -2427,3 +2427,31 @@ body {
   background: transparent !important;
   box-shadow: none !important;
 }
+
+/* Draw each masterlist row divider across the full row, including Status. */
+.members-table tbody tr.member-data-row {
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(100% - 1px),
+    #2b3745 calc(100% - 1px)
+  ) !important;
+  background-repeat: no-repeat !important;
+  background-size: 100% 100% !important;
+}
+.members-table tbody tr.member-data-row > td {
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+}
+.members-table tbody tr.member-data-row > td.member-status-cell,
+.members-table tbody tr.member-data-row > td:nth-child(3) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+.members-table tbody tr.member-data-row > td.member-status-cell .member-status-label,
+.members-table tbody tr.member-data-row > td:nth-child(3) .member-status-label {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
