@@ -281,8 +281,6 @@
 
     const allRecipientIds = schedule.teams.flat().concat(officials.flatMap(section => section.ids));
     const presentCount = allRecipientIds.filter(id => attendance[id] === "present").length;
-    const absentCount = allRecipientIds.filter(id => attendance[id] === "absent").length;
-    const unmarkedCount = allRecipientIds.length - presentCount - absentCount;
     summaryText.replaceChildren();
     clearButton.title = isLocked ? "Attendance is locked. Uncheck Lock attendance to clear today's marks." : "Clear today's attendance";
     lockCheckbox.checked = isLocked;
