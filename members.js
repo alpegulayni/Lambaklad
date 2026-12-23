@@ -137,9 +137,48 @@
     document.body.classList.add("member-profile-open");
   };
   document.getElementById("profile-print").addEventListener("click", () => window.print());
+  const shareOverlay = document.createElement("div");
+  shareOverlay.className = "member-share-overlay";
+  shareOverlay.hidden = true;
+  shareOverlay.innerHTML = `<section class="member-share-dialog" role="dialog" aria-modal="true" aria-labelledby="member-share-title">
+    <button type="button" class="member-share-close" aria-label="Close">×</button>
+    <span class="member-profile-kicker">GUFA MEMBER PROFILE</span>
+    <h2 id="member-share-title">Share member profile</h2>
+    <p>Copy this link and paste it into Messenger, email, or anywhere you want to share it.</p>
+    <div class="member-share-link-row"><input id="member-share-url" type="text" readonly aria-label="Member profile link"><button type="button" id="member-share-copy">Copy link</button></div>
+    <small id="member-share-feedback" role="status" aria-live="polite"></small>
+  </section>`;
+  document.body.append(shareOverlay);
+  const closeShare = () => { shareOverlay.hidden = true; };
+  shareOverlay.querySelector(".member-share-close").addEventListener("click", closeShare);
+  shareOverlay.addEventListener("click", event => { if (event.target === shareOverlay) closeShare(); });
+  document.addEventListener("keydown", event => { if (event.key === "Escape" && !shareOverlay.hidden) closeShare(); });
   document.getElementById("profile-share").addEventListener("click", () => {
     if (!selectedMemberId) return;
-    window.location.href = new URL("profiles/" + encodeURIComponent(selectedMemberId) + "/", document.baseURI).href;
+    const shareUrl = new URL("profiles/" + encodeURIComponent(selectedMemberId) + "/", document.baseURI).href;
+    document.getElementById("member-share-url").value = shareUrl;
+    document.getElementById("member-share-feedback").textContent = "";
+    shareOverlay.hidden = false;
+    document.getElementById("member-share-url").focus();
+    document.getElementById("member-share-url").select();
+  });
+  document.getElementById("member-share-copy").addEventListener("click", async () => {
+    const input = document.getElementById("member-share-url");
+    const feedback = document.getElementById("member-share-feedback");
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(input.value);
+      } else {
+        input.focus();
+        input.select();
+        if (!document.execCommand("copy")) throw new Error("Copy command was unavailable");
+      }
+      feedback.textContent = "Link copied. You can paste it anywhere.";
+    } catch {
+      input.focus();
+      input.select();
+      feedback.textContent = "Select the link above and copy it manually.";
+    }
   });
 
 
