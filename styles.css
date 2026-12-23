@@ -1934,6 +1934,7 @@ body {
 .fish-share-member-details{display:flex;flex:1 1 auto;flex-direction:column;min-width:0;gap:2px}
 .fish-share-member-name{color:#e7edf4;font-size:11px;font-weight:800;overflow-wrap:anywhere}
 .fish-share-member-meta{color:#91a4b8;font-size:9px}
+.fish-share-member-nickname{color:#d7e8f5;font-weight:700}
 .fish-share-member-actions{display:flex;flex:0 0 auto;gap:5px}
 .fish-share-attendance-button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:76px;padding:7px 8px;border:1px solid #526174;border-radius:7px;background:#172330;color:#cbd5e1;font-size:10px;font-weight:850;cursor:pointer}
 .fish-share-attendance-button.is-present.is-active{border-color:#2f9b63;background:#123d29;color:#a5f3c2}
