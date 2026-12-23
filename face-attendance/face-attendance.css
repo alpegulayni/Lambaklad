@@ -9,3 +9,7 @@ body.page-password-locked{overflow:hidden}
 .page-password-card input{width:100%;padding:11px 12px;border:1px solid #435365;border-radius:8px;background:#0d151e;color:#fff;font-size:14px}
 .page-password-card button{width:100%;margin-top:13px}
 .page-password-card .page-password-error{margin:9px 0 0;color:#ffaaaa;font-size:11px}
+
+.face-member-search{display:block;width:100%;margin-bottom:8px;padding:10px 12px;border:1px solid #435365;border-radius:8px;background:#0d151e;color:#f1f5f9;font-size:12px}
+.face-member-search::placeholder{color:#8192a4}
+.face-member-search:focus,.face-select:focus{outline:2px solid rgba(138,240,178,.45);outline-offset:1px;border-color:#59bd85}
