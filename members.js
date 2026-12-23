@@ -101,8 +101,8 @@
     <button type="button" class="member-profile-close" aria-label="Close profile">×</button>
     <div class="member-profile-top"><div class="member-profile-photo" id="profile-photo"></div><div><span class="member-profile-kicker">GUFA MEMBER PROFILE</span><h2 id="member-profile-name"></h2><span id="profile-member-id" class="member-profile-id"></span></div></div>
     <div class="member-profile-details" id="profile-details"></div>
+    <div class="member-profile-actions"><a id="profile-attendance" href="#">View Attendance</a><a id="profile-schedule" href="#" hidden>View Bantay Schedule</a><button type="button" id="profile-share">Share Profile</button><button type="button" class="member-profile-close-secondary">Close</button></div>
     <div class="member-profile-qr"><div id="profile-qr"></div><strong>MEMBER QR CODE</strong><small>Scan for GUFA attendance identification</small></div>
-    <div class="member-profile-actions"><button type="button" id="profile-share">Share Profile</button><button type="button" id="profile-print">Print profile</button><button type="button" class="member-profile-close-secondary">Close</button></div>
   </section>`;
   document.body.append(profileOverlay);
   const closeProfile = () => { profileOverlay.hidden = true; document.body.classList.remove("member-profile-open"); };
@@ -130,13 +130,18 @@
       const valueNode = document.createElement("strong"); valueNode.textContent = value || "—";
       item.append(caption,valueNode); details.append(item);
     });
+    const attendanceLink = document.getElementById("profile-attendance");
+    attendanceLink.href = `attendance/?member=${encodeURIComponent(member.id)}`;
+    const scheduleLink = document.getElementById("profile-schedule");
+    const hasSchedule = (config.teams || []).some(team => team.includes(member.id));
+    scheduleLink.hidden = !hasSchedule;
+    scheduleLink.href = hasSchedule ? `schedule/?member=${encodeURIComponent(member.id)}` : "#";
     const qr = document.getElementById("profile-qr"); qr.replaceChildren();
     if (window.QRCode) new QRCode(qr,{text:`GUFA|${member.id}`,width:168,height:168,colorDark:"#07111b",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
     else qr.textContent = "QR generator unavailable";
     profileOverlay.hidden = false;
     document.body.classList.add("member-profile-open");
   };
-  document.getElementById("profile-print").addEventListener("click", () => window.print());
   const shareOverlay = document.createElement("div");
   shareOverlay.className = "member-share-overlay";
   shareOverlay.hidden = true;

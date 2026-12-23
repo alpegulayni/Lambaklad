@@ -27,3 +27,11 @@
 .member-share-messenger{display:none;width:100%;min-height:42px;margin-top:10px;border:1px solid #4267b2;border-radius:8px;background:#0866ff;color:#fff;font-size:12px;font-weight:850;cursor:pointer}
 .member-share-messenger:hover,.member-share-messenger:focus-visible{background:#0757d5;outline:2px solid #9fc1ff;outline-offset:2px}
 @media(hover:none) and (pointer:coarse){.member-share-messenger{display:block}}
+
+/* Profile action links and QR-at-bottom layout */
+.member-profile-actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 0}
+.member-profile-actions button,.member-profile-actions a{display:flex;flex:1 1 130px;align-items:center;justify-content:center;min-height:42px;padding:9px 12px;border:1px solid #536477;border-radius:8px;background:#202f3e;color:#fff;text-align:center;text-decoration:none;font-size:12px;font-weight:850;cursor:pointer}
+.member-profile-actions #profile-attendance,.member-profile-actions #profile-schedule,.member-profile-actions #profile-share{border-color:#34875a;background:#17633d}
+.member-profile-actions a[hidden]{display:none!important}
+.member-profile-qr{margin-top:14px}
+@media(max-width:480px){.member-profile-actions{display:grid;grid-template-columns:1fr 1fr}.member-profile-actions>*{min-width:0}}
