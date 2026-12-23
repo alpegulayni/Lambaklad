@@ -5,12 +5,28 @@
   const video = $("camera");
   const message = text => { $("face-message").textContent = text; };
   const members = config.members.filter(m => m.status === "Active").sort((a,b) => [a.lastName,a.firstName].join(" ").localeCompare([b.lastName,b.firstName].join(" ")));
-  members.forEach(member => {
-    const option = document.createElement("option");
-    option.value = member.id;
-    option.textContent = `${member.lastName}, ${member.firstName} (${member.id})`;
-    $("member-select").append(option);
-  });
+  const memberSelect = $("member-select");
+  const memberSearch = $("member-search");
+  const renderMemberOptions = (query = "") => {
+    const normalized = query.trim().toLocaleLowerCase();
+    const current = memberSelect.value;
+    memberSelect.replaceChildren(new Option("Select a member", ""));
+    const filtered = members.filter(member =>
+      !normalized || [member.firstName, member.lastName, member.id, member.address]
+        .some(value => String(value || "").toLocaleLowerCase().includes(normalized))
+    );
+    filtered.forEach(member => {
+      const option = new Option(
+        `${member.lastName}, ${member.firstName} (${member.id}) · ${member.address || "No address"}`,
+        member.id
+      );
+      memberSelect.add(option);
+    });
+    if (filtered.some(member => member.id === current)) memberSelect.value = current;
+    if (filtered.length === 0) memberSelect.add(new Option("No matching active members", ""));
+  };
+  renderMemberOptions();
+  memberSearch.addEventListener("input", () => renderMemberOptions(memberSearch.value));
 
   const DB_NAME = "gufa-face-vault";
   const STORE = "templates";
@@ -128,7 +144,7 @@
   $("vault-unlock").addEventListener("click",async()=>{
     try {
       const password = $("vault-password").value;
-      if (password.length < 10) { message("Use a vault password with at least 10 characters."); return; }
+      if (password.length < 10) { message("Vault password must be at least 10 characters. This is separate from the page password (gufa)."); $("vault-password").focus(); return; }
       db = await openDb();
       const meta = await txRequest(META,"readonly",store=>store.get("vault"));
       if (meta) {
@@ -142,10 +158,11 @@
         const verifier = await encrypt({check:"GUFA face vault"});
         await txRequest(META,"readwrite",store=>store.put({id:"vault",salt:Array.from(salt),verifier}));
       }
-      setVaultUi(true); await renderEnrolled(); message("Vault unlocked. Face templates remain encrypted on this device.");
+      setVaultUi(true); await renderEnrolled(); message("Vault unlocked. Now start the camera, search for a member, select them, confirm consent, then capture the face.");
     } catch (error) {
       cryptoKey = null;
-      message(error.name === "OperationError" ? "Incorrect vault password." : error.message || "Could not unlock the vault.");
+      setVaultUi(false);
+      message(error.name === "OperationError" ? "Incorrect vault password. Use the same vault password created on this device." : error.message || "Could not unlock the vault.");
     }
   });
   $("vault-lock").addEventListener("click",()=>{cryptoKey=null;stopCamera();setVaultUi(false);message("Vault locked.");});
@@ -155,7 +172,8 @@
     try {
       if (!cryptoKey) throw new Error("Unlock the vault first.");
       const memberId = $("member-select").value;
-      if (!memberId) throw new Error("Select a GUFA member.");
+      if (!memberId) throw new Error("Search for and select an active GUFA member first.");
+      if (!stream || video.readyState < 2) throw new Error("Start the camera and wait until the live preview is visible.");
       if (!$("consent-check").checked) throw new Error("Member consent confirmation is required before enrollment.");
       const descriptor = await getDescriptor();
       const existing = await txRequest(STORE,"readonly",store=>store.get(memberId));
