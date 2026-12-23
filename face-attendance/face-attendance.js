@@ -140,6 +140,7 @@
     request.onerror = () => reject(request.error);
     tx.onabort = () => reject(tx.error);
   });
+  const REQUIRED_FACE_DESCRIPTORS = 5;
   const storeDescriptors = value => ({descriptors:value.descriptors});
   const readDescriptors = record => record;
   const refreshActionButtons = () => {
@@ -206,7 +207,11 @@
       const row = document.createElement("div"); row.className = "face-enrolled-row";
       const detail = document.createElement("div");
       const name = document.createElement("strong"); name.textContent = `${member.firstName} ${member.lastName}`;
-      const id = document.createElement("small"); id.textContent = Array.isArray(record.descriptors) ? member.id : `${member.id} · Legacy encrypted template — delete and re-enroll`;
+      const id = document.createElement("small");
+      const descriptorCount = Array.isArray(record.descriptors) ? record.descriptors.length : 0;
+      id.textContent = Array.isArray(record.descriptors)
+        ? `${member.id} · ${descriptorCount}/${REQUIRED_FACE_DESCRIPTORS} face captures${descriptorCount < REQUIRED_FACE_DESCRIPTORS ? " · Enrollment incomplete" : " · Ready for attendance"}`
+        : `${member.id} · Legacy encrypted template — delete and re-enroll`;
       detail.append(name,id);
       const remove = document.createElement("button"); remove.type = "button"; remove.className = "face-remove-button"; remove.textContent = "Delete template";
       remove.addEventListener("click",async()=>{
@@ -240,9 +245,16 @@
       const descriptor = await getDescriptor();
       const existing = await txRequest(STORE,"readonly",store=>store.get(memberId));
       if (existing && !Array.isArray(existing.descriptors)) throw new Error("This member has an older password-encrypted template. Delete that legacy template from the enrolled list, then enroll the member again.");
-      const localRecord = storeDescriptors({descriptors:[...(existing ? readDescriptors(existing).descriptors : []),descriptor].slice(-5)});
+      const current = existing ? readDescriptors(existing).descriptors : [];
+      if (current.length >= REQUIRED_FACE_DESCRIPTORS) throw new Error("This member already has all 5 required face captures. Delete the template to enroll again.");
+      const descriptors = [...current,descriptor];
+      const localRecord = storeDescriptors({descriptors});
       await txRequest(STORE,"readwrite",store=>store.put({memberId,...localRecord,enrolledAt:new Date().toISOString()}));
-      await renderEnrolled(); message("Face template saved securely. You may capture additional angles for this member.");
+      await renderEnrolled();
+      const remaining = REQUIRED_FACE_DESCRIPTORS - descriptors.length;
+      message(remaining
+        ? `Capture ${descriptors.length} of 5 saved. Please change the face angle slightly, then capture again. ${remaining} more needed before attendance recognition is enabled.`
+        : "All 5 face captures are saved. This member is now ready for face attendance.");
     } catch(error) { message(error.message || "Could not enroll this member."); }
   };
   const consentDialog = $("consent-dialog");
@@ -304,14 +316,17 @@
         const member = members.find(m => m.id === record.memberId);
         if (!member) continue;
         const saved = readDescriptors(record);
-        if (!Array.isArray(saved.descriptors)) continue;
+        if (!Array.isArray(saved.descriptors) || saved.descriptors.length !== REQUIRED_FACE_DESCRIPTORS) continue;
         const distances = saved.descriptors.map(value => faceapi.euclideanDistance(new Float32Array(descriptor),new Float32Array(value)));
         candidates.push({member,distance:Math.min(...distances)});
       }
       candidates.sort((a,b) => a.distance-b.distance);
       const best = candidates[0];
       if (!best || best.distance > 0.48) {
-        $("live-detection-status").textContent = "Face detected, but no confident member match. Please try again.";
+        const incompleteCount = records.filter(record => Array.isArray(record.descriptors) && record.descriptors.length < REQUIRED_FACE_DESCRIPTORS).length;
+        $("live-detection-status").textContent = incompleteCount
+          ? `No match. ${incompleteCount} member enrollment(s) still need 5 face captures.`
+          : "Face detected, but no confident member match. Please try again.";
         lastDetectedId = null;
         return;
       }
