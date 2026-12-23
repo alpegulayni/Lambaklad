@@ -2211,10 +2211,15 @@ body {
 @media(max-width:640px) { .member-full-name-cell { min-width:120px; } .member-status-actions { min-width:155px; gap:7px; } .member-status-actions .member-view-profile-button { padding:5px 7px; font-size:9px; } }
 
 
-/* Masterlist: inactive and suspended statuses are text-only, without badge borders. */
-.members-table .member-status-label.inactive,
-.members-table .member-status-label.suspended {
+/* Masterlist: status labels must remain plain text, including on mobile. */
+.members-table .member-status-actions .member-status-label.inactive,
+.members-table .member-status-actions .member-status-label.suspended {
+  display: inline-flex !important;
+  padding: 0 !important;
   border: 0 !important;
+  border-width: 0 !important;
+  border-style: none !important;
+  border-radius: 0 !important;
   outline: 0 !important;
   box-shadow: none !important;
   background: transparent !important;
