@@ -251,7 +251,7 @@
       const viewProfile = document.createElement("button");
       viewProfile.type = "button";
       viewProfile.className = "member-view-profile-button";
-      viewProfile.textContent = "View Profile";
+      viewProfile.textContent = "View";
       viewProfile.setAttribute("aria-label", `View profile for ${fullName(member)}`);
       viewProfile.addEventListener("click", event => { event.stopPropagation(); selectedMemberId = member.id; openProfile(member); });
       status.className = "member-status-cell";
