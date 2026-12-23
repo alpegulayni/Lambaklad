@@ -36,3 +36,26 @@ body.page-password-locked{overflow:hidden}
 .face-member-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .face-member-actions button{width:100%;min-height:46px}
 @media(max-width:420px){.face-member-modal-card{padding:18px}.face-member-photo{width:116px;height:116px}}
+
+/* Unified searchable member picker */
+.face-member-picker{position:relative;margin-bottom:12px}
+.face-member-search-wrap{position:relative}
+.face-member-search{margin:0;padding-right:42px}
+.face-picker-clear{position:absolute;top:50%;right:9px;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:50%;background:#263748;color:#dce5ed;font-size:20px;line-height:1;cursor:pointer}
+.face-picker-clear[hidden]{display:none}
+.face-member-results{position:absolute;z-index:30;top:calc(100% + 5px);left:0;right:0;max-height:280px;overflow:auto;padding:5px;border:1px solid #43576b;border-radius:10px;background:#0c151f;box-shadow:0 14px 32px rgba(0,0,0,.45)}
+.face-member-results[hidden]{display:none}
+.face-member-result{display:flex;width:100%;flex-direction:column;gap:3px;padding:10px 12px;border:0;border-radius:7px;background:transparent;color:#e7edf4;text-align:left;cursor:pointer}
+.face-member-result:hover,.face-member-result:focus{outline:none;background:#263c52}
+.face-member-result strong{font-size:12px;font-weight:850}
+.face-member-result small{color:#91a4b8;font-size:10px}
+.face-member-empty{padding:13px;color:#91a4b8;font-size:11px;text-align:center}
+.face-consent-dialog[hidden]{display:none!important}
+.face-consent-dialog{position:fixed;z-index:10020;inset:0;display:grid;place-items:center;padding:18px;background:rgba(2,7,12,.84);backdrop-filter:blur(6px)}
+.face-consent-dialog-card{width:min(100%,430px);padding:22px;border:1px solid #536477;border-radius:15px;background:linear-gradient(145deg,#1b2937,#101923);box-shadow:0 24px 70px rgba(0,0,0,.55)}
+.face-consent-dialog-card h4{margin:0 0 10px;color:#f1f5f9;font-size:17px;font-weight:900}
+.face-consent-dialog-card p{color:#b7c4d1;font-size:12px;line-height:1.6}
+.face-consent-dialog-card .face-consent-selected{color:#a5f3c2;font-weight:850}
+.face-consent-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.face-consent-actions button{min-height:44px}
+@media(max-width:420px){.face-consent-actions{grid-template-columns:1fr}}
