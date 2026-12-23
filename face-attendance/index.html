@@ -18,7 +18,7 @@
   <form id="page-password-form" class="page-password-card">
     <div class="page-password-icon" aria-hidden="true">🔒</div>
     <h2 id="page-password-title">GUFA Face Attendance</h2>
-    <p>Enter the page password to continue.</p>
+    <p>Enter the page password to start your 10-minute session.</p>
     <label for="page-password-input">Password</label>
     <input id="page-password-input" type="password" autocomplete="current-password" required autofocus>
     <p id="page-password-error" class="page-password-error" role="alert" hidden>Incorrect password. Please try again.</p>
@@ -27,22 +27,57 @@
 </div>
 <script>
 (() => {
+  const SESSION_KEY = "gufa-face-page-session";
+  const SESSION_MS = 10 * 60 * 1000;
   const form = document.getElementById("page-password-form");
   const input = document.getElementById("page-password-input");
   const gate = document.getElementById("page-password-gate");
+  let timer;
+  const showGate = () => {
+    sessionStorage.removeItem(SESSION_KEY);
+    gate.hidden = false;
+    document.body.classList.add("page-password-locked");
+    input.value = "";
+    document.getElementById("page-password-error").hidden = true;
+    input.focus();
+    if (typeof window.GUFA_PAGE_SESSION_LOCK === "function") window.GUFA_PAGE_SESSION_LOCK();
+  };
+  const validSession = () => {
+    const last = Number(sessionStorage.getItem(SESSION_KEY) || 0);
+    return last > 0 && Date.now() - last < SESSION_MS;
+  };
+  const touchSession = () => {
+    if (gate.hidden && validSession()) sessionStorage.setItem(SESSION_KEY, String(Date.now()));
+  };
+  const unlock = () => {
+    sessionStorage.setItem(SESSION_KEY, String(Date.now()));
+    gate.hidden = true;
+    document.body.classList.remove("page-password-locked");
+    clearInterval(timer);
+    timer = setInterval(() => { if (!validSession()) showGate(); }, 5000);
+  };
   form.addEventListener("submit", event => {
     event.preventDefault();
-    if (input.value === "gufa") {
-      gate.remove();
-      document.body.classList.remove("page-password-locked");
-    } else {
+    if (input.value === "gufa") unlock();
+    else {
       document.getElementById("page-password-error").hidden = false;
       input.value = "";
       input.focus();
     }
   });
   document.body.classList.add("page-password-locked");
-  input.focus();
+  gate.hidden = !(!validSession());
+  if (gate.hidden) {
+    document.body.classList.remove("page-password-locked");
+    touchSession();
+    timer = setInterval(() => { if (!validSession()) showGate(); }, 5000);
+  } else input.focus();
+  ["pointerdown","keydown","touchstart","scroll"].forEach(name =>
+    document.addEventListener(name, touchSession, {passive:true})
+  );
+  window.addEventListener("storage", event => {
+    if (event.key === SESSION_KEY && !validSession()) showGate();
+  });
 })();
 </script>
 <main class="schedule-shell">
@@ -53,21 +88,12 @@
   </header>
   <section class="face-page">
     <div class="face-intro"><div><h2>Member face enrollment &amp; daily check-in</h2><p>Enroll a member once, then use the camera to recognize them and mark today's Fish Share attendance.</p></div><a class="face-back-link" href="../fish-share/">← Daily attendance</a></div>
-    <div class="face-privacy-note"><strong>Biometric privacy:</strong> Face templates are sensitive biometric information. Enroll only after the member gives informed consent. Templates are encrypted in this browser on this device; no camera photos are saved or uploaded. This is a local-only feature and does not synchronize between devices. Always keep manual attendance available.</div>
-    <section class="face-card face-vault-card">
-      <div class="face-card-heading"><div><h3>Secure local face vault</h3><p>Create a password to encrypt and unlock stored face templates.</p></div><span id="vault-state" class="face-state">Locked</span></div>
-      <div class="face-vault-controls">
-        <input id="vault-password" type="password" autocomplete="current-password" placeholder="Create / enter vault password" aria-label="Vault password">
-        <button id="vault-unlock" class="face-primary-button" type="button">Create vault / Unlock</button>
-        <button id="vault-lock" class="face-secondary-button" type="button" disabled>Lock</button>
-      </div>
-      <small id="vault-help">This is separate from the page password. Create a vault password of at least 10 characters the first time; use the same password whenever you return on this device.</small>
-    </section>
+    <div class="face-privacy-note"><strong>Biometric privacy:</strong> Face templates are stored locally in this browser on this device; no camera photos are saved or uploaded. The separate vault password has been removed. Anyone with access to this browser profile may be able to access locally stored templates. Enroll only after informed consent, and keep manual attendance available.</div>
     <section class="face-card face-camera-card">
       <div class="face-card-heading"><div><h3>Camera</h3><p id="camera-status">Camera is off.</p></div><span id="model-state" class="face-state">Model not loaded</span></div>
       <div class="face-camera-frame"><video id="camera" autoplay muted playsinline></video><div id="camera-placeholder" class="face-camera-placeholder"><span>▣</span><strong>Camera preview</strong><small>Start the camera before enrolling or scanning.</small></div><div class="face-camera-guide" aria-hidden="true"></div></div>
       <div class="face-camera-actions"><button id="camera-start" class="face-primary-button" type="button" disabled>Start camera</button><button id="camera-stop" class="face-secondary-button" type="button" disabled>Stop camera</button></div>
-      <div id="face-message" class="face-message" role="status" aria-live="polite">Unlock the vault, then start the camera.</div>
+      <div id="face-message" class="face-message" role="status" aria-live="polite">Start the camera to begin.</div>
     </section>
     <div class="face-tabs" role="tablist" aria-label="Face attendance tasks">
       <button id="enrollment-tab" class="face-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="enrollment-panel">Face Enrollment</button>
@@ -84,9 +110,9 @@
         <button id="enroll-button" class="face-primary-button face-full-button" type="button" disabled>Capture &amp; save face template</button>
       </section>
       <section class="face-card">
-        <div class="face-card-heading"><div><h3>Enrolled members</h3><p>Encrypted templates stored in this browser only.</p></div><span id="enrolled-count" class="face-count">Locked</span></div>
-        <div id="enrolled-list" class="face-enrolled-list"><p class="face-muted">Unlock the vault to view enrolled members.</p></div>
-        <div class="face-data-actions"><button id="export-vault" class="face-secondary-button" type="button" disabled>Export encrypted backup</button><label class="face-secondary-button face-import-label">Import backup<input id="import-vault" type="file" accept="application/json" disabled></label></div>
+        <div class="face-card-heading"><div><h3>Enrolled members</h3><p>Templates stored in this browser on this device.</p></div><span id="enrolled-count" class="face-count">Locked</span></div>
+        <div id="enrolled-list" class="face-enrolled-list"><p class="face-muted">Loading locally stored enrollments…</p></div>
+        <div class="face-data-actions"><button id="export-vault" class="face-secondary-button" type="button" disabled>Export local backup</button><label class="face-secondary-button face-import-label">Import backup<input id="import-vault" type="file" accept="application/json" disabled></label></div>
       </section>
     </section>
     <section id="attendance-panel" class="face-tab-panel" role="tabpanel" aria-labelledby="attendance-tab" hidden>
