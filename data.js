@@ -64,7 +64,7 @@ window.GUFA_SCHEDULE = {
     "photo": "assets/nonon_gulay.jpg",
     "status": "Active",
     "position": "Member",
-    "nickname": "Nono"
+    "nickname": "Nonon"
   },
   {
     "id": "M007",
