@@ -2209,3 +2209,13 @@ body {
 .member-status-actions .member-view-profile-button { flex:0 0 auto; white-space:nowrap; }
 .member-status-actions .member-status-label { flex:0 1 auto; }
 @media(max-width:640px) { .member-full-name-cell { min-width:120px; } .member-status-actions { min-width:155px; gap:7px; } .member-status-actions .member-view-profile-button { padding:5px 7px; font-size:9px; } }
+
+
+/* Masterlist: inactive and suspended statuses are text-only, without badge borders. */
+.members-table .member-status-label.inactive,
+.members-table .member-status-label.suspended {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
