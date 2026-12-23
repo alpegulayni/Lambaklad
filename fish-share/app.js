@@ -222,7 +222,7 @@
     const row = create("div", "fish-share-member-row");
     const details = create("div", "fish-share-member-details");
     details.append(create("span", "fish-share-member-name", fullName(member)));
-    const meta = [member.address, member.position && member.position !== "Member" ? member.position : ""].filter(Boolean).join(" · ");
+    const meta = [member.position && member.position !== "Member" ? member.position : ""].filter(Boolean).join(" · ");
     if (meta) details.append(create("small", "fish-share-member-meta", meta));
 
     const actions = create("div", "fish-share-member-actions");
@@ -290,6 +290,7 @@
     lockIcon.textContent = isLocked ? "🔒" : "🔓";
     lockStatus.textContent = isLocked ? "Locked" : "Unlocked";
     lockControl.setAttribute("data-locked", String(isLocked));
+    searchPanel.hidden = isLocked;
     toolbar.classList.toggle("is-locked", isLocked);
     [
       ["Present", presentCount, "present"],
@@ -318,7 +319,7 @@
         const section = officials[position - schedule.teams.length];
         const matchingIds = section.ids.filter(id => {
           const member = memberById.get(id);
-          return member && matchesMember(member);
+          return member && (!isLocked || attendance[id] === "present") && matchesMember(member);
         });
         if (matchingIds.length) orderedItems.push({ type: "officials", title: section.title, matchingIds });
       }

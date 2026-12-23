@@ -2120,3 +2120,6 @@ body {
 .fisherman.is-member-target-person{background:rgba(231,177,43,.18);border:1px solid #e7b12b;border-radius:8px;padding:5px;color:#fff}
 .schedule-member-notice{grid-column:1/-1;padding:12px;border:1px solid #e7b12b;border-radius:10px;color:#f1c64d;text-align:center}
 .attendance-selectable-row.is-profile-target{outline:2px solid #e7b12b;outline-offset:-2px;background:rgba(231,177,43,.12)}
+
+/* Ensure the member search panel follows the attendance lock state */
+.fish-share-search[hidden]{display:none!important}
