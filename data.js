@@ -436,7 +436,7 @@ window.GUFA_SCHEDULE = {
     "address": "Pasan",
     "photo": null,
     "status": "Active",
-    "position": "Member"
+    "position": "Swimmer/Pumpboat Operator"
   },
   {
     "id": "M051",
@@ -481,7 +481,7 @@ window.GUFA_SCHEDULE = {
     "address": "Looc",
     "photo": null,
     "status": "Active",
-    "position": "Member"
+    "position": "Swimmer/Pumpboat Operator"
   },
   {
     "id": "M057",
@@ -508,7 +508,7 @@ window.GUFA_SCHEDULE = {
     "address": "East Guinacot",
     "photo": null,
     "status": "Active",
-    "position": "Member"
+    "position": "Swimmer/Pumpboat Operator"
   },
   {
     "id": "M061",
