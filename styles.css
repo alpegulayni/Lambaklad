@@ -2201,3 +2201,11 @@ body {
   .member-status-label { gap: 5px; font-size: 10px; letter-spacing: .1px; }
   .member-status-label::before { width: 7px; height: 7px; flex-basis: 7px; }
 }
+
+
+/* Masterlist: combine first and last names; keep status and profile action on one line. */
+.member-full-name-cell { min-width:150px; font-weight:750; color:#f1f5f9; }
+.member-status-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; min-width:190px; }
+.member-status-actions .member-view-profile-button { flex:0 0 auto; white-space:nowrap; }
+.member-status-actions .member-status-label { flex:0 1 auto; }
+@media(max-width:640px) { .member-full-name-cell { min-width:120px; } .member-status-actions { min-width:155px; gap:7px; } .member-status-actions .member-view-profile-button { padding:5px 7px; font-size:9px; } }
