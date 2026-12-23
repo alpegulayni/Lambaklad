@@ -362,6 +362,11 @@
     }
 
     root.replaceChildren(...content);
+    if (!isLocked) {
+      const unlockedNotice = create("div", "fish-share-unlocked-notice", "🔓 Attendance is unlocked. You can make changes.");
+      unlockedNotice.setAttribute("role", "status");
+      root.prepend(unlockedNotice);
+    }
     const note = create("p", "fish-share-excluded", "Incomplete-attendance members are not displayed.");
     root.append(note);
   };
