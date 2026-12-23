@@ -9,6 +9,7 @@
   };
   let members = [], dates = [], attendance = {};
   let selectedMemberId = null;
+  const requestedMemberId = new URLSearchParams(location.search).get("member");
   let sortKey = "name", sortDirection = "asc";
   const ABSENCE_PENALTY = 600;
   // Default absence penalty is ₱600 per date.
@@ -29,6 +30,10 @@
   const readFilters = () => {
     const params=new URLSearchParams(location.search);
     controls.q.value=params.get("q")||"";
+    if (requestedMemberId && !controls.q.value) {
+      const requestedMember = config.members.find(member => member.id === requestedMemberId);
+      if (requestedMember) controls.q.value = fullName(requestedMember);
+    }
     ["status","address"].forEach(key=>{
       const selected=new Set((params.get(key)||"").split(",").filter(Boolean));
       controls[key].querySelectorAll('input[type="checkbox"]').forEach(input=>{input.checked=selected.has(input.value);});
@@ -115,7 +120,11 @@ tbody.replaceChildren();
         tr.classList.add("is-selected");
         tr.setAttribute("aria-pressed", "true");
       };
-      if (member.id === selectedMemberId) {
+      if (member.id === requestedMemberId) {
+        tr.classList.add("is-profile-target");
+        tr.setAttribute("aria-label", `Attendance record for ${displayName(member)}`);
+      }
+      if (member.id === selectedMemberId || member.id === requestedMemberId) {
         tr.classList.add("is-selected");
         tr.setAttribute("aria-pressed", "true");
       }
