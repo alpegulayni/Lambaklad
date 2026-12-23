@@ -61,7 +61,7 @@
         <button id="vault-unlock" class="face-primary-button" type="button">Create vault / Unlock</button>
         <button id="vault-lock" class="face-secondary-button" type="button" disabled>Lock</button>
       </div>
-      <small id="vault-help">Use a strong password and keep it safe. It cannot be recovered if lost.</small>
+      <small id="vault-help">This is separate from the page password. Create a vault password of at least 10 characters the first time; use the same password whenever you return on this device.</small>
     </section>
     <div class="face-layout">
       <section class="face-card">
@@ -72,7 +72,9 @@
       </section>
       <section class="face-card">
         <div class="face-card-heading"><div><h3>Enroll member</h3><p>Capture a face template for an existing GUFA member.</p></div></div>
-        <label class="face-field-label" for="member-select">GUFA member</label>
+        <label class="face-field-label" for="member-search">Search GUFA member</label>
+        <input id="member-search" class="face-select face-member-search" type="search" placeholder="Type member name or ID…" autocomplete="off">
+        <label class="face-field-label" for="member-select">Select member</label>
         <select id="member-select" class="face-select"><option value="">Select a member</option></select>
         <label class="face-consent"><input id="consent-check" type="checkbox"><span>I confirm that this member has been informed about face recognition, its purpose, local storage, risks, and their right to refuse or request deletion.</span></label>
         <button id="enroll-button" class="face-primary-button face-full-button" type="button" disabled>Capture &amp; save face template</button>
