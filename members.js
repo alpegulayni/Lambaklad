@@ -5,7 +5,7 @@
   // The JavaScript datasource is the single source of truth. This page is read-only.
   const fullName = member => [member.firstName, member.lastName].filter(Boolean).join(" ");
   const members = config.members.map(member => ({ ...member }));
-  let sortKey = "lastName";
+  let sortKey = "name";
   let sortDirection = "asc";
   const page = "members";
   const pages = {
