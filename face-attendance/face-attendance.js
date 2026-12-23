@@ -154,9 +154,10 @@ import { REQUIRED_FACE_DESCRIPTORS, isEnrollmentComplete } from "./face-attendan
   const refreshActionButtons = () => {
     const unlocked = Boolean(db);
     const cameraReady = Boolean(stream && video.readyState >= 2);
-    $("camera-start").disabled = !unlocked || Boolean(stream);
-    $("camera-stop").disabled = !unlocked || !stream;
-    $("enroll-button").disabled = !unlocked || !cameraReady || !memberSelect.value;
+    // Camera access must not depend on IndexedDB; storage is only required to save templates.
+    $("camera-start").disabled = Boolean(stream) || !globalThis.isSecureContext || !navigator.mediaDevices?.getUserMedia;
+    $("camera-stop").disabled = !stream;
+    $("enroll-button").disabled = !unlocked || !cameraReady || !memberSelect.value || !modelsReady;
     $("export-vault").disabled = !unlocked;
     $("import-vault").disabled = !unlocked;
   };
@@ -180,13 +181,23 @@ import { REQUIRED_FACE_DESCRIPTORS, isEnrollmentComplete } from "./face-attendan
     $("model-state").classList.add("is-ready");
   };
   const startCamera = async () => {
+    if (!globalThis.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      throw new Error("Camera access requires HTTPS or localhost and a supported browser.");
+    }
+    if (!stream) {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},
+        audio:false
+      });
+      video.srcObject = stream;
+      $("camera-placeholder").hidden = true;
+      $("camera-status").textContent = "Camera is running.";
+      await video.play();
+      refreshActionButtons();
+    }
+    // Start the live preview first. A slow or unavailable model CDN must not
+    // prevent the camera from opening; enrollment is enabled after models load.
     await loadModels();
-    if (stream) return;
-    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});
-    video.srcObject = stream;
-    $("camera-placeholder").hidden = true;
-    $("camera-status").textContent = "Camera is running.";
-    await video.play();
     refreshActionButtons();
   };
   const stopCamera = () => {
@@ -242,7 +253,20 @@ import { REQUIRED_FACE_DESCRIPTORS, isEnrollmentComplete } from "./face-attendan
       message("Could not open local face storage: " + (error.message || "storage unavailable"));
     }
   };
-  $("camera-start").addEventListener("click",async()=>{try{await startCamera();message("Camera ready. Choose a member to enroll or start a scan.");}catch(error){message(error.message);}});
+  $("camera-start").addEventListener("click",async()=>{
+    const button = $("camera-start");
+    button.disabled = true;
+    message("Starting camera…");
+    try {
+      await startCamera();
+      message("Camera and face recognition are ready. Choose a member to enroll or start a scan.");
+    } catch(error) {
+      $("camera-status").textContent = stream ? "Camera is running; face recognition is not ready." : "Camera could not start.";
+      message(error.message || "Could not start the camera. Check browser camera permission and try again.");
+    } finally {
+      refreshActionButtons();
+    }
+  });
   $("camera-stop").addEventListener("click",()=>{stopCamera();message("Camera stopped.");});
   const captureSelectedMember = async () => {
     try {
