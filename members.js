@@ -275,7 +275,7 @@
           item.classList.toggle("is-selected", isSelected);
           item.setAttribute("aria-pressed", String(isSelected));
         });
-        openProfile(member);
+        // Row selection only highlights the row; the View button opens the profile.
       };
       row.dataset.memberId = member.id;
       row.addEventListener("click", selectRow);
