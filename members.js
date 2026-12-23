@@ -223,8 +223,8 @@
       (!addressFilters.length || addressFilters.some(value => value === "Unassigned" ? !member.address : member.address === value))
     );
     filtered.sort((a,b) => {
-      const av = a[sortKey] || "";
-      const bv = b[sortKey] || "";
+      const av = sortKey === "name" ? fullName(a) : (a[sortKey] || "");
+      const bv = sortKey === "name" ? fullName(b) : (b[sortKey] || "");
       return String(av).localeCompare(String(bv), undefined, { numeric: true, sensitivity: "base" }) * (sortDirection === "asc" ? 1 : -1);
     });
     document.querySelectorAll("[data-member-sort]").forEach(button => {
@@ -237,10 +237,9 @@
 
     filtered.forEach(member => {
       const row = document.createElement("tr");
-      const firstName = document.createElement("td");
-      firstName.textContent = member.firstName || "—";
-      const lastName = document.createElement("td");
-      lastName.textContent = member.lastName || "—";
+      const name = document.createElement("td");
+      name.className = "member-full-name-cell";
+      name.textContent = fullName(member) || "—";
 
       const address = document.createElement("td");
       address.textContent = member.address || "—";
@@ -256,11 +255,12 @@
       viewProfile.setAttribute("aria-label", `View profile for ${fullName(member)}`);
       viewProfile.addEventListener("click", event => { event.stopPropagation(); selectedMemberId = member.id; openProfile(member); });
       status.className = "member-status-cell";
-      status.append(statusLabel, viewProfile);
+      const statusActions = document.createElement("div");
+      statusActions.className = "member-status-actions";
+      statusActions.append(statusLabel, viewProfile);
+      status.append(statusActions);
 
-      firstName.className = "member-name-col fname-col";
-      lastName.className = "member-name-col lname-col";
-      row.append(lastName, firstName, address, status);
+      row.append(name, address, status);
       row.classList.add("member-data-row");
       row.tabIndex = 0;
       row.setAttribute("role", "button");
@@ -349,8 +349,7 @@
         const cells = row.querySelectorAll("td");
         return [
           cells[0]?.textContent.trim() === "—" ? "" : cells[0]?.textContent.trim() || "",
-          cells[1]?.textContent.trim() === "—" ? "" : cells[1]?.textContent.trim() || "",
-          cells[2]?.textContent.trim() || "",
+          cells[1]?.textContent.trim() || "",
           "",
           ""
         ];
@@ -364,8 +363,8 @@
       const pages = [];
       const pageWidth = 595.28, pageHeight = 841.89;
       const left = 40, right = 40, tableWidth = pageWidth - left - right;
-      const colWidths = [28, 82, 78, 60, 140, 127];
-      const headers = ["NO.", "LNAME", "FNAME", "STATUS", "SIGNATURE", "PROXY NAME"];
+      const colWidths = [28, 160, 90, 150, 127];
+      const headers = ["NO.", "NAME", "ADDRESS", "SIGNATURE", "PROXY NAME"];
       const rowsPerPage = Math.ceil(rows.length / 4) || 1;
 
       for (let pageIndex = 0; pageIndex < 4; pageIndex++) {
@@ -394,7 +393,7 @@
           const bottom = top-rowH;
           x=left;
           row.forEach((value,ci) => {
-            const maxChars = ci===4 || ci===5 ? 27 : (ci===0 ? 5 : 22);
+            const maxChars = ci===3 || ci===4 ? 27 : (ci===0 ? 5 : 30);
             const display = ascii(value).length > maxChars ? ascii(value).slice(0,maxChars-1)+"…" : ascii(value);
             text(x+5, bottom+9, display, 10, ci===1 || ci===0, "0 0 0");
             x += colWidths[ci];
