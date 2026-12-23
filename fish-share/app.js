@@ -159,7 +159,9 @@
     showModal("Clear today's attendance?", content, [cancel, confirm]);
     passwordInput.focus();
   });
-  summary.append(summaryText, lockControl, clearButton);
+  const primaryControls = create("div", "fish-share-attendance-primary");
+  primaryControls.append(summaryText, lockControl);
+  summary.append(clearButton, primaryControls);
   toolbar.append(summary);
   root.before(toolbar);
   toolbar.after(lockToast);
@@ -247,8 +249,40 @@
           showLockToast();
           return;
         }
-        attendance[member.id] = status;
-        saveAttendance();
+        const applyAttendance = () => {
+          attendance[member.id] = status;
+          saveAttendance();
+        };
+        if (attendance[member.id]) {
+          const content = create("div", "fish-share-clear-dialog");
+          const description = create("p", "fish-share-modal-message", "This member already has an attendance mark. Enter the GUFA password to proceed.");
+          const label = create("label", "form-label", "GUFA password");
+          label.htmlFor = "fish-share-attendance-password";
+          const passwordInput = create("input", "form-control fish-share-modal-input");
+          passwordInput.id = "fish-share-attendance-password";
+          passwordInput.type = "password";
+          passwordInput.autocomplete = "current-password";
+          passwordInput.placeholder = "Enter password";
+          const error = create("div", "alert alert-danger fish-share-modal-error");
+          error.hidden = true;
+          error.setAttribute("role", "alert");
+          error.textContent = "Incorrect password. Attendance was not changed.";
+          content.append(description, label, passwordInput, error);
+          const cancel = modalButton("Cancel", "btn btn-outline-light", () => attendanceModal?.hide());
+          const confirm = modalButton("Confirm", "btn btn-success", () => {
+            if (passwordInput.value !== "gufa") {
+              error.hidden = false;
+              passwordInput.focus();
+              return;
+            }
+            attendanceModal?.hide();
+            applyAttendance();
+          });
+          showModal("Confirm attendance change", content, [cancel, confirm]);
+          passwordInput.focus();
+          return;
+        }
+        applyAttendance();
       });
       actions.append(button);
     });
@@ -279,8 +313,6 @@
 
     const allRecipientIds = schedule.teams.flat().concat(officials.flatMap(section => section.ids));
     const presentCount = allRecipientIds.filter(id => attendance[id] === "present").length;
-    const absentCount = allRecipientIds.filter(id => attendance[id] === "absent").length;
-    const unmarkedCount = allRecipientIds.length - presentCount - absentCount;
     summaryText.replaceChildren();
     clearButton.title = isLocked ? "Attendance is locked. Uncheck Lock attendance to clear today's marks." : "Clear today's attendance";
     lockCheckbox.checked = isLocked;
@@ -292,15 +324,9 @@
     searchPanel.hidden = isLocked;
     lockToast.hidden = isLocked;
     toolbar.classList.toggle("is-locked", isLocked);
-    [
-      ["Present", presentCount, "present"],
-      ["Absent", absentCount, "absent"],
-      ["Unmarked", unmarkedCount, "unmarked"]
-    ].forEach(([label, count, type]) => {
-      const item = create("span", `fish-share-summary-item is-${type}`);
-      item.append(create("strong", "", String(count)), document.createTextNode(label));
-      summaryText.append(item);
-    });
+    const presentItem = create("span", "fish-share-summary-item is-present");
+    presentItem.append(create("strong", "", String(presentCount)), document.createTextNode("Present"));
+    summaryText.append(presentItem);
 
     const selectedLabel = selectedPosition < schedule.teams.length ? `Group ${selectedPosition + 1}` : officials[selectedPosition - schedule.teams.length].title;
     navStatus.textContent = `${selectedLabel} · ${selectedPosition + 1} of ${sequenceLength}`;
