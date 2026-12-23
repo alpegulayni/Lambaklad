@@ -2128,3 +2128,6 @@ body {
 
 /* Locked attendance is presented by the lock control only; no toast/banner. */
 .fish-share-lock-toast,.fish-share-locked-notice{display:none!important}
+
+.fish-share-unlocked-notice{margin:8px 0 12px;padding:9px 12px;border:1px solid #347d59;border-radius:8px;background:#123c2b;color:#b9f5d0;font-size:13px;font-weight:650}
+.fish-share-unlocked-notice[hidden]{display:none!important}
