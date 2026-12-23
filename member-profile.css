@@ -35,3 +35,19 @@
 .member-profile-actions a[hidden]{display:none!important}
 .member-profile-qr{margin-top:14px}
 @media(max-width:480px){.member-profile-actions{display:grid;grid-template-columns:1fr 1fr}.member-profile-actions>*{min-width:0}}
+
+/* Dark GUFA QR panel and aligned responsive profile actions */
+.member-profile-qr{margin-top:16px;padding:15px 16px 13px;border:1px solid #354b5d;border-radius:12px;background:linear-gradient(145deg,#1a2a39,#111d29);color:#e8f0f7;gap:7px}
+.member-profile-qr>div{min-height:168px;width:100%;display:grid;place-items:center;background:transparent}
+.member-profile-qr canvas,.member-profile-qr img{display:block;max-width:100%;height:auto!important;border-radius:3px;image-rendering:pixelated}
+.member-profile-qr strong{color:#e8f0f7;font-size:11px;letter-spacing:.12em}
+.member-profile-qr small{color:#9fb1c1;font-size:10px;text-align:center}
+.member-profile-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:10px;margin:16px 0 0}
+.member-profile-actions button,.member-profile-actions a{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:48px;padding:10px 12px;border:1px solid #43596d;border-radius:9px;background:linear-gradient(145deg,#243748,#1a2a39);color:#eaf1f7;text-align:center;text-decoration:none;font-size:11px;font-weight:800;line-height:1.25;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.member-profile-actions #profile-attendance,.member-profile-actions #profile-schedule,.member-profile-actions #profile-share{border-color:#347d59;background:linear-gradient(145deg,#17633d,#124d32)}
+.member-profile-actions button:hover,.member-profile-actions a:hover{transform:translateY(-1px);border-color:#8af0b2;background:#24523f;color:#fff}
+.member-profile-actions button:focus-visible,.member-profile-actions a:focus-visible{outline:2px solid #8af0b2;outline-offset:2px}
+.member-profile-actions .profile-action-icon{display:inline-grid;place-items:center;flex:0 0 20px;width:20px;height:20px;border-radius:6px;background:rgba(255,255,255,.12);font-size:15px;line-height:1}
+.member-profile-actions a[hidden]{display:none!important}
+@media(max-width:560px){.member-profile-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.member-profile-actions{grid-template-columns:1fr}.member-profile-actions button,.member-profile-actions a{justify-content:flex-start}}
