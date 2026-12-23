@@ -129,10 +129,7 @@
   const clearButton = create("button", "fish-share-clear-button", "Clear today's attendance");
   clearButton.type = "button";
   clearButton.addEventListener("click", () => {
-    if (isLocked) {
-      showLockToast();
-      return;
-    }
+    if (isLocked) return;
     const content = create("div", "fish-share-clear-dialog");
     const description = create("p", "fish-share-modal-message", "Enter the GUFA password to continue. All Present / Absent marks saved for today will be permanently cleared.");
     const label = create("label", "form-label", "GUFA password");
@@ -290,6 +287,7 @@
     lockIcon.textContent = isLocked ? "🔒" : "🔓";
     lockStatus.textContent = isLocked ? "Locked" : "Unlocked";
     lockControl.setAttribute("data-locked", String(isLocked));
+    clearButton.hidden = isLocked;
     searchPanel.hidden = isLocked;
     lockToast.hidden = isLocked;
     toolbar.classList.toggle("is-locked", isLocked);
