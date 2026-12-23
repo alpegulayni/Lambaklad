@@ -92,7 +92,52 @@
   readFiltersFromUrl();
   ["status", "address"].forEach(updateFilterSummary);
 
+
   let selectedMemberId = null;
+  const profileOverlay = document.createElement("div");
+  profileOverlay.className = "member-profile-overlay";
+  profileOverlay.hidden = true;
+  profileOverlay.innerHTML = `<section class="member-profile-dialog" role="dialog" aria-modal="true" aria-labelledby="member-profile-name">
+    <button type="button" class="member-profile-close" aria-label="Close profile">×</button>
+    <div class="member-profile-top"><div class="member-profile-photo" id="profile-photo"></div><div><span class="member-profile-kicker">GUFA MEMBER PROFILE</span><h2 id="member-profile-name"></h2><span id="profile-member-id" class="member-profile-id"></span></div></div>
+    <div class="member-profile-details" id="profile-details"></div>
+    <div class="member-profile-qr"><div id="profile-qr"></div><strong>MEMBER QR CODE</strong><small>Scan for GUFA attendance identification</small></div>
+    <div class="member-profile-actions"><button type="button" id="profile-print">Print profile</button><button type="button" class="member-profile-close-secondary">Close</button></div>
+  </section>`;
+  document.body.append(profileOverlay);
+  const closeProfile = () => { profileOverlay.hidden = true; document.body.classList.remove("member-profile-open"); };
+  profileOverlay.querySelectorAll(".member-profile-close,.member-profile-close-secondary").forEach(button => button.addEventListener("click", closeProfile));
+  profileOverlay.addEventListener("click", event => { if (event.target === profileOverlay) closeProfile(); });
+  document.addEventListener("keydown", event => { if (event.key === "Escape" && !profileOverlay.hidden) closeProfile(); });
+  const openProfile = member => {
+    document.getElementById("member-profile-name").textContent = fullName(member);
+    document.getElementById("profile-member-id").textContent = member.id;
+    const photo = document.getElementById("profile-photo");
+    photo.replaceChildren();
+    if (member.photo) {
+      const image = document.createElement("img");
+      image.src = member.photo.startsWith("http") ? member.photo : member.photo.replace(/^assets\\//, "assets/");
+      image.alt = fullName(member);
+      image.onerror = () => { photo.textContent = "👤"; };
+      photo.append(image);
+    } else photo.textContent = "👤";
+    const details = document.getElementById("profile-details");
+    details.replaceChildren();
+    const fields = [["First name",member.firstName],["Last name",member.lastName],["Address",member.address],["Status",member.status || "Active"],["Position",member.position],["Member ID",member.id]];
+    fields.forEach(([label,value]) => {
+      const item = document.createElement("div"); item.className = "member-profile-field";
+      const caption = document.createElement("span"); caption.textContent = label;
+      const valueNode = document.createElement("strong"); valueNode.textContent = value || "—";
+      item.append(caption,valueNode); details.append(item);
+    });
+    const qr = document.getElementById("profile-qr"); qr.replaceChildren();
+    if (window.QRCode) new QRCode(qr,{text:`GUFA|${member.id}`,width:168,height:168,colorDark:"#07111b",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
+    else qr.textContent = "QR generator unavailable";
+    profileOverlay.hidden = false;
+    document.body.classList.add("member-profile-open");
+  };
+  document.getElementById("profile-print").addEventListener("click", () => window.print());
+
 
   const render = () => {
     syncFiltersToUrl();
@@ -150,6 +195,7 @@
           item.classList.toggle("is-selected", isSelected);
           item.setAttribute("aria-pressed", String(isSelected));
         });
+        openProfile(member);
       };
       row.dataset.memberId = member.id;
       row.addEventListener("click", selectRow);
