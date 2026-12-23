@@ -7,26 +7,75 @@
   const members = config.members.filter(m => m.status === "Active").sort((a,b) => [a.lastName,a.firstName].join(" ").localeCompare([b.lastName,b.firstName].join(" ")));
   const memberSelect = $("member-select");
   const memberSearch = $("member-search");
+  const memberResults = $("member-search-results");
+  const clearMemberSearch = $("clear-member-search");
   const renderMemberOptions = (query = "") => {
     const normalized = query.trim().toLocaleLowerCase();
-    const current = memberSelect.value;
-    memberSelect.replaceChildren(new Option("Select a member", ""));
+    memberResults.replaceChildren();
     const filtered = members.filter(member =>
       !normalized || [member.firstName, member.lastName, member.id, member.address]
         .some(value => String(value || "").toLocaleLowerCase().includes(normalized))
     );
-    filtered.forEach(member => {
-      const option = new Option(
-        `${member.lastName}, ${member.firstName} (${member.id}) · ${member.address || "No address"}`,
-        member.id
-      );
-      memberSelect.add(option);
-    });
-    if (filtered.some(member => member.id === current)) memberSelect.value = current;
-    if (filtered.length === 0) memberSelect.add(new Option("No matching active members", ""));
+    if (!filtered.length) {
+      const empty = document.createElement("div");
+      empty.className = "face-member-empty";
+      empty.textContent = "No matching active members found.";
+      memberResults.append(empty);
+    } else {
+      filtered.slice(0, 30).forEach(member => {
+        const option = document.createElement("button");
+        option.type = "button";
+        option.className = "face-member-result";
+        option.setAttribute("role", "option");
+        option.innerHTML = "";
+        const name = document.createElement("strong");
+        name.textContent = `${member.firstName} ${member.lastName}`;
+        const details = document.createElement("small");
+        details.textContent = `${member.id} · ${member.address || "No address"}`;
+        option.append(name, details);
+        option.addEventListener("click", () => {
+          memberSelect.value = member.id;
+          memberSearch.value = `${member.firstName} ${member.lastName} · ${member.id}`;
+          memberSearch.dataset.selectedLabel = memberSearch.value;
+          memberResults.hidden = true;
+          memberSearch.setAttribute("aria-expanded", "false");
+          clearMemberSearch.hidden = false;
+          refreshActionButtons();
+        });
+        memberResults.append(option);
+      });
+    }
+    memberResults.hidden = false;
+    memberSearch.setAttribute("aria-expanded", "true");
   };
-  renderMemberOptions();
-  memberSearch.addEventListener("input", () => renderMemberOptions(memberSearch.value));
+  memberSearch.addEventListener("focus", () => {
+    if (!memberSelect.value) renderMemberOptions(memberSearch.value);
+  });
+  memberSearch.addEventListener("input", () => {
+    if (memberSelect.value) {
+      memberSelect.value = "";
+      delete memberSearch.dataset.selectedLabel;
+      clearMemberSearch.hidden = true;
+      refreshActionButtons();
+    }
+    renderMemberOptions(memberSearch.value);
+  });
+  clearMemberSearch.addEventListener("click", () => {
+    memberSelect.value = "";
+    memberSearch.value = "";
+    delete memberSearch.dataset.selectedLabel;
+    clearMemberSearch.hidden = true;
+    renderMemberOptions("");
+    memberSearch.focus();
+    refreshActionButtons();
+  });
+  document.addEventListener("click", event => {
+    if (!event.target.closest(".face-member-picker")) {
+      memberResults.hidden = true;
+      memberSearch.setAttribute("aria-expanded", "false");
+    }
+  });
+  renderMemberOptions("");
 
   // Explicit tab switching: do not rely on Bootstrap or browser-specific tab behavior.
   const tabs = [
@@ -97,12 +146,11 @@
     const cameraReady = Boolean(stream && video.readyState >= 2);
     $("camera-start").disabled = !unlocked || Boolean(stream);
     $("camera-stop").disabled = !unlocked || !stream;
-    $("enroll-button").disabled = !unlocked || !cameraReady || !memberSelect.value || !$("consent-check").checked;
+    $("enroll-button").disabled = !unlocked || !cameraReady || !memberSelect.value;
     $("export-vault").disabled = !unlocked;
     $("import-vault").disabled = !unlocked;
   };
   memberSelect.addEventListener("change", refreshActionButtons);
-  $("consent-check").addEventListener("change", refreshActionButtons);
   const setVaultUi = ready => {
     $("enrolled-count").textContent = ready ? "Ready" : "Unavailable";
     if (!ready) $("enrolled-list").innerHTML = '<p class="face-muted">Local storage is unavailable.</p>';
@@ -182,21 +230,32 @@
   };
   $("camera-start").addEventListener("click",async()=>{try{await startCamera();message("Camera ready. Choose a member to enroll or start a scan.");}catch(error){message(error.message);}});
   $("camera-stop").addEventListener("click",()=>{stopCamera();message("Camera stopped.");});
-  $("enroll-button").addEventListener("click",async()=>{
+  const captureSelectedMember = async () => {
     try {
       if (!db) throw new Error("Local face storage is not ready.");
       const memberId = $("member-select").value;
       if (!memberId) throw new Error("Search for and select an active GUFA member first.");
       if (!stream || video.readyState < 2) throw new Error("Start the camera and wait until the live preview is visible.");
-      if (!$("consent-check").checked) throw new Error("Member consent confirmation is required before enrollment.");
       const descriptor = await getDescriptor();
       const existing = await txRequest(STORE,"readonly",store=>store.get(memberId));
       if (existing && !Array.isArray(existing.descriptors)) throw new Error("This member has an older password-encrypted template. Delete that legacy template from the enrolled list, then enroll the member again.");
       const localRecord = storeDescriptors({descriptors:[...(existing ? readDescriptors(existing).descriptors : []),descriptor].slice(-5)});
       await txRequest(STORE,"readwrite",store=>store.put({memberId,...localRecord,enrolledAt:new Date().toISOString()}));
-      $("consent-check").checked = false;
       await renderEnrolled(); message("Face template saved securely. You may capture additional angles for this member.");
     } catch(error) { message(error.message || "Could not enroll this member."); }
+  };
+  const consentDialog = $("consent-dialog");
+  $("enroll-button").addEventListener("click", () => {
+    const member = members.find(item => item.id === memberSelect.value);
+    if (!member) { message("Search for and select an active GUFA member first."); return; }
+    $("consent-member-name").textContent = `${member.firstName} ${member.lastName} · ${member.id}`;
+    consentDialog.hidden = false;
+    $("confirm-member-consent").focus();
+  });
+  $("cancel-member-consent").addEventListener("click", () => { consentDialog.hidden = true; $("enroll-button").focus(); });
+  $("confirm-member-consent").addEventListener("click", async () => {
+    consentDialog.hidden = true;
+    await captureSelectedMember();
   });
   const attendanceIsVisible = () => !$("attendance-panel").hidden;
   const hideMemberConfirmation = () => {
