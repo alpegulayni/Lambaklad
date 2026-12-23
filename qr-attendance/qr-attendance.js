@@ -1,0 +1,132 @@
+(() => {
+  const members = window.GUFA_SCHEDULE?.members || [];
+  const $ = id => document.getElementById(id);
+  const today = () => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+  };
+  const date = today();
+  const storageKey = `gufa-fish-share-attendance:${date}`;
+  const lockKey = `gufa-fish-share-attendance-locked:${date}`;
+  let scanner = null, selectedMember = null, processing = false;
+  const fullName = member => [member.firstName,member.lastName].filter(Boolean).join(" ");
+  const readAttendance = () => {
+    try { return JSON.parse(localStorage.getItem(storageKey) || "{}"); }
+    catch { return {}; }
+  };
+  const renderPresent = () => {
+    const attendance = readAttendance();
+    const present = members.filter(member => attendance[member.id] === "present");
+    $("present-count").textContent = `${present.length} present`;
+    const root = $("present-list");
+    root.replaceChildren();
+    if (!present.length) {
+      const empty = document.createElement("p");
+      empty.className = "qr-empty";
+      empty.textContent = "No members marked present yet today.";
+      root.append(empty);
+      return;
+    }
+    present.sort((a,b)=>fullName(a).localeCompare(fullName(b))).forEach(member => {
+      const row = document.createElement("div");
+      row.className = "qr-present-row";
+      const name = document.createElement("strong");
+      name.textContent = fullName(member);
+      const id = document.createElement("span");
+      id.textContent = member.id;
+      const status = document.createElement("b");
+      status.textContent = "PRESENT";
+      row.append(name,id,status);
+      root.append(row);
+    });
+  };
+  const setMessage = value => { $("scan-message").textContent = value; };
+  const stopScanner = async () => {
+    if (!scanner) return;
+    try { if (scanner.isScanning) await scanner.stop(); await scanner.clear(); }
+    catch (error) { console.warn("QR scanner stop failed",error); }
+    scanner = null;
+    $("start-scan").disabled = false;
+    $("stop-scan").disabled = true;
+  };
+  const showMember = member => {
+    selectedMember = member;
+    const attendance = readAttendance();
+    const alreadyPresent = attendance[member.id] === "present";
+    $("confirm-name").textContent = fullName(member);
+    $("confirm-details").textContent = `${member.id} · ${member.address || "No address"} · ${member.status || "Active"}`;
+    $("confirm-status").textContent = alreadyPresent ? "Already marked PRESENT today." : "Not yet marked present today.";
+    $("mark-present").hidden = alreadyPresent;
+    $("mark-present").textContent = "Confirm Present";
+    $("member-confirm").hidden = false;
+  };
+  const handleScan = async decodedText => {
+    if (processing || selectedMember) return;
+    processing = true;
+    await stopScanner();
+    const match = /^GUFA\|([A-Za-z0-9-]+)$/.exec(decodedText.trim());
+    const member = match ? members.find(item => item.id === match[1]) : null;
+    if (!member) {
+      setMessage("QR code not recognized as a GUFA member code. Start scanning again.");
+      processing = false;
+      return;
+    }
+    if (member.status !== "Active") {
+      setMessage(`${fullName(member)} is ${member.status || "not active"} and cannot be marked present here.`);
+      processing = false;
+      return;
+    }
+    showMember(member);
+    setMessage("Member identified. Verify the name and confirm attendance.");
+  };
+  $("start-scan").addEventListener("click", async () => {
+    if (!window.Html5Qrcode) { setMessage("QR scanner library did not load. Refresh the page and try again."); return; }
+    if (!globalThis.isSecureContext || !navigator.mediaDevices?.getUserMedia) { setMessage("Camera scanning requires HTTPS or localhost and a supported browser."); return; }
+    $("start-scan").disabled = true;
+    setMessage("Starting camera…");
+    try {
+      scanner = new Html5Qrcode("qr-reader");
+      const cameras = await Html5Qrcode.getCameras();
+      if (!cameras.length) throw new Error("No camera was found on this device.");
+      const preferred = cameras.find(camera => /back|rear|environment/i.test(camera.label)) || cameras[cameras.length-1];
+      await scanner.start(preferred.id,{fps:10,qrbox:{width:230,height:230},aspectRatio:1.0},handleScan,()=>{});
+      $("stop-scan").disabled = false;
+      setMessage("Camera is active. Hold a member QR code inside the frame.");
+    } catch(error) {
+      scanner = null;
+      $("start-scan").disabled = false;
+      $("stop-scan").disabled = true;
+      setMessage(error.message || "Could not start camera. Check browser camera permission.");
+    }
+  });
+  $("stop-scan").addEventListener("click", async () => { await stopScanner(); setMessage("Camera stopped."); });
+  $("cancel-confirm").addEventListener("click", () => {
+    $("member-confirm").hidden = true;
+    selectedMember = null;
+    processing = false;
+    setMessage("Ready to scan another member.");
+  });
+  $("mark-present").addEventListener("click", () => {
+    if (!selectedMember) return;
+    if (localStorage.getItem(lockKey) === "true") {
+      $("confirm-status").textContent = "Today's attendance is locked. Unlock it on the Fish Share page before marking attendance.";
+      $("mark-present").hidden = true;
+      return;
+    }
+    const attendance = readAttendance();
+    if (attendance[selectedMember.id] === "present") {
+      $("confirm-status").textContent = "This member is already marked PRESENT today.";
+    } else {
+      attendance[selectedMember.id] = "present";
+      localStorage.setItem(storageKey,JSON.stringify(attendance));
+      $("confirm-status").textContent = "Attendance successfully marked PRESENT.";
+      setMessage(`${fullName(selectedMember)} marked Present.`);
+    }
+    renderPresent();
+    $("mark-present").hidden = true;
+  });
+  $("today-label").textContent = new Date().toLocaleDateString("en-PH",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+  if (!members.length) setMessage("GUFA member masterlist could not be loaded.");
+  renderPresent();
+  window.addEventListener("pagehide", () => { if (scanner?.isScanning) scanner.stop(); });
+})();
