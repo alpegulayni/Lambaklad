@@ -159,7 +159,9 @@
     showModal("Clear today's attendance?", content, [cancel, confirm]);
     passwordInput.focus();
   });
-  summary.append(summaryText, lockControl, clearButton);
+  const primaryControls = create("div", "fish-share-attendance-primary");
+  primaryControls.append(summaryText, lockControl);
+  summary.append(clearButton, primaryControls);
   toolbar.append(summary);
   root.before(toolbar);
   toolbar.after(lockToast);
@@ -292,15 +294,9 @@
     searchPanel.hidden = isLocked;
     lockToast.hidden = isLocked;
     toolbar.classList.toggle("is-locked", isLocked);
-    [
-      ["Present", presentCount, "present"],
-      ["Absent", absentCount, "absent"],
-      ["Unmarked", unmarkedCount, "unmarked"]
-    ].forEach(([label, count, type]) => {
-      const item = create("span", `fish-share-summary-item is-${type}`);
-      item.append(create("strong", "", String(count)), document.createTextNode(label));
-      summaryText.append(item);
-    });
+    const presentItem = create("span", "fish-share-summary-item is-present");
+    presentItem.append(create("strong", "", String(presentCount)), document.createTextNode("Present"));
+    summaryText.append(presentItem);
 
     const selectedLabel = selectedPosition < schedule.teams.length ? `Group ${selectedPosition + 1}` : officials[selectedPosition - schedule.teams.length].title;
     navStatus.textContent = `${selectedLabel} · ${selectedPosition + 1} of ${sequenceLength}`;
