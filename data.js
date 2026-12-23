@@ -13,7 +13,8 @@ window.GUFA_SCHEDULE = {
     "address": "Catadman",
     "photo": null,
     "status": "Active",
-    "position": "Member"
+    "position": "Member",
+    "nickname": "Ajeck"
   },
   {
     "id": "M002",
@@ -22,7 +23,8 @@ window.GUFA_SCHEDULE = {
     "address": "Catadman",
     "photo": null,
     "status": "Active",
-    "position": "Member"
+    "position": "Member",
+    "nickname": "Bombet"
   },
   {
     "id": "M003",
@@ -31,7 +33,8 @@ window.GUFA_SCHEDULE = {
     "address": "Looc",
     "photo": "assets/argels_acierto.jpg",
     "status": "Active",
-    "position": "Member"
+    "position": "Member",
+    "nickname": "Argels"
   },
   {
     "id": "M004",
@@ -40,7 +43,8 @@ window.GUFA_SCHEDULE = {
     "address": "Pasan",
     "photo": null,
     "status": "Active",
-    "position": "Member"
+    "position": "Member",
+    "nickname": "Boloy"
   },
   {
     "id": "M005",
@@ -49,7 +53,8 @@ window.GUFA_SCHEDULE = {
     "address": "Looc",
     "photo": "assets/along_amoncio.png",
     "status": "Active",
-    "position": "Member"
+    "position": "Member",
+    "nickname": "Along"
   },
   {
     "id": "M006",
@@ -58,7 +63,8 @@ window.GUFA_SCHEDULE = {
     "address": "Looc",
     "photo": "assets/nonon_gulay.jpg",
     "status": "Active",
-    "position": "Member"
+    "position": "Member",
+    "nickname": "Nonon"
   },
   {
     "id": "M007",
@@ -67,7 +73,8 @@ window.GUFA_SCHEDULE = {
     "address": "Looc",
     "photo": "assets/richard_maris_tinampay.jpg",
     "status": "Active",
-    "position": "Member"
+    "position": "Member",
+    "nickname": "Maris"
   },
   {
     "id": "M008",
@@ -76,7 +83,8 @@ window.GUFA_SCHEDULE = {
     "address": "Looc",
     "photo": "assets/fulgencio_damasing.jpg",
     "status": "Active",
-    "position": "Member"
+    "position": "Member",
+    "nickname": "Opaw"
   },
   {
     "id": "M009",
@@ -85,7 +93,8 @@ window.GUFA_SCHEDULE = {
     "address": "Looc",
     "photo": "assets/samuel_acido.jpg",
     "status": "Active",
-    "position": "President"
+    "position": "President",
+    "nickname": "Bolax"
   },
   {
     "id": "M010",
@@ -121,7 +130,8 @@ window.GUFA_SCHEDULE = {
     "address": "Looc",
     "photo": "assets/ruel_tadem.jpg",
     "status": "Active",
-    "position": "Member"
+    "position": "Member",
+    "nickname": "Botsoy"
   },
   {
     "id": "M014",
@@ -130,7 +140,8 @@ window.GUFA_SCHEDULE = {
     "address": "Manga",
     "photo": null,
     "status": "Active",
-    "position": "Member"
+    "position": "Member",
+    "nickname": "Bebe"
   },
   {
     "id": "M015",
@@ -148,7 +159,8 @@ window.GUFA_SCHEDULE = {
     "address": "Looc",
     "photo": null,
     "status": "Active",
-    "position": "Member"
+    "position": "Member",
+    "nickname": "Lolok"
   },
   {
     "id": "M017",
@@ -157,7 +169,8 @@ window.GUFA_SCHEDULE = {
     "address": "Catadman",
     "photo": null,
     "status": "Active",
-    "position": "Member"
+    "position": "Member",
+    "nickname": "Maxi"
   },
   {
     "id": "M018",
@@ -211,7 +224,8 @@ window.GUFA_SCHEDULE = {
     "address": "Manga",
     "photo": null,
     "status": "Active",
-    "position": "Member"
+    "position": "Member",
+    "nickname": "Bebe"
   },
   {
     "id": "M024",
@@ -229,7 +243,8 @@ window.GUFA_SCHEDULE = {
     "address": "Masayag",
     "photo": null,
     "status": "Active",
-    "position": "Member"
+    "position": "Member",
+    "nickname": "Nardo"
   },
   {
     "id": "M026",
@@ -247,7 +262,8 @@ window.GUFA_SCHEDULE = {
     "address": "Looc",
     "photo": null,
     "status": "Active",
-    "position": "Member"
+    "position": "Member",
+    "nickname": "Tata"
   },
   {
     "id": "M028",
@@ -256,7 +272,8 @@ window.GUFA_SCHEDULE = {
     "address": "Manga",
     "photo": null,
     "status": "Active",
-    "position": "Member"
+    "position": "Member",
+    "nickname": "Minggoy"
   },
   {
     "id": "M029",
@@ -274,7 +291,8 @@ window.GUFA_SCHEDULE = {
     "address": "Manga",
     "photo": "assets/edong_jamisola.jpg",
     "status": "Active",
-    "position": "Member"
+    "position": "Member",
+    "nickname": "Edong"
   },
   {
     "id": "M031",
@@ -283,7 +301,8 @@ window.GUFA_SCHEDULE = {
     "address": "Manga",
     "photo": "assets/restituto_jamisola.jpg",
     "status": "Active",
-    "position": "Member"
+    "position": "Member",
+    "nickname": "Junior"
   },
   {
     "id": "M032",
@@ -292,7 +311,8 @@ window.GUFA_SCHEDULE = {
     "address": "Manga",
     "photo": null,
     "status": "Active",
-    "position": "Member"
+    "position": "Member",
+    "nickname": "Tata"
   },
   {
     "id": "M033",
@@ -310,7 +330,8 @@ window.GUFA_SCHEDULE = {
     "address": "Masayag",
     "photo": "assets/ahl_escol.jpg",
     "status": "Active",
-    "position": "Member"
+    "position": "Member",
+    "nickname": "Ahl"
   },
   {
     "id": "M035",
@@ -319,7 +340,8 @@ window.GUFA_SCHEDULE = {
     "address": "Looc",
     "photo": null,
     "status": "Active",
-    "position": "Member"
+    "position": "Member",
+    "nickname": "Siony"
   },
   {
     "id": "M036",
@@ -400,7 +422,8 @@ window.GUFA_SCHEDULE = {
     "address": "Looc",
     "photo": null,
     "status": "Active",
-    "position": "Treasurer"
+    "position": "Treasurer",
+    "nickname": "Isko"
   },
   {
     "id": "M047",
@@ -418,7 +441,8 @@ window.GUFA_SCHEDULE = {
     "address": "East Guinacot",
     "photo": null,
     "status": "Active",
-    "position": "Secretary"
+    "position": "Secretary",
+    "nickname": "Reyax"
   },
   {
     "id": "M049",
@@ -463,7 +487,8 @@ window.GUFA_SCHEDULE = {
     "address": "Looc",
     "photo": null,
     "status": "Active",
-    "position": "Member"
+    "position": "Member",
+    "nickname": "Toyax"
   },
   {
     "id": "M054",
@@ -652,7 +677,8 @@ window.GUFA_SCHEDULE = {
     "address": "Manga",
     "photo": null,
     "status": "Active",
-    "position": "Member"
+    "position": "Member",
+    "nickname": "Ratoy"
   },
   {
     "id": "M077",
