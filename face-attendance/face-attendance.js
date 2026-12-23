@@ -134,7 +134,7 @@
     if (!result) throw new Error("No clear face detected. Face the camera and improve the lighting.");
     return Array.from(result.descriptor);
   };
-  const allRecords = async () => txRequest(STORE,"readonly",store => store.getAll());
+  const allRecords = () => txRequest(STORE,"readonly",store => store.getAll());
   const renderEnrolled = async () => {
     const records = await allRecords();
     $("enrolled-count").textContent = `${records.length} enrolled`;
@@ -221,7 +221,7 @@
     const lockKey = `gufa-fish-share-attendance-locked:${today}`;
     if (localStorage.getItem(lockKey) === "true") { message("Today's attendance is locked. Unlock it on the Fish Share page before marking attendance."); return; }
     let attendance = {};
-    try { attendance = JSON.parse(localStorage.getItem(storageKey)||"{}"); } catch {}
+    try { attendance = JSON.parse(localStorage.getItem(storageKey)||"{}"); } catch (error) { console.warn("Could not read today’s attendance; starting with an empty list.", error); }
     if (attendance[selectedMatch.id] === "present") { message(`${selectedMatch.firstName} is already marked Present today.`); return; }
     attendance[selectedMatch.id] = "present";
     localStorage.setItem(storageKey,JSON.stringify(attendance));
