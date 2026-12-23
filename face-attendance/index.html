@@ -137,13 +137,15 @@
         <div class="face-live-status" id="live-detection-status" role="status" aria-live="polite">Start the camera to begin automatic recognition.</div>
         <div id="member-confirmation" class="face-member-modal" role="dialog" aria-modal="true" aria-labelledby="confirmation-name" hidden>
           <div class="face-member-modal-card">
-            <div class="face-member-modal-heading">Member detected</div>
+            <div id="confirmation-heading" class="face-member-modal-heading">Member detected</div>
+            <div id="already-present-banner" class="face-already-present-banner" hidden><span aria-hidden="true">✓</span> ALREADY PRESENT TODAY</div>
             <img id="confirmation-photo" class="face-member-photo" alt="Detected member">
             <h4 id="confirmation-name"></h4>
             <div id="confirmation-details" class="face-member-details"></div>
             <div class="face-member-actions">
               <button id="confirm-present" class="face-success-button" type="button">Mark Present</button>
               <button id="cancel-confirmation" class="face-secondary-button" type="button">Cancel</button>
+              <button id="already-present-ok" class="face-success-button face-already-present-ok" type="button" hidden>OK</button>
             </div>
           </div>
         </div>
