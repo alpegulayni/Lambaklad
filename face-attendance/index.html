@@ -63,35 +63,42 @@
       </div>
       <small id="vault-help">This is separate from the page password. Create a vault password of at least 10 characters the first time; use the same password whenever you return on this device.</small>
     </section>
-    <div class="face-layout">
+    <section class="face-card face-camera-card">
+      <div class="face-card-heading"><div><h3>Camera</h3><p id="camera-status">Camera is off.</p></div><span id="model-state" class="face-state">Model not loaded</span></div>
+      <div class="face-camera-frame"><video id="camera" autoplay muted playsinline></video><div id="camera-placeholder" class="face-camera-placeholder"><span>▣</span><strong>Camera preview</strong><small>Start the camera before enrolling or scanning.</small></div><div class="face-camera-guide" aria-hidden="true"></div></div>
+      <div class="face-camera-actions"><button id="camera-start" class="face-primary-button" type="button" disabled>Start camera</button><button id="camera-stop" class="face-secondary-button" type="button" disabled>Stop camera</button></div>
+      <div id="face-message" class="face-message" role="status" aria-live="polite">Unlock the vault, then start the camera.</div>
+    </section>
+    <div class="face-tabs" role="tablist" aria-label="Face attendance tasks">
+      <button id="enrollment-tab" class="face-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="enrollment-panel">Face Enrollment</button>
+      <button id="attendance-tab" class="face-tab" type="button" role="tab" aria-selected="false" aria-controls="attendance-panel">Daily Attendance</button>
+    </div>
+    <section id="enrollment-panel" class="face-tab-panel" role="tabpanel" aria-labelledby="enrollment-tab">
       <section class="face-card">
-        <div class="face-card-heading"><div><h3>Camera</h3><p id="camera-status">Camera is off.</p></div><span id="model-state" class="face-state">Model not loaded</span></div>
-        <div class="face-camera-frame"><video id="camera" autoplay muted playsinline></video><div id="camera-placeholder" class="face-camera-placeholder"><span>▣</span><strong>Camera preview</strong><small>Start the camera to enroll or scan a member.</small></div><div class="face-camera-guide" aria-hidden="true"></div></div>
-        <div class="face-camera-actions"><button id="camera-start" class="face-primary-button" type="button">Start camera</button><button id="camera-stop" class="face-secondary-button" type="button" disabled>Stop camera</button></div>
-        <div id="face-message" class="face-message" role="status" aria-live="polite">Unlock the vault, then start the camera.</div>
-      </section>
-      <section class="face-card">
-        <div class="face-card-heading"><div><h3>Enroll member</h3><p>Capture a face template for an existing GUFA member.</p></div></div>
+        <div class="face-card-heading"><div><h3>Enroll a member</h3><p>Search for a GUFA member, confirm consent, then capture their face.</p></div></div>
         <label class="face-field-label" for="member-search">Search GUFA member</label>
-        <input id="member-search" class="face-select face-member-search" type="search" placeholder="Type member name or ID…" autocomplete="off">
+        <input id="member-search" class="face-select face-member-search" type="search" placeholder="Type member name, ID, or address…" autocomplete="off">
         <label class="face-field-label" for="member-select">Select member</label>
         <select id="member-select" class="face-select"><option value="">Select a member</option></select>
         <label class="face-consent"><input id="consent-check" type="checkbox"><span>I confirm that this member has been informed about face recognition, its purpose, local storage, risks, and their right to refuse or request deletion.</span></label>
         <button id="enroll-button" class="face-primary-button face-full-button" type="button" disabled>Capture &amp; save face template</button>
-        <div class="face-divider"></div>
-        <h3 class="face-subheading">Recognize for today's attendance</h3>
-        <p class="face-muted">The camera compares the detected face with enrolled templates. Review the match before marking Present.</p>
+      </section>
+      <section class="face-card">
+        <div class="face-card-heading"><div><h3>Enrolled members</h3><p>Encrypted templates stored in this browser only.</p></div><span id="enrolled-count" class="face-count">Locked</span></div>
+        <div id="enrolled-list" class="face-enrolled-list"><p class="face-muted">Unlock the vault to view enrolled members.</p></div>
+        <div class="face-data-actions"><button id="export-vault" class="face-secondary-button" type="button" disabled>Export encrypted backup</button><label class="face-secondary-button face-import-label">Import backup<input id="import-vault" type="file" accept="application/json" disabled></label></div>
+      </section>
+    </section>
+    <section id="attendance-panel" class="face-tab-panel" role="tabpanel" aria-labelledby="attendance-tab" hidden>
+      <section class="face-card">
+        <div class="face-card-heading"><div><h3>Today's face attendance</h3><p>Scan a member, verify the detected identity, then confirm Present.</p></div></div>
+        <div class="face-attendance-steps"><span>1. Start camera</span><span>2. Scan face</span><span>3. Confirm member</span></div>
         <button id="scan-button" class="face-primary-button face-full-button" type="button" disabled>Scan &amp; identify member</button>
         <div id="match-result" class="face-match-result" hidden></div>
         <button id="mark-present" class="face-success-button face-full-button" type="button" disabled>Confirm &amp; mark Present</button>
       </section>
-    </div>
-    <section class="face-card">
-      <div class="face-card-heading"><div><h3>Enrolled members</h3><p>Encrypted templates stored in this browser only.</p></div><span id="enrolled-count" class="face-count">0 enrolled</span></div>
-      <div id="enrolled-list" class="face-enrolled-list"><p class="face-muted">Unlock the vault to view enrolled members.</p></div>
-      <div class="face-data-actions"><button id="export-vault" class="face-secondary-button" type="button" disabled>Export encrypted backup</button><label class="face-secondary-button face-import-label">Import backup<input id="import-vault" type="file" accept="application/json" disabled></label></div>
+      <p class="face-disclaimer">Face recognition can make mistakes. Always verify the displayed member before marking attendance. Manual attendance remains available on the Fish Share page.</p>
     </section>
-    <p class="face-disclaimer">Face recognition can make mistakes and may fail under poor lighting, camera quality, or changes in appearance. Do not use it as the only proof of attendance. A successful match requires an explicit confirmation before attendance is saved.</p>
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
