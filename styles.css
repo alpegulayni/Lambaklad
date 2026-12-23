@@ -2253,3 +2253,44 @@ body {
   .members-table .member-status-label { font-size:8px; }
   .members-table .member-view-profile-button { padding:4px 5px; font-size:8px; }
 }
+
+/* Final masterlist status override: status is plain colored text only. */
+.members-table tbody .member-status-cell .member-status-label,
+.members-table tbody .member-status-cell .member-status-label.active,
+.members-table tbody .member-status-cell .member-status-label.inactive,
+.members-table tbody .member-status-cell .member-status-label.suspended {
+  display: inline !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-width: 0 !important;
+  border-style: none !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: none !important;
+  text-shadow: none !important;
+  font: inherit;
+  font-size: 10px !important;
+  line-height: inherit !important;
+  font-weight: 850 !important;
+  letter-spacing: .2px !important;
+  text-transform: uppercase;
+  white-space: nowrap !important;
+}
+.members-table tbody .member-status-cell .member-status-label::before,
+.members-table tbody .member-status-cell .member-status-label::after {
+  content: none !important;
+  display: none !important;
+}
+.members-table tbody .member-status-cell .member-status-label.active { color: #62f5a0 !important; }
+.members-table tbody .member-status-cell .member-status-label.inactive { color: #ff929b !important; }
+.members-table tbody .member-status-cell .member-status-label.suspended { color: #ffd166 !important; }
+@media(max-width:640px) {
+  .members-table tbody .member-status-cell .member-status-label { font-size: 9px !important; }
+}
