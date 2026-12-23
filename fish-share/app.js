@@ -45,7 +45,8 @@
     }
   };
   let attendance = readAttendance();
-  let selectedPosition = groupFor(today()) - 1;
+  // Fish-share starts with the Bantay group immediately before today's current group.
+  let selectedPosition = (groupFor(today()) - 2 + schedule.teams.length) % schedule.teams.length;
 
   const saveAttendance = () => {
     localStorage.setItem(storageKey, JSON.stringify(attendance));
