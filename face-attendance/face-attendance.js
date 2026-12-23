@@ -1,5 +1,5 @@
 (() => {
-  const config = window.GUFA_SCHEDULE;
+  const config = globalThis.GUFA_SCHEDULE;
   if (!config?.members) return;
   const $ = id => document.getElementById(id);
   const video = $("camera");
@@ -100,7 +100,7 @@
   };
   const loadModels = async () => {
     if (modelsReady) return;
-    if (!window.faceapi) throw new Error("Face recognition library did not load. Check your internet connection and reload.");
+    if (!globalThis.faceapi) throw new Error("Face recognition library did not load. Check your internet connection and reload.");
     $("model-state").textContent = "Loading models…";
     await Promise.all([
       faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
@@ -256,8 +256,8 @@
   // Keep controls in sync if the browser reports video readiness after the stream starts.
   video.addEventListener("loadedmetadata", refreshActionButtons);
   video.addEventListener("playing", refreshActionButtons);
-  window.addEventListener("pagehide",stopCamera);
-  window.GUFA_PAGE_SESSION_LOCK = () => { stopCamera(); selectedMatch = null; $("mark-present").disabled = true; message("Page session expired. Enter the page password to continue."); };
+  globalThis.addEventListener("pagehide",stopCamera);
+  globalThis.GUFA_PAGE_SESSION_LOCK = () => { stopCamera(); selectedMatch = null; $("mark-present").disabled = true; message("Page session expired. Enter the page password to continue."); };
   initializeLocalStorage();
-  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) message("Camera access requires HTTPS or localhost and a supported browser.");
+  if (!globalThis.isSecureContext || !navigator.mediaDevices?.getUserMedia) message("Camera access requires HTTPS or localhost and a supported browser.");
 })();
