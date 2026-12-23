@@ -249,8 +249,40 @@
           showLockToast();
           return;
         }
-        attendance[member.id] = status;
-        saveAttendance();
+        const applyAttendance = () => {
+          attendance[member.id] = status;
+          saveAttendance();
+        };
+        if (attendance[member.id]) {
+          const content = create("div", "fish-share-clear-dialog");
+          const description = create("p", "fish-share-modal-message", "This member already has an attendance mark. Enter the GUFA password to proceed.");
+          const label = create("label", "form-label", "GUFA password");
+          label.htmlFor = "fish-share-attendance-password";
+          const passwordInput = create("input", "form-control fish-share-modal-input");
+          passwordInput.id = "fish-share-attendance-password";
+          passwordInput.type = "password";
+          passwordInput.autocomplete = "current-password";
+          passwordInput.placeholder = "Enter password";
+          const error = create("div", "alert alert-danger fish-share-modal-error");
+          error.hidden = true;
+          error.setAttribute("role", "alert");
+          error.textContent = "Incorrect password. Attendance was not changed.";
+          content.append(description, label, passwordInput, error);
+          const cancel = modalButton("Cancel", "btn btn-outline-light", () => attendanceModal?.hide());
+          const confirm = modalButton("Confirm", "btn btn-success", () => {
+            if (passwordInput.value !== "gufa") {
+              error.hidden = false;
+              passwordInput.focus();
+              return;
+            }
+            attendanceModal?.hide();
+            applyAttendance();
+          });
+          showModal("Confirm attendance change", content, [cancel, confirm]);
+          passwordInput.focus();
+          return;
+        }
+        applyAttendance();
       });
       actions.append(button);
     });
