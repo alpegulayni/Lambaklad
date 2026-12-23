@@ -2145,3 +2145,21 @@ body {
   .fish-share-attendance-primary .fish-share-lock-control{padding:7px 10px}
   .fish-share-attendance-primary .fish-share-lock-copy{min-width:0}
 }
+
+
+/* Compact masterlist: short nickname heading, plain status labels, single-line rows. */
+.members-table th.member-nickname-col,
+.members-table td.member-nickname-cell{width:82px;max-width:82px;padding-left:7px;padding-right:7px}
+.member-nickname-cell{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.member-status-label{display:inline;color:#b8c4d0;padding:0;border:0;border-radius:0;background:transparent;font-size:10px;font-weight:800;white-space:nowrap}
+.member-status-label.active{color:#123d29;background:transparent;border:0}
+.member-status-label.inactive{color:#35232b;background:transparent;border:0}
+.member-status-label.suspended{color:#35232b;background:transparent;border:0}
+.member-status-cell{white-space:nowrap}
+@media(max-width:640px){
+  .members-table{width:100%;table-layout:fixed}
+  .members-table th,.members-table td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal;overflow-wrap:normal}
+  .members-table th.member-nickname-col,.members-table td.member-nickname-cell{width:58px;max-width:58px;padding-left:4px;padding-right:4px}
+  .members-table .member-status-cell{overflow:visible}
+  .members-table .member-view-profile-button{max-width:68px;padding:4px 5px;font-size:8px;white-space:nowrap}
+}
