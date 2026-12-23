@@ -118,11 +118,20 @@
     <section id="attendance-panel" class="face-tab-panel" role="tabpanel" aria-labelledby="attendance-tab" hidden>
       <section class="face-card">
         <div class="face-card-heading"><div><h3>Today's face attendance</h3><p>Scan a member, verify the detected identity, then confirm Present.</p></div></div>
-        <div class="face-attendance-steps"><span>1. Start camera</span><span>2. Scan face</span><span>3. Confirm member</span></div>
-        <label class="face-consent face-voice-toggle"><input id="voice-announcements" type="checkbox" checked><span>Voice announcements — speak the detected member name and announce “Present” after confirmation.</span></label>
-        <button id="scan-button" class="face-primary-button face-full-button" type="button" disabled>Scan &amp; identify member</button>
-        <div id="match-result" class="face-match-result" hidden></div>
-        <button id="mark-present" class="face-success-button face-full-button" type="button" disabled>Confirm &amp; mark Present</button>
+        <div class="face-attendance-steps"><span>1. Start camera</span><span>2. Face the camera</span><span>3. Confirm the member</span></div>
+        <div class="face-live-status" id="live-detection-status" role="status" aria-live="polite">Start the camera to begin automatic recognition.</div>
+        <div id="member-confirmation" class="face-member-modal" role="dialog" aria-modal="true" aria-labelledby="confirmation-name" hidden>
+          <div class="face-member-modal-card">
+            <div class="face-member-modal-heading">Member detected</div>
+            <img id="confirmation-photo" class="face-member-photo" alt="Detected member">
+            <h4 id="confirmation-name"></h4>
+            <div id="confirmation-details" class="face-member-details"></div>
+            <div class="face-member-actions">
+              <button id="confirm-present" class="face-success-button" type="button">Mark Present</button>
+              <button id="cancel-confirmation" class="face-secondary-button" type="button">Cancel</button>
+            </div>
+          </div>
+        </div>
       </section>
       <p class="face-disclaimer">Face recognition can make mistakes. Always verify the displayed member before marking attendance. Manual attendance remains available on the Fish Share page.</p>
     </section>
