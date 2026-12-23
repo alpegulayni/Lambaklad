@@ -2383,3 +2383,30 @@ body {
 .members-table tbody td.member-status-cell .member-status-label.active { color: #62f5a0 !important; }
 .members-table tbody td.member-status-cell .member-status-label.inactive { color: #ff929b !important; }
 .members-table tbody td.member-status-cell .member-status-label.suspended { color: #ffd166 !important; }
+
+/* Final reset for every status variant: inactive and suspended included. */
+.members-table tbody tr.member-data-row > td:nth-child(3),
+.members-table tbody tr.member-data-row:hover > td:nth-child(3),
+.members-table tbody tr.member-data-row.is-selected > td:nth-child(3),
+.members-table tbody tr.member-data-row:focus-visible > td:nth-child(3),
+.members-table tbody tr.member-data-row > td.member-status-cell {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+.members-table tbody tr.member-data-row > td:nth-child(3) *,
+.members-table tbody tr.member-data-row > td.member-status-cell *,
+.members-table tbody tr.member-data-row > td:nth-child(3) *::before,
+.members-table tbody tr.member-data-row > td:nth-child(3) *::after,
+.members-table tbody tr.member-data-row > td.member-status-cell *::before,
+.members-table tbody tr.member-data-row > td.member-status-cell *::after {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.members-table tbody tr.member-data-row > td:nth-child(3) .member-status-label.active { color: #62f5a0 !important; }
+.members-table tbody tr.member-data-row > td:nth-child(3) .member-status-label.inactive { color: #ff929b !important; }
+.members-table tbody tr.member-data-row > td:nth-child(3) .member-status-label.suspended { color: #ffd166 !important; }
