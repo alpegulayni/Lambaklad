@@ -2455,3 +2455,27 @@ body {
   border: 0 !important;
   box-shadow: none !important;
 }
+
+/* Eliminate the short duplicate divider inside Status cells.
+   Use separate table borders and one row-level separator only. */
+.members-table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+}
+.members-table tbody tr.member-data-row {
+  background-image: none !important;
+  box-shadow: inset 0 -1px 0 #2b3745 !important;
+}
+.members-table tbody tr.member-data-row > td,
+.members-table tbody tr.member-data-row > td.member-status-cell,
+.members-table tbody tr.member-data-row > td:nth-child(3) {
+  border: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+.members-table tbody tr.member-data-row > td.member-status-cell {
+  border-left: 0 !important;
+  border-right: 0 !important;
+}
