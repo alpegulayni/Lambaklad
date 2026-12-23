@@ -59,3 +59,9 @@ body.page-password-locked{overflow:hidden}
 .face-consent-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
 .face-consent-actions button{min-height:44px}
 @media(max-width:420px){.face-consent-actions{grid-template-columns:1fr}}
+
+.face-already-present-banner{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 auto 14px;padding:12px 14px;border:1px solid #35a86b;border-radius:10px;background:linear-gradient(135deg,#123d29,#185638);color:#caffdc;font-size:13px;font-weight:950;letter-spacing:.06em;box-shadow:0 0 0 3px rgba(53,168,107,.13),0 8px 22px rgba(0,0,0,.2)}
+.face-already-present-banner[hidden]{display:none!important}
+.face-already-present-banner span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#35a86b;color:#062b18;font-size:15px}
+.face-already-present-ok{grid-column:1/-1}
+.face-member-actions button[hidden]{display:none!important}
