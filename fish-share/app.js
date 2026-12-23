@@ -228,7 +228,7 @@
     const actions = create("div", "fish-share-member-actions");
     actions.setAttribute("role", "group");
     actions.setAttribute("aria-label", `Attendance for ${fullName(member)}`);
-    ["present", "absent"].forEach(status => {
+    (isLocked ? ["present"] : ["present", "absent"]).forEach(status => {
       const button = create("button", `fish-share-attendance-button is-${status}`);
       button.type = "button";
       button.dataset.status = status;
@@ -311,7 +311,7 @@
         const groupNumber = position + 1;
         const matchingIds = schedule.teams[position].filter(id => {
           const member = memberById.get(id);
-          return member && matchesMember(member);
+          return member && (!isLocked || attendance[id] === "present") && matchesMember(member);
         });
         if (matchingIds.length) orderedItems.push({ type: "group", groupNumber, matchingIds, offset });
       } else {
@@ -324,7 +324,7 @@
       }
     }
     const resultCount = orderedItems.reduce((count, item) => count + item.matchingIds.length, 0);
-    searchCount.textContent = memberSearchQuery ? `${resultCount} ${resultCount === 1 ? "member" : "members"} found` : `${allRecipientIds.length} members`;
+    searchCount.textContent = memberSearchQuery ? `${resultCount} ${resultCount === 1 ? "member" : "members"} found` : `${isLocked ? presentCount : allRecipientIds.length} members`;
     searchClear.hidden = !memberSearchQuery;
 
     const content = [];
