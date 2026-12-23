@@ -34,7 +34,14 @@
         details.textContent = `${member.id} · ${member.address || "No address"}`;
         option.append(name, details);
         option.addEventListener("click", () => {
-          memberSelect.value = member.id;
+          // Add a real option before setting the hidden select value; otherwise
+          // select.value stays empty and the enrollment button remains disabled.
+          memberSelect.replaceChildren(new Option("Select a member", ""), new Option(
+            `${member.firstName} ${member.lastName} · ${member.id}`,
+            member.id,
+            true,
+            true
+          ));
           memberSearch.value = `${member.firstName} ${member.lastName} · ${member.id}`;
           memberSearch.dataset.selectedLabel = memberSearch.value;
           memberResults.hidden = true;
@@ -61,7 +68,7 @@
     renderMemberOptions(memberSearch.value);
   });
   clearMemberSearch.addEventListener("click", () => {
-    memberSelect.value = "";
+    memberSelect.replaceChildren(new Option("Select a member", ""));
     memberSearch.value = "";
     delete memberSearch.dataset.selectedLabel;
     clearMemberSearch.hidden = true;
