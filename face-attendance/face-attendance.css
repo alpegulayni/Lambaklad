@@ -9,3 +9,16 @@ body.page-password-locked{overflow:hidden}
 .page-password-card input{width:100%;padding:11px 12px;border:1px solid #435365;border-radius:8px;background:#0d151e;color:#fff;font-size:14px}
 .page-password-card button{width:100%;margin-top:13px}
 .page-password-card .page-password-error{margin:9px 0 0;color:#ffaaaa;font-size:11px}
+
+.face-member-search{display:block;width:100%;margin-bottom:8px;padding:10px 12px;border:1px solid #435365;border-radius:8px;background:#0d151e;color:#f1f5f9;font-size:12px}
+.face-member-search::placeholder{color:#8192a4}
+.face-member-search:focus,.face-select:focus{outline:2px solid rgba(138,240,178,.45);outline-offset:1px;border-color:#59bd85}
+
+.face-camera-card{margin-top:2px}
+.face-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 12px;padding:5px;border:1px solid #354b5d;border-radius:12px;background:#101a25}
+.face-tab{min-height:44px;padding:10px;border:1px solid transparent;border-radius:8px;background:transparent;color:#9fb0c0;font-size:12px;font-weight:900;cursor:pointer}
+.face-tab.is-active{border-color:#347b55;background:#17452f;color:#caffdc;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.face-tab-panel[hidden]{display:none!important}
+.face-attendance-steps{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.face-attendance-steps span{padding:7px 10px;border:1px solid #354b5d;border-radius:20px;background:#111d28;color:#b7c4d1;font-size:10px;font-weight:750}
+@media(max-width:420px){.face-tab{font-size:11px;padding:8px 4px}.face-attendance-steps{display:grid;grid-template-columns:1fr}}
