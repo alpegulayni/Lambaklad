@@ -22,3 +22,8 @@
 .member-share-link-row button:hover,.member-share-link-row button:focus-visible{background:#21864f;outline:2px solid #8af0b2;outline-offset:2px}
 #member-share-feedback{display:block;min-height:18px;margin-top:10px;color:#8af0b2;font-size:12px}
 @media(max-width:420px){.member-share-link-row{flex-direction:column}.member-share-link-row button{min-height:42px}}
+
+/* Native mobile share action: Messenger appears in the device share sheet when installed. */
+.member-share-messenger{display:none;width:100%;min-height:42px;margin-top:10px;border:1px solid #4267b2;border-radius:8px;background:#0866ff;color:#fff;font-size:12px;font-weight:850;cursor:pointer}
+.member-share-messenger:hover,.member-share-messenger:focus-visible{background:#0757d5;outline:2px solid #9fc1ff;outline-offset:2px}
+@media(hover:none) and (pointer:coarse){.member-share-messenger{display:block}}
