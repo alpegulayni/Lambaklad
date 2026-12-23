@@ -2294,3 +2294,35 @@ body {
 @media(max-width:640px) {
   .members-table tbody .member-status-cell .member-status-label { font-size: 9px !important; }
 }
+
+/* Masterlist status column: clear any inherited cell or badge fill. */
+.members-table tbody td.member-status-cell,
+.members-table tbody tr.member-data-row td.member-status-cell,
+.members-table tbody tr.member-data-row td.member-status-cell .member-status-label,
+.members-table tbody tr.member-data-row td.member-status-cell .member-status-label.active,
+.members-table tbody tr.member-data-row td.member-status-cell .member-status-label.inactive,
+.members-table tbody tr.member-data-row td.member-status-cell .member-status-label.suspended {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+.members-table tbody td.member-status-cell {
+  border-top: 1px solid #2b3745 !important;
+}
+.members-table tbody td.member-status-cell .member-status-label,
+.members-table tbody td.member-status-cell .member-status-label.active,
+.members-table tbody td.member-status-cell .member-status-label.inactive,
+.members-table tbody td.member-status-cell .member-status-label.suspended {
+  display: inline !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  text-shadow: none !important;
+}
+.members-table tbody td.member-status-cell .member-status-label::before,
+.members-table tbody td.member-status-cell .member-status-label::after {
+  display: none !important;
+  content: none !important;
+}
