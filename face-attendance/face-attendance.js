@@ -60,6 +60,19 @@
   const DB_VERSION = 1;
   const MODEL_URL = "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights";
   let db, stream, modelsReady = false, selectedMatch = null;
+  const speakAnnouncement = text => {
+    if (!$("voice-announcements").checked || !("speechSynthesis" in globalThis) || !("SpeechSynthesisUtterance" in globalThis)) return;
+    globalThis.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "en-PH";
+    utterance.rate = 1;
+    utterance.pitch = 1;
+    utterance.volume = 1;
+    globalThis.speechSynthesis.speak(utterance);
+  };
+  $("voice-announcements").addEventListener("change", event => {
+    if (!event.target.checked && "speechSynthesis" in globalThis) globalThis.speechSynthesis.cancel();
+  });
   const dateKey = () => {
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
@@ -211,6 +224,7 @@
       const detail = document.createElement("small"); detail.textContent = `${best.member.id} · Match distance ${best.distance.toFixed(3)}`;
       result.append(strong,detail);
       $("mark-present").disabled = false;
+      speakAnnouncement(`${best.member.firstName} ${best.member.lastName}`);
       message("Member recognized. Verify the name before confirming attendance.");
     } catch(error) { message(error.message || "Face scan failed."); }
   });
@@ -225,6 +239,7 @@
     if (attendance[selectedMatch.id] === "present") { message(`${selectedMatch.firstName} is already marked Present today.`); return; }
     attendance[selectedMatch.id] = "present";
     localStorage.setItem(storageKey,JSON.stringify(attendance));
+    speakAnnouncement(`${selectedMatch.firstName} ${selectedMatch.lastName} — Present`);
     message(`${selectedMatch.firstName} ${selectedMatch.lastName} marked Present for ${today}.`);
     $("mark-present").disabled = true;
     selectedMatch = null;
