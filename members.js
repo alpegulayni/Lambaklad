@@ -176,7 +176,14 @@
       const statusLabel = document.createElement("span");
       statusLabel.className = `member-status-label ${normalizedStatus}`;
       statusLabel.textContent = member.status || "Active";
-      status.append(statusLabel);
+      const viewProfile = document.createElement("button");
+      viewProfile.type = "button";
+      viewProfile.className = "member-view-profile-button";
+      viewProfile.textContent = "View Profile";
+      viewProfile.setAttribute("aria-label", `View profile for ${fullName(member)}`);
+      viewProfile.addEventListener("click", event => { event.stopPropagation(); selectedMemberId = member.id; openProfile(member); });
+      status.className = "member-status-cell";
+      status.append(statusLabel, viewProfile);
 
       firstName.className = "member-name-col fname-col";
       lastName.className = "member-name-col lname-col";

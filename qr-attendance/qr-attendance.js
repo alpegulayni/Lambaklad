@@ -54,10 +54,28 @@
     const attendance = readAttendance();
     const alreadyPresent = attendance[member.id] === "present";
     $("confirm-name").textContent = fullName(member);
-    $("confirm-details").textContent = `${member.id} · ${member.address || "No address"} · ${member.status || "Active"}`;
-    $("confirm-status").textContent = alreadyPresent ? "Already marked PRESENT today." : "Not yet marked present today.";
+    $("confirm-member-id").textContent = member.id;
+    const photo = $("confirm-photo");
+    photo.replaceChildren();
+    if (member.photo) {
+      const image = document.createElement("img");
+      image.src = member.photo.startsWith("http") ? member.photo : "../" + member.photo.replace(/^\.\//, "");
+      image.alt = fullName(member);
+      image.onerror = () => { photo.textContent = "👤"; };
+      photo.append(image);
+    } else photo.textContent = "👤";
+    const details = $("confirm-details");
+    details.replaceChildren();
+    [["Address",member.address],["Position",member.position],["Membership status",member.status || "Active"],["Member ID",member.id]].forEach(([label,value]) => {
+      const item = document.createElement("div"); item.className = "qr-confirm-field";
+      const caption = document.createElement("span"); caption.textContent = label;
+      const valueNode = document.createElement("strong"); valueNode.textContent = value || "—";
+      item.append(caption,valueNode); details.append(item);
+    });
+    $("confirm-status").textContent = alreadyPresent ? "✓ PRESENT — already marked present today." : "Not yet marked present today.";
+    $("confirm-status").classList.toggle("is-present", alreadyPresent);
     $("mark-present").hidden = alreadyPresent;
-    $("mark-present").textContent = "Confirm Present";
+    $("mark-present").textContent = "Set as Present";
     $("member-confirm").hidden = false;
   };
   const handleScan = async decodedText => {
@@ -119,7 +137,8 @@
     } else {
       attendance[selectedMember.id] = "present";
       localStorage.setItem(storageKey,JSON.stringify(attendance));
-      $("confirm-status").textContent = "Attendance successfully marked PRESENT.";
+      $("confirm-status").textContent = "✓ PRESENT — attendance successfully recorded.";
+      $("confirm-status").classList.add("is-present");
       setMessage(`${fullName(selectedMember)} marked Present.`);
     }
     renderPresent();
