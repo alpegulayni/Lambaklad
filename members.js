@@ -218,7 +218,7 @@
     const statusFilters = checkedValues("status");
     const addressFilters = checkedValues("address");
     const filtered = members.filter(member =>
-      `${member.firstName || ""} ${member.lastName || ""}`.toLowerCase().includes(query) &&
+      `${member.firstName || ""} ${member.lastName || ""} ${member.nickname || ""}`.toLowerCase().includes(query) &&
       (!statusFilters.length || statusFilters.includes(member.status || "Active")) &&
       (!addressFilters.length || addressFilters.some(value => value === "Unassigned" ? !member.address : member.address === value))
     );
@@ -242,6 +242,10 @@
       const lastName = document.createElement("td");
       lastName.textContent = member.lastName || "—";
 
+      const nickname = document.createElement("td");
+      nickname.className = "member-nickname-cell";
+      nickname.textContent = member.nickname || "—";
+
       const address = document.createElement("td");
       address.textContent = member.address || "—";
       const status = document.createElement("td");
@@ -260,7 +264,7 @@
 
       firstName.className = "member-name-col fname-col";
       lastName.className = "member-name-col lname-col";
-      row.append(lastName, firstName, address, status);
+      row.append(lastName, firstName, nickname, address, status);
       row.classList.add("member-data-row");
       row.tabIndex = 0;
       row.setAttribute("role", "button");
