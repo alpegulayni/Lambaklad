@@ -14,6 +14,37 @@
   <script src="face-attendance.js" defer></script>
 </head>
 <body class="notranslate">
+<div id="page-password-gate" class="page-password-gate" role="dialog" aria-modal="true" aria-labelledby="page-password-title">
+  <form id="page-password-form" class="page-password-card">
+    <div class="page-password-icon" aria-hidden="true">🔒</div>
+    <h2 id="page-password-title">GUFA Face Attendance</h2>
+    <p>Enter the page password to continue.</p>
+    <label for="page-password-input">Password</label>
+    <input id="page-password-input" type="password" autocomplete="current-password" required autofocus>
+    <p id="page-password-error" class="page-password-error" role="alert" hidden>Incorrect password. Please try again.</p>
+    <button type="submit" class="face-primary-button">Unlock page</button>
+  </form>
+</div>
+<script>
+(() => {
+  const form = document.getElementById("page-password-form");
+  const input = document.getElementById("page-password-input");
+  const gate = document.getElementById("page-password-gate");
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    if (input.value === "gufa") {
+      gate.remove();
+      document.body.classList.remove("page-password-locked");
+    } else {
+      document.getElementById("page-password-error").hidden = false;
+      input.value = "";
+      input.focus();
+    }
+  });
+  document.body.classList.add("page-password-locked");
+  input.focus();
+})();
+</script>
 <main class="schedule-shell">
   <header class="site-header row g-0">
     <div class="col-6 header-brand-col"><div class="brand"><div class="brand-mark" aria-hidden="true">⚓</div><div class="brand-copy"><div class="brand-name">GUFA</div><div class="association-name"><span>GUINACOT UNITED</span><span>FISHERMEN'S ASSOCIATION</span></div></div></div></div>
