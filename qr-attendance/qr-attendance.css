@@ -11,3 +11,7 @@
 .qr-confirm-status.is-present{border-color:#286b49;background:#123d29;color:#a5f3c2;font-weight:900}
 .qr-confirm-actions button{min-height:44px}
 @media(max-width:460px){.qr-confirm-card{padding:17px}.qr-confirm-photo{width:170px;height:170px}.qr-confirm-details{grid-template-columns:1fr}}
+
+/* Smart scan: use the full camera frame so small QR codes near the edges are not cropped out. */
+#qr-reader{max-width:720px}
+#qr-reader video{width:100%!important;object-fit:contain}
