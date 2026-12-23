@@ -58,3 +58,10 @@
 .member-profile-qr canvas,.member-profile-qr img{display:block;width:168px!important;height:168px!important;max-width:100%;background:#fff!important;image-rendering:pixelated}
 .member-profile-qr strong{margin-top:4px;color:#e8f0f7!important}
 .member-profile-qr small{color:#9fb1c1!important}
+
+/* Restore the original full white QR panel for dependable scanning */
+.member-profile-qr{display:flex!important;align-items:center;flex-direction:column;gap:5px;margin-top:16px;padding:14px!important;border:0!important;border-radius:10px!important;background:#fff!important;color:#101923!important;box-shadow:none!important}
+.member-profile-qr>div{display:grid!important;place-items:center;min-height:168px!important;width:100%!important;padding:0!important;border:0!important;border-radius:0!important;background:#fff!important;line-height:normal}
+.member-profile-qr canvas,.member-profile-qr img{display:block;width:168px!important;height:168px!important;max-width:100%;background:#fff!important;image-rendering:pixelated}
+.member-profile-qr strong{margin-top:0;color:#101923!important;font-size:11px;letter-spacing:.08em}
+.member-profile-qr small{color:#52606d!important;font-size:10px;text-align:center}
