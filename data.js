@@ -425,7 +425,7 @@ window.GUFA_SCHEDULE = {
     "firstName": "Marlon",
     "lastName": "Casicas",
     "address": "Looc",
-    "photo": null,
+    "photo": "assets/marlo_casicas.png",
     "status": "Active",
     "position": "Vice President"
   },
