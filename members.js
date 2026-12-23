@@ -146,6 +146,7 @@
     <h2 id="member-share-title">Share member profile</h2>
     <p>Copy this link and paste it into Messenger, email, or anywhere you want to share it.</p>
     <div class="member-share-link-row"><input id="member-share-url" type="text" readonly aria-label="Member profile link"><button type="button" id="member-share-copy">Copy link</button></div>
+    <button type="button" id="member-share-messenger" class="member-share-messenger">Share via Messenger</button>
     <small id="member-share-feedback" role="status" aria-live="polite"></small>
   </section>`;
   document.body.append(shareOverlay);
@@ -161,6 +162,30 @@
     shareOverlay.hidden = false;
     document.getElementById("member-share-url").focus();
     document.getElementById("member-share-url").select();
+  });
+  document.getElementById("member-share-messenger").addEventListener("click", async () => {
+    const input = document.getElementById("member-share-url");
+    const feedback = document.getElementById("member-share-feedback");
+    const shareUrl = input.value;
+    if (!shareUrl) return;
+    if (!navigator.share) {
+      feedback.textContent = "Your browser does not support mobile sharing. Copy the link and paste it into Messenger.";
+      input.focus();
+      input.select();
+      return;
+    }
+    try {
+      await navigator.share({
+        title: "GUFA Member Profile",
+        text: "View this GUFA member profile:",
+        url: shareUrl
+      });
+      feedback.textContent = "Share sheet opened. Select Messenger to send the profile link.";
+    } catch (error) {
+      if (error?.name !== "AbortError") {
+        feedback.textContent = "Unable to open sharing. Please copy the link and share it in Messenger.";
+      }
+    }
   });
   document.getElementById("member-share-copy").addEventListener("click", async () => {
     const input = document.getElementById("member-share-url");
