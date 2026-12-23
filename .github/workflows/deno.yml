@@ -36,7 +36,7 @@ jobs:
       #   run: deno fmt --check
 
       - name: Run linter
-        run: deno lint face-attendance/face-attendance.js
+        run: deno lint face-attendance/face-attendance.js face-attendance/face-attendance-logic.js face-attendance/face-attendance-logic.test.js
 
       - name: Run tests
         run: deno test -A

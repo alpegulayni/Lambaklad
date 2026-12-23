@@ -1,3 +1,5 @@
+import { REQUIRED_FACE_DESCRIPTORS, isEnrollmentComplete } from "./face-attendance-logic.js";
+
 (() => {
   const config = globalThis.GUFA_SCHEDULE;
   if (!config?.members) return;
@@ -147,7 +149,6 @@
     request.onerror = () => reject(request.error);
     tx.onabort = () => reject(tx.error);
   });
-  const REQUIRED_FACE_DESCRIPTORS = 5;
   const storeDescriptors = value => ({descriptors:value.descriptors});
   const readDescriptors = record => record;
   const refreshActionButtons = () => {
@@ -217,7 +218,7 @@
       const id = document.createElement("small");
       const descriptorCount = Array.isArray(record.descriptors) ? record.descriptors.length : 0;
       id.textContent = Array.isArray(record.descriptors)
-        ? `${member.id} · ${descriptorCount}/${REQUIRED_FACE_DESCRIPTORS} face captures${descriptorCount < REQUIRED_FACE_DESCRIPTORS ? " · Enrollment incomplete" : " · Ready for attendance"}`
+        ? `${member.id} · ${descriptorCount}/${REQUIRED_FACE_DESCRIPTORS} face captures${!isEnrollmentComplete(record.descriptors) ? " · Enrollment incomplete" : " · Ready for attendance"}`
         : `${member.id} · Legacy encrypted template — delete and re-enroll`;
       detail.append(name,id);
       const remove = document.createElement("button"); remove.type = "button"; remove.className = "face-remove-button"; remove.textContent = "Delete template";
@@ -323,7 +324,7 @@
         const member = members.find(m => m.id === record.memberId);
         if (!member) continue;
         const saved = readDescriptors(record);
-        if (!Array.isArray(saved.descriptors) || saved.descriptors.length !== REQUIRED_FACE_DESCRIPTORS) continue;
+        if (!isEnrollmentComplete(saved.descriptors)) continue;
         const distances = saved.descriptors.map(value => faceapi.euclideanDistance(new Float32Array(descriptor),new Float32Array(value)));
         candidates.push({member,distance:Math.min(...distances)});
       }
