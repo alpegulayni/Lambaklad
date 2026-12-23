@@ -349,7 +349,6 @@
         const cells = row.querySelectorAll("td");
         return [
           cells[0]?.textContent.trim() === "—" ? "" : cells[0]?.textContent.trim() || "",
-          "",
           cells[1]?.textContent.trim() || "",
           "",
           ""
