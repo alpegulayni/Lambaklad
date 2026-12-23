@@ -219,6 +219,7 @@
     const row = create("div", "fish-share-member-row");
     const details = create("div", "fish-share-member-details");
     details.append(create("span", "fish-share-member-name", fullName(member)));
+    if (member.nickname) details.append(create("small", "fish-share-member-meta fish-share-member-nickname", `Nickname: ${member.nickname}`));
     const meta = [member.position && member.position !== "Member" ? member.position : ""].filter(Boolean).join(" · ");
     if (meta) details.append(create("small", "fish-share-member-meta", meta));
 
@@ -303,7 +304,7 @@
 
     const selectedLabel = selectedPosition < schedule.teams.length ? `Group ${selectedPosition + 1}` : officials[selectedPosition - schedule.teams.length].title;
     navStatus.textContent = `${selectedLabel} · ${selectedPosition + 1} of ${sequenceLength}`;
-    const matchesMember = member => !memberSearchQuery || fullName(member).toLocaleLowerCase().includes(memberSearchQuery);
+    const matchesMember = member => !memberSearchQuery || `${fullName(member)} ${member.nickname || ""}`.toLocaleLowerCase().includes(memberSearchQuery);
     const orderedItems = [];
     for (let offset = 0; offset < sequenceLength; offset++) {
       const position = (selectedPosition + offset) % sequenceLength;
