@@ -261,7 +261,7 @@
       viewProfile.addEventListener("click", event => { event.stopPropagation(); selectedMemberId = member.id; openProfile(member); });
       action.append(viewProfile);
 
-      row.append(name, status, address, action);
+      row.append(name, address, status, action);
       row.classList.add("member-data-row");
       row.tabIndex = 0;
       row.setAttribute("role", "button");

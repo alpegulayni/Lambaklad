@@ -2226,30 +2226,30 @@ body {
 }
 
 
-/* Masterlist compact column order: Name, Status, Address, Action. */
-.members-table { width:100%; table-layout:fixed; }
+/* Masterlist: compact, aligned columns in Name, Address, Status, Action order. */
+.members-table { width:100%; min-width:0; table-layout:fixed; }
 .members-table th:nth-child(1), .members-table td:nth-child(1) { width:34%; }
-.members-table th:nth-child(2), .members-table td:nth-child(2) { width:21%; }
-.members-table th:nth-child(3), .members-table td:nth-child(3) { width:29%; }
+.members-table th:nth-child(2), .members-table td:nth-child(2) { width:29%; }
+.members-table th:nth-child(3), .members-table td:nth-child(3) { width:21%; }
 .members-table th:nth-child(4), .members-table td:nth-child(4) { width:16%; }
-.members-table .member-status-cell,
-.members-table .member-action-cell { white-space:nowrap; }
-.members-table .member-action-cell { text-align:center; }
+.members-table th, .members-table td { box-sizing:border-box; vertical-align:middle; }
+.members-table .member-full-name-cell { min-width:0; overflow-wrap:anywhere; font-weight:750; }
+.members-table .member-status-cell { white-space:nowrap; overflow:visible; }
+.members-table .member-status-label { display:inline-flex; align-items:center; width:auto; height:auto; max-width:100%; padding:0; border:0; border-radius:0; background:transparent; white-space:nowrap; font-size:10px; font-weight:800; }
+.members-table .member-status-label.active { color:#62f5a0; }
+.members-table .member-status-label.inactive { color:#ff929b; }
+.members-table .member-status-label.suspended { color:#ffd166; }
+.members-table .member-action-cell { text-align:right; white-space:nowrap; }
 .members-table .member-view-profile-button { min-width:44px; padding:6px 9px; white-space:nowrap; }
 @media(max-width:640px) {
-  .members-table th:nth-child(1), .members-table td:nth-child(1) { width:35%; }
-  .members-table th:nth-child(2), .members-table td:nth-child(2) { width:23%; }
-  .members-table th:nth-child(3), .members-table td:nth-child(3) { width:27%; }
-  .members-table th:nth-child(4), .members-table td:nth-child(4) { width:15%; }
-  .members-table th, .members-table td { padding:8px 4px; font-size:10px; }
+  .members-table-wrap { overflow-x:hidden; }
+  .members-table th, .members-table td { padding:8px 5px; font-size:10px; }
   .members-table .member-full-name-cell { min-width:0; }
-  .members-table .member-status-cell { overflow:hidden; }
-  .members-table .member-status-label { gap:4px; font-size:9px; letter-spacing:0; }
-  .members-table .member-status-label::before { width:6px; height:6px; flex-basis:6px; }
-  .members-table .member-view-profile-button { min-width:0; max-width:none; padding:5px 6px; font-size:9px; }
+  .members-table .member-status-label { font-size:9px; }
+  .members-table .member-view-profile-button { min-width:0; padding:5px 6px; font-size:9px; }
 }
 @media(max-width:360px) {
   .members-table th, .members-table td { padding-left:3px; padding-right:3px; font-size:9px; }
-  .members-table .member-status-label { gap:3px; font-size:8px; }
+  .members-table .member-status-label { font-size:8px; }
   .members-table .member-view-profile-button { padding:4px 5px; font-size:8px; }
 }
