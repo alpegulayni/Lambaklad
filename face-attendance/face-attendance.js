@@ -97,7 +97,6 @@
     $("camera-start").disabled = !unlocked || Boolean(stream);
     $("camera-stop").disabled = !unlocked || !stream;
     $("enroll-button").disabled = !unlocked || !cameraReady || !memberSelect.value || !$("consent-check").checked;
-    $("scan-button").disabled = !unlocked || !cameraReady;
     $("export-vault").disabled = !unlocked;
     $("import-vault").disabled = !unlocked;
   };
