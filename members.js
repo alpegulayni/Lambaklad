@@ -102,7 +102,7 @@
     <div class="member-profile-top"><div class="member-profile-photo" id="profile-photo"></div><div><span class="member-profile-kicker">GUFA MEMBER PROFILE</span><h2 id="member-profile-name"></h2><span id="profile-member-id" class="member-profile-id"></span></div></div>
     <div class="member-profile-details" id="profile-details"></div>
     <div class="member-profile-qr"><div id="profile-qr"></div><strong>MEMBER QR CODE</strong><small>Scan for GUFA attendance identification</small></div>
-    <div class="member-profile-actions"><button type="button" id="profile-print">Print profile</button><button type="button" class="member-profile-close-secondary">Close</button></div>
+    <div class="member-profile-actions"><button type="button" id="profile-share">Share Profile</button><button type="button" id="profile-print">Print profile</button><button type="button" class="member-profile-close-secondary">Close</button></div>
   </section>`;
   document.body.append(profileOverlay);
   const closeProfile = () => { profileOverlay.hidden = true; document.body.classList.remove("member-profile-open"); };
@@ -137,6 +137,10 @@
     document.body.classList.add("member-profile-open");
   };
   document.getElementById("profile-print").addEventListener("click", () => window.print());
+  document.getElementById("profile-share").addEventListener("click", () => {
+    if (!selectedMemberId) return;
+    window.location.href = new URL("profiles/" + encodeURIComponent(selectedMemberId) + "/", document.baseURI).href;
+  });
 
 
   const render = () => {
