@@ -69,7 +69,6 @@
     request.onupgradeneeded = () => {
       const database = request.result;
       if (!database.objectStoreNames.contains(STORE)) database.createObjectStore(STORE,{keyPath:"memberId"});
-      if (!database.objectStoreNames.contains(META)) database.createObjectStore(META,{keyPath:"id"});
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
@@ -147,7 +146,7 @@
       const row = document.createElement("div"); row.className = "face-enrolled-row";
       const detail = document.createElement("div");
       const name = document.createElement("strong"); name.textContent = `${member.firstName} ${member.lastName}`;
-      const id = document.createElement("small"); id.textContent = member.id;
+      const id = document.createElement("small"); id.textContent = Array.isArray(record.descriptors) ? member.id : `${member.id} · Legacy encrypted template — delete and re-enroll`;
       detail.append(name,id);
       const remove = document.createElement("button"); remove.type = "button"; remove.className = "face-remove-button"; remove.textContent = "Delete template";
       remove.addEventListener("click",async()=>{
@@ -181,6 +180,7 @@
       if (!$("consent-check").checked) throw new Error("Member consent confirmation is required before enrollment.");
       const descriptor = await getDescriptor();
       const existing = await txRequest(STORE,"readonly",store=>store.get(memberId));
+      if (existing && !Array.isArray(existing.descriptors)) throw new Error("This member has an older password-encrypted template. Delete that legacy template from the enrolled list, then enroll the member again.");
       const localRecord = storeDescriptors({descriptors:[...(existing ? readDescriptors(existing).descriptors : []),descriptor].slice(-5)});
       await txRequest(STORE,"readwrite",store=>store.put({memberId,...localRecord,enrolledAt:new Date().toISOString()}));
       $("consent-check").checked = false;
@@ -197,11 +197,13 @@
         const member = members.find(m=>m.id===record.memberId);
         if (!member) continue;
         const saved = readDescriptors(record);
+        if (!Array.isArray(saved.descriptors)) continue;
         const distances = saved.descriptors.map(value=>faceapi.euclideanDistance(new Float32Array(descriptor),new Float32Array(value)));
         candidates.push({member,distance:Math.min(...distances)});
       }
       candidates.sort((a,b)=>a.distance-b.distance);
       const best = candidates[0];
+      if (!candidates.length) throw new Error("Your saved templates were created with the old vault password. Delete and re-enroll those members to use passwordless local storage.");
       if (!best || best.distance > 0.48) throw new Error("No confident match. Use manual attendance or try again with better lighting.");
       selectedMatch = best.member;
       const result = $("match-result"); result.hidden = false; result.replaceChildren();
