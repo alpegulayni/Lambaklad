@@ -664,15 +664,6 @@ window.GUFA_SCHEDULE = {
     "position": "Member"
   },
   {
-    "id": "M078",
-    "firstName": "Michael",
-    "lastName": "Jamisola",
-    "address": null,
-    "photo": null,
-    "status": "Suspended",
-    "position": "Member"
-  },
-  {
     "id": "M079",
     "firstName": "Edgardo",
     "lastName": "Jamisola",
