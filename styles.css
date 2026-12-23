@@ -2163,3 +2163,41 @@ body {
   .members-table .member-status-cell{overflow:visible}
   .members-table .member-view-profile-button{max-width:68px;padding:4px 5px;font-size:8px;white-space:nowrap}
 }
+
+
+/* Masterlist status clarity: stronger text contrast without badge backgrounds or borders. */
+.member-status-cell {
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.member-status-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 900;
+  letter-spacing: .35px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.member-status-label::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+.member-status-label.active { color: #62f5a0; }
+.member-status-label.inactive { color: #ff929b; }
+.member-status-label.suspended { color: #ffd166; }
+@media(max-width:640px) {
+  .member-status-label { gap: 5px; font-size: 10px; letter-spacing: .1px; }
+  .member-status-label::before { width: 7px; height: 7px; flex-basis: 7px; }
+}

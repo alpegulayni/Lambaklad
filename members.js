@@ -242,10 +242,6 @@
       const lastName = document.createElement("td");
       lastName.textContent = member.lastName || "—";
 
-      const nickname = document.createElement("td");
-      nickname.className = "member-nickname-cell";
-      nickname.textContent = member.nickname || "—";
-
       const address = document.createElement("td");
       address.textContent = member.address || "—";
       const status = document.createElement("td");
@@ -264,7 +260,7 @@
 
       firstName.className = "member-name-col fname-col";
       lastName.className = "member-name-col lname-col";
-      row.append(lastName, firstName, nickname, address, status);
+      row.append(lastName, firstName, address, status);
       row.classList.add("member-data-row");
       row.tabIndex = 0;
       row.setAttribute("role", "button");
@@ -354,7 +350,7 @@
         return [
           cells[0]?.textContent.trim() === "—" ? "" : cells[0]?.textContent.trim() || "",
           cells[1]?.textContent.trim() === "—" ? "" : cells[1]?.textContent.trim() || "",
-          cells[3]?.textContent.trim() || "",
+          cells[2]?.textContent.trim() || "",
           "",
           ""
         ];
