@@ -28,6 +28,33 @@
   renderMemberOptions();
   memberSearch.addEventListener("input", () => renderMemberOptions(memberSearch.value));
 
+  // Explicit tab switching: do not rely on Bootstrap or browser-specific tab behavior.
+  const tabs = [
+    { button: $("enrollment-tab"), panel: $("enrollment-panel") },
+    { button: $("attendance-tab"), panel: $("attendance-panel") }
+  ];
+  const switchTab = activeIndex => {
+    tabs.forEach((tab, index) => {
+      const active = index === activeIndex;
+      tab.button.classList.toggle("is-active", active);
+      tab.button.setAttribute("aria-selected", String(active));
+      tab.button.tabIndex = active ? 0 : -1;
+      tab.panel.hidden = !active;
+    });
+  };
+  tabs.forEach((tab, index) => {
+    tab.button.addEventListener("click", () => switchTab(index));
+    tab.button.addEventListener("keydown", event => {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        const next = event.key === "ArrowRight" ? (index + 1) % tabs.length : (index + tabs.length - 1) % tabs.length;
+        switchTab(next);
+        tabs[next].button.focus();
+      }
+    });
+  });
+  switchTab(0);
+
   const DB_NAME = "gufa-face-vault";
   const STORE = "templates";
   const META = "vault-meta";
@@ -67,18 +94,26 @@
     const data = await crypto.subtle.decrypt({name:"AES-GCM",iv:new Uint8Array(record.iv)},cryptoKey,new Uint8Array(record.ciphertext));
     return JSON.parse(new TextDecoder().decode(data));
   };
+  const refreshActionButtons = () => {
+    const unlocked = Boolean(cryptoKey);
+    const cameraReady = Boolean(stream && video.readyState >= 2);
+    $("camera-start").disabled = !unlocked || Boolean(stream);
+    $("camera-stop").disabled = !unlocked || !stream;
+    $("enroll-button").disabled = !unlocked || !cameraReady || !memberSelect.value || !$("consent-check").checked;
+    $("scan-button").disabled = !unlocked || !cameraReady;
+    $("export-vault").disabled = !unlocked;
+    $("import-vault").disabled = !unlocked;
+  };
+  memberSelect.addEventListener("change", refreshActionButtons);
+  $("consent-check").addEventListener("change", refreshActionButtons);
   const setVaultUi = unlocked => {
     $("vault-state").textContent = unlocked ? "Unlocked" : "Locked";
     $("vault-state").classList.toggle("is-ready",unlocked);
     $("vault-password").disabled = unlocked;
     $("vault-unlock").disabled = unlocked;
     $("vault-lock").disabled = !unlocked;
-    $("camera-start").disabled = !unlocked;
-    $("enroll-button").disabled = !unlocked;
-    $("scan-button").disabled = !unlocked;
-    $("export-vault").disabled = !unlocked;
-    $("import-vault").disabled = !unlocked;
     if (!unlocked) { $("enrolled-list").innerHTML = '<p class="face-muted">Unlock the vault to view enrolled members.</p>'; $("enrolled-count").textContent = "Locked"; }
+    refreshActionButtons();
   };
   const loadModels = async () => {
     if (modelsReady) return;
@@ -100,17 +135,15 @@
     video.srcObject = stream;
     $("camera-placeholder").hidden = true;
     $("camera-status").textContent = "Camera is running.";
-    $("camera-start").disabled = true;
-    $("camera-stop").disabled = false;
     await video.play();
+    refreshActionButtons();
   };
   const stopCamera = () => {
     if (stream) stream.getTracks().forEach(track => track.stop());
     stream = null; video.srcObject = null;
     $("camera-placeholder").hidden = false;
     $("camera-status").textContent = "Camera is off.";
-    $("camera-start").disabled = !cryptoKey;
-    $("camera-stop").disabled = true;
+    refreshActionButtons();
   };
   const getDescriptor = async () => {
     if (!stream || video.readyState < 2) throw new Error("Start the camera and wait for the preview.");
@@ -150,8 +183,9 @@
       if (meta) {
         salt = new Uint8Array(meta.salt);
         cryptoKey = await deriveKey(password,salt);
-        // Verify the password by decrypting the stored verifier.
-        await decrypt({...meta.verifier, _unused:true});
+        // Verify both decryption and the expected verifier value before unlocking.
+        const verifier = await decrypt(meta.verifier);
+        if (verifier?.check !== "GUFA face vault") throw new Error("Vault password verification failed. Use the password that created this vault.");
       } else {
         salt = crypto.getRandomValues(new Uint8Array(16));
         cryptoKey = await deriveKey(password,salt);
@@ -249,6 +283,9 @@
     finally { event.target.value=""; }
   });
   $("vault-password").addEventListener("keydown",event=>{if(event.key==="Enter")$("vault-unlock").click();});
+  // Keep controls in sync if the browser reports video readiness after the stream starts.
+  video.addEventListener("loadedmetadata", refreshActionButtons);
+  video.addEventListener("playing", refreshActionButtons);
   $("vault-lock").disabled = true;
   window.addEventListener("pagehide",stopCamera);
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) message("Camera access requires HTTPS or localhost and a supported browser.");
