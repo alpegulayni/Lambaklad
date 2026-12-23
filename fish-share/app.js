@@ -319,7 +319,7 @@
         const section = officials[position - schedule.teams.length];
         const matchingIds = section.ids.filter(id => {
           const member = memberById.get(id);
-          return member && matchesMember(member);
+          return member && (!isLocked || attendance[id] === "present") && matchesMember(member);
         });
         if (matchingIds.length) orderedItems.push({ type: "officials", title: section.title, matchingIds });
       }
