@@ -2123,3 +2123,5 @@ body {
 
 /* Ensure the member search panel follows the attendance lock state */
 .fish-share-search[hidden]{display:none!important}
+
+.fish-share-lock-toast[hidden],.fish-share-search[hidden]{display:none!important}
