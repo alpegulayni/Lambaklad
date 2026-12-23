@@ -116,7 +116,7 @@
     photo.replaceChildren();
     if (member.photo) {
       const image = document.createElement("img");
-      image.src = member.photo.startsWith("http") ? member.photo : member.photo.replace(/^assets\\//, "assets/");
+      image.src = member.photo.startsWith("http") ? member.photo : member.photo.replace(/^assets\//, "assets/");
       image.alt = fullName(member);
       image.onerror = () => { photo.textContent = "👤"; };
       photo.append(image);
