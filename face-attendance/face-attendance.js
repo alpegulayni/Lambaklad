@@ -59,9 +59,9 @@
   const STORE = "templates";
   const DB_VERSION = 1;
   const MODEL_URL = "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights";
-  let db, stream, modelsReady = false, selectedMatch = null;
+  let db, stream, modelsReady = false, selectedMatch = null;\n  let detectionTimer = null, detectionBusy = false, lastDetectedId = null, detectionCooldownUntil = 0;
   const speakAnnouncement = text => {
-    if (!$("voice-announcements").checked || !("speechSynthesis" in globalThis) || !("SpeechSynthesisUtterance" in globalThis)) return;
+    if (!("speechSynthesis" in globalThis) || !("SpeechSynthesisUtterance" in globalThis)) return;
     globalThis.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = "en-PH";
@@ -70,9 +70,6 @@
     utterance.volume = 1;
     globalThis.speechSynthesis.speak(utterance);
   };
-  $("voice-announcements").addEventListener("change", event => {
-    if (!event.target.checked && "speechSynthesis" in globalThis) globalThis.speechSynthesis.cancel();
-  });
   const dateKey = () => {
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
@@ -135,7 +132,7 @@
     refreshActionButtons();
   };
   const stopCamera = () => {
-    if (stream) stream.getTracks().forEach(track => track.stop());
+    stopContinuousDetection();\n    if (stream) stream.getTracks().forEach(track => track.stop());
     stream = null; video.srcObject = null;
     $("camera-placeholder").hidden = false;
     $("camera-status").textContent = "Camera is off.";
@@ -200,51 +197,104 @@
       await renderEnrolled(); message("Face template saved securely. You may capture additional angles for this member.");
     } catch(error) { message(error.message || "Could not enroll this member."); }
   });
-  $("scan-button").addEventListener("click",async()=>{
+  const attendanceIsVisible = () => !$("attendance-panel").hidden;
+  const hideMemberConfirmation = () => {
+    $("member-confirmation").hidden = true;
+    selectedMatch = null;
+    detectionCooldownUntil = Date.now() + 2500;
+    $("live-detection-status").textContent = "Looking for the next member…";
+  };
+  const showMemberConfirmation = (member, distance) => {
+    selectedMatch = member;
+    const photo = $("confirmation-photo");
+    photo.src = member.photo ? `../${member.photo}` : "";
+    photo.onerror = () => { photo.onerror = null; photo.removeAttribute("src"); photo.alt = "No member photo available"; };
+    photo.alt = `Photo of ${member.firstName} ${member.lastName}`;
+    $("confirmation-name").textContent = `${member.firstName} ${member.lastName}`;
+    $("confirmation-details").replaceChildren();
+    [[ "Member ID", member.id ], [ "Address", member.address || "Not provided" ], [ "Position", member.position || "Member" ], [ "Match distance", distance.toFixed(3) ]].forEach(([label,value]) => {
+      const line = document.createElement("p"), strong = document.createElement("strong");
+      strong.textContent = `${label}: `;
+      line.append(strong, document.createTextNode(value));
+      $("confirmation-details").append(line);
+    });
+    $("member-confirmation").hidden = false;
+    $("live-detection-status").textContent = "Member detected. Confirm attendance or cancel.";
+    speakAnnouncement(`${member.firstName} ${member.lastName}`);
+    $("confirm-present").focus();
+  };
+  const detectMember = async () => {
+    if (detectionBusy || !stream || !attendanceIsVisible() || !$("member-confirmation").hidden || Date.now() < detectionCooldownUntil || video.readyState < 2) return;
+    detectionBusy = true;
     try {
-      selectedMatch = null; $("mark-present").disabled = true; $("match-result").hidden = true;
-      const descriptor = await getDescriptor(), records = await allRecords();
-      if (!records.length) throw new Error("No face templates are enrolled yet.");
-      const candidates = [];
+      const result = await faceapi.detectSingleFace(video,new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:0.5})).withFaceLandmarks().withFaceDescriptor();
+      if (!result) { lastDetectedId = null; return; }
+      const descriptor = Array.from(result.descriptor), records = await allRecords(), candidates = [];
       for (const record of records) {
-        const member = members.find(m=>m.id===record.memberId);
+        const member = members.find(m => m.id === record.memberId);
         if (!member) continue;
         const saved = readDescriptors(record);
         if (!Array.isArray(saved.descriptors)) continue;
-        const distances = saved.descriptors.map(value=>faceapi.euclideanDistance(new Float32Array(descriptor),new Float32Array(value)));
+        const distances = saved.descriptors.map(value => faceapi.euclideanDistance(new Float32Array(descriptor),new Float32Array(value)));
         candidates.push({member,distance:Math.min(...distances)});
       }
-      candidates.sort((a,b)=>a.distance-b.distance);
+      candidates.sort((a,b) => a.distance-b.distance);
       const best = candidates[0];
-      if (!candidates.length) throw new Error("Your saved templates were created with the old vault password. Delete and re-enroll those members to use passwordless local storage.");
-      if (!best || best.distance > 0.48) throw new Error("No confident match. Use manual attendance or try again with better lighting.");
-      selectedMatch = best.member;
-      const result = $("match-result"); result.hidden = false; result.replaceChildren();
-      const strong = document.createElement("strong"); strong.textContent = `${best.member.firstName} ${best.member.lastName}`;
-      const detail = document.createElement("small"); detail.textContent = `${best.member.id} · Match distance ${best.distance.toFixed(3)}`;
-      result.append(strong,detail);
-      $("mark-present").disabled = false;
-      speakAnnouncement(`${best.member.firstName} ${best.member.lastName}`);
-      message("Member recognized. Verify the name before confirming attendance.");
-    } catch(error) { message(error.message || "Face scan failed."); }
-  });
-  $("mark-present").addEventListener("click",()=>{
+      if (!best || best.distance > 0.48) {
+        $("live-detection-status").textContent = "Face detected, but no confident member match. Please try again.";
+        lastDetectedId = null;
+        return;
+      }
+      if (best.member.id === lastDetectedId) return;
+      lastDetectedId = best.member.id;
+      const today = dateKey(), key = `gufa-fish-share-attendance:${today}`;
+      let attendance = {};
+      try { attendance = JSON.parse(localStorage.getItem(key) || "{}"); } catch (error) { console.warn("Could not read today's attendance.", error); }
+      if (attendance[best.member.id] === "present") {
+        $("live-detection-status").textContent = `${best.member.firstName} ${best.member.lastName} is already marked Present today.`;
+        return;
+      }
+      showMemberConfirmation(best.member,best.distance);
+    } catch(error) {
+      $("live-detection-status").textContent = error.message || "Face recognition failed. Try again.";
+    } finally {
+      detectionBusy = false;
+    }
+  };
+  const startContinuousDetection = () => {
+    if (detectionTimer || !stream || !modelsReady) return;
+    $("live-detection-status").textContent = "Camera is ready. Looking for members…";
+    detectionTimer = globalThis.setInterval(detectMember,1000);
+  };
+  const stopContinuousDetection = () => {
+    if (detectionTimer) globalThis.clearInterval(detectionTimer);
+    detectionTimer = null;
+    detectionBusy = false;
+  };
+  $("confirm-present").addEventListener("click", () => {
     if (!selectedMatch) return;
-    const today = dateKey();
-    const storageKey = `gufa-fish-share-attendance:${today}`;
-    const lockKey = `gufa-fish-share-attendance-locked:${today}`;
-    if (localStorage.getItem(lockKey) === "true") { message("Today's attendance is locked. Unlock it on the Fish Share page before marking attendance."); return; }
+    const today = dateKey(), storageKey = `gufa-fish-share-attendance:${today}`, lockKey = `gufa-fish-share-attendance-locked:${today}`;
+    if (localStorage.getItem(lockKey) === "true") {
+      $("live-detection-status").textContent = "Today's attendance is locked. Unlock it on the Fish Share page before marking attendance.";
+      hideMemberConfirmation(); return;
+    }
     let attendance = {};
-    try { attendance = JSON.parse(localStorage.getItem(storageKey)||"{}"); } catch (error) { console.warn("Could not read today’s attendance; starting with an empty list.", error); }
-    if (attendance[selectedMatch.id] === "present") { message(`${selectedMatch.firstName} is already marked Present today.`); return; }
+    try { attendance = JSON.parse(localStorage.getItem(storageKey) || "{}"); } catch (error) { console.warn("Could not read today's attendance; starting with an empty list.", error); }
+    if (attendance[selectedMatch.id] === "present") {
+      $("live-detection-status").textContent = `${selectedMatch.firstName} ${selectedMatch.lastName} is already marked Present today.`;
+      hideMemberConfirmation(); return;
+    }
+    const announcedName = `${selectedMatch.firstName} ${selectedMatch.lastName}`;
     attendance[selectedMatch.id] = "present";
     localStorage.setItem(storageKey,JSON.stringify(attendance));
-    speakAnnouncement(`${selectedMatch.firstName} ${selectedMatch.lastName} — Present`);
-    message(`${selectedMatch.firstName} ${selectedMatch.lastName} marked Present for ${today}.`);
-    $("mark-present").disabled = true;
-    selectedMatch = null;
-    $("match-result").hidden = true;
+    speakAnnouncement(`${announcedName} — Present`);
+    $("live-detection-status").textContent = `${announcedName} marked Present.`;
+    $("member-confirmation").hidden = true;
+    selectedMatch = null; detectionCooldownUntil = Date.now() + 3000; lastDetectedId = null;
   });
+  $("cancel-confirmation").addEventListener("click", hideMemberConfirmation);
+  tabs[1].button.addEventListener("click", () => { if (stream) startContinuousDetection(); });
+  tabs[0].button.addEventListener("click", () => { $("member-confirmation").hidden = true; selectedMatch = null; });
   $("export-vault").addEventListener("click",async()=>{
     try {
       const records = await allRecords();
@@ -272,7 +322,7 @@
   video.addEventListener("loadedmetadata", refreshActionButtons);
   video.addEventListener("playing", refreshActionButtons);
   globalThis.addEventListener("pagehide",stopCamera);
-  globalThis.GUFA_PAGE_SESSION_LOCK = () => { stopCamera(); selectedMatch = null; $("mark-present").disabled = true; message("Page session expired. Enter the page password to continue."); };
+  globalThis.GUFA_PAGE_SESSION_LOCK = () => { stopCamera(); selectedMatch = null; $("member-confirmation").hidden = true; message("Page session expired. Enter the page password to continue."); };
   initializeLocalStorage();
   if (!globalThis.isSecureContext || !navigator.mediaDevices?.getUserMedia) message("Camera access requires HTTPS or localhost and a supported browser.");
 })();
