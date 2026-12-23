@@ -228,7 +228,7 @@
     const actions = create("div", "fish-share-member-actions");
     actions.setAttribute("role", "group");
     actions.setAttribute("aria-label", `Attendance for ${fullName(member)}`);
-    (isLocked ? ["present"] : ["present", "absent"]).forEach(status => {
+    (isLocked ? [] : ["present", "absent"]).forEach(status => {
       const button = create("button", `fish-share-attendance-button is-${status}`);
       button.type = "button";
       button.dataset.status = status;
@@ -291,6 +291,7 @@
     lockStatus.textContent = isLocked ? "Locked" : "Unlocked";
     lockControl.setAttribute("data-locked", String(isLocked));
     searchPanel.hidden = isLocked;
+    lockToast.hidden = isLocked;
     toolbar.classList.toggle("is-locked", isLocked);
     [
       ["Present", presentCount, "present"],
