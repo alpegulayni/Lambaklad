@@ -137,7 +137,7 @@
     scheduleLink.hidden = !hasSchedule;
     scheduleLink.href = hasSchedule ? `schedule/?member=${encodeURIComponent(member.id)}` : "#";
     const qr = document.getElementById("profile-qr"); qr.replaceChildren();
-    if (window.QRCode) new QRCode(qr,{text:`GUFA|${member.id}`,width:168,height:168,colorDark:"#f3f7fb",colorLight:"#172534",correctLevel:QRCode.CorrectLevel.H});
+    if (window.QRCode) new QRCode(qr,{text:`GUFA|${member.id}`,width:168,height:168,colorDark:"#07111b",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
     else qr.textContent = "QR generator unavailable";
     profileOverlay.hidden = false;
     document.body.classList.add("member-profile-open");
