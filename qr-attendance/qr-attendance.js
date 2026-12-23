@@ -41,6 +41,32 @@
     });
   };
   const setMessage = value => { $("scan-message").textContent = value; };
+  const startScanner = async ({ automatic = false } = {}) => {
+    if (scanner?.isScanning || $("start-scan").disabled) return;
+    if (!window.Html5Qrcode) { setMessage("QR scanner library did not load. Refresh the page and try again."); return; }
+    if (!globalThis.isSecureContext || !navigator.mediaDevices?.getUserMedia) { setMessage("Camera scanning requires HTTPS or localhost and a supported browser."); return; }
+    $("start-scan").disabled = true;
+    setMessage(automatic ? "Reopening camera for the next member…" : "Starting camera…");
+    try {
+      scanner = new Html5Qrcode("qr-reader", { formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE], verbose: false });
+      const cameras = await Html5Qrcode.getCameras();
+      if (!cameras.length) throw new Error("No camera was found on this device.");
+      const preferred = cameras.find(camera => /back|rear|environment/i.test(camera.label)) || cameras[cameras.length-1];
+      await scanner.start(preferred.id, {
+        fps: 15,
+        aspectRatio: 1.0,
+        experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+        videoConstraints: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } }
+      }, handleScan, () => {});
+      $("stop-scan").disabled = false;
+      setMessage("Smart scan is active. QR codes can be small, tilted, or anywhere in the camera view.");
+    } catch(error) {
+      scanner = null;
+      $("start-scan").disabled = false;
+      $("stop-scan").disabled = true;
+      setMessage(error.message || "Could not start camera. Check browser camera permission.");
+    }
+  };
   const stopScanner = async () => {
     if (!scanner) return;
     try { if (scanner.isScanning) await scanner.stop(); await scanner.clear(); }
@@ -97,32 +123,14 @@
     showMember(member);
     setMessage("Member identified. Verify the name and confirm attendance.");
   };
-  $("start-scan").addEventListener("click", async () => {
-    if (!window.Html5Qrcode) { setMessage("QR scanner library did not load. Refresh the page and try again."); return; }
-    if (!globalThis.isSecureContext || !navigator.mediaDevices?.getUserMedia) { setMessage("Camera scanning requires HTTPS or localhost and a supported browser."); return; }
-    $("start-scan").disabled = true;
-    setMessage("Starting camera…");
-    try {
-      scanner = new Html5Qrcode("qr-reader");
-      const cameras = await Html5Qrcode.getCameras();
-      if (!cameras.length) throw new Error("No camera was found on this device.");
-      const preferred = cameras.find(camera => /back|rear|environment/i.test(camera.label)) || cameras[cameras.length-1];
-      await scanner.start(preferred.id,{fps:10,qrbox:{width:230,height:230},aspectRatio:1.0},handleScan,()=>{});
-      $("stop-scan").disabled = false;
-      setMessage("Camera is active. Hold a member QR code inside the frame.");
-    } catch(error) {
-      scanner = null;
-      $("start-scan").disabled = false;
-      $("stop-scan").disabled = true;
-      setMessage(error.message || "Could not start camera. Check browser camera permission.");
-    }
-  });
+  $("start-scan").addEventListener("click", () => startScanner());
   $("stop-scan").addEventListener("click", async () => { await stopScanner(); setMessage("Camera stopped."); });
   $("cancel-confirm").addEventListener("click", () => {
     $("member-confirm").hidden = true;
     selectedMember = null;
     processing = false;
     setMessage("Ready to scan another member.");
+    startScanner({ automatic: true });
   });
   $("mark-present").addEventListener("click", () => {
     if (!selectedMember) return;
