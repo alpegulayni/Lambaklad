@@ -2125,3 +2125,5 @@ body {
 .fish-share-search[hidden]{display:none!important}
 
 .fish-share-lock-toast[hidden],.fish-share-search[hidden]{display:none!important}
+
+.fish-share-clear-button[hidden]{display:none!important}
