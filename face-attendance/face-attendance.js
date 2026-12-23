@@ -59,7 +59,8 @@
   const STORE = "templates";
   const DB_VERSION = 1;
   const MODEL_URL = "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights";
-  let db, stream, modelsReady = false, selectedMatch = null;\n  let detectionTimer = null, detectionBusy = false, lastDetectedId = null, detectionCooldownUntil = 0;
+  let db, stream, modelsReady = false, selectedMatch = null;
+  let detectionTimer = null, detectionBusy = false, lastDetectedId = null, detectionCooldownUntil = 0;
   const speakAnnouncement = text => {
     if (!("speechSynthesis" in globalThis) || !("SpeechSynthesisUtterance" in globalThis)) return;
     globalThis.speechSynthesis.cancel();
@@ -131,7 +132,8 @@
     refreshActionButtons();
   };
   const stopCamera = () => {
-    stopContinuousDetection();\n    if (stream) stream.getTracks().forEach(track => track.stop());
+    stopContinuousDetection();
+    if (stream) stream.getTracks().forEach(track => track.stop());
     stream = null; video.srcObject = null;
     $("camera-placeholder").hidden = false;
     $("camera-status").textContent = "Camera is off.";
