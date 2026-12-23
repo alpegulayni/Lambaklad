@@ -2410,3 +2410,20 @@ body {
 .members-table tbody tr.member-data-row > td:nth-child(3) .member-status-label.active { color: #62f5a0 !important; }
 .members-table tbody tr.member-data-row > td:nth-child(3) .member-status-label.inactive { color: #ff929b !important; }
 .members-table tbody tr.member-data-row > td:nth-child(3) .member-status-label.suspended { color: #ffd166 !important; }
+
+/* Restore continuous row separators through the transparent Status column. */
+.members-table tbody tr.member-data-row > td.member-status-cell,
+.members-table tbody tr.member-data-row > td:nth-child(3) {
+  border: 0 !important;
+  border-top: 1px solid #2b3745 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+.members-table tbody tr.member-data-row > td.member-status-cell .member-status-label,
+.members-table tbody tr.member-data-row > td:nth-child(3) .member-status-label {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
