@@ -92,17 +92,6 @@
     button.addEventListener("click", onClick);
     return button;
   };
-  const lockToast = create("div", "fish-share-lock-toast");
-  lockToast.setAttribute("role", "status");
-  lockToast.setAttribute("aria-live", "polite");
-  let lockToastTimer;
-  const showLockToast = () => {
-    lockToast.textContent = "🔒 Attendance is locked. Unlock it above to make changes.";
-    lockToast.classList.add("is-visible");
-    window.clearTimeout(lockToastTimer);
-    lockToastTimer = window.setTimeout(() => lockToast.classList.remove("is-visible"), 2400);
-  };
-
   const toolbar = create("section", "fish-share-attendance-toolbar");
   toolbar.setAttribute("aria-label", "Daily attendance controls");
   const summary = create("div", "fish-share-attendance-summary");
@@ -130,7 +119,6 @@
   clearButton.type = "button";
   clearButton.addEventListener("click", () => {
     if (isLocked) {
-      showLockToast();
       return;
     }
     const content = create("div", "fish-share-clear-dialog");
@@ -246,7 +234,6 @@
       if (isLocked) button.title = "Attendance is locked. Uncheck Lock attendance to make changes.";
       button.addEventListener("click", () => {
         if (isLocked) {
-          showLockToast();
           return;
         }
         attendance[member.id] = status;
@@ -291,7 +278,6 @@
     lockStatus.textContent = isLocked ? "Locked" : "Unlocked";
     lockControl.setAttribute("data-locked", String(isLocked));
     searchPanel.hidden = isLocked;
-    lockToast.hidden = isLocked;
     toolbar.classList.toggle("is-locked", isLocked);
     [
       ["Present", presentCount, "present"],
@@ -376,11 +362,6 @@
     }
 
     root.replaceChildren(...content);
-    if (isLocked) {
-      const lockedNotice = create("div", "fish-share-locked-notice", "🔒 Attendance is locked. Uncheck the lock above to make changes.");
-      lockedNotice.setAttribute("role", "status");
-      root.prepend(lockedNotice);
-    }
     const note = create("p", "fish-share-excluded", "Incomplete-attendance members are not displayed.");
     root.append(note);
   };
