@@ -103,11 +103,26 @@
       <section class="face-card">
         <div class="face-card-heading"><div><h3>Enroll a member</h3><p>Search for a GUFA member, confirm consent, then capture their face.</p></div></div>
         <label class="face-field-label" for="member-search">Search GUFA member</label>
-        <input id="member-search" class="face-select face-member-search" type="search" placeholder="Type member name, ID, or address…" autocomplete="off">
-        <label class="face-field-label" for="member-select">Select member</label>
-        <select id="member-select" class="face-select"><option value="">Select a member</option></select>
-        <label class="face-consent"><input id="consent-check" type="checkbox"><span>I confirm that this member has been informed about face recognition, its purpose, local storage, risks, and their right to refuse or request deletion.</span></label>
+        <div class="face-member-picker">
+          <div class="face-member-search-wrap">
+            <input id="member-search" class="face-select face-member-search" type="search" placeholder="Type member name, ID, or address…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="member-search-results" aria-expanded="false">
+            <button id="clear-member-search" class="face-picker-clear" type="button" aria-label="Clear selected member" hidden>×</button>
+          </div>
+          <div id="member-search-results" class="face-member-results" role="listbox" aria-label="Matching GUFA members" hidden></div>
+          <select id="member-select" class="visually-hidden" aria-hidden="true" tabindex="-1"><option value="">Select a member</option></select>
+        </div>
         <button id="enroll-button" class="face-primary-button face-full-button" type="button" disabled>Capture &amp; save face template</button>
+        <div id="consent-dialog" class="face-consent-dialog" role="dialog" aria-modal="true" aria-labelledby="consent-dialog-title" hidden>
+          <div class="face-consent-dialog-card">
+            <h4 id="consent-dialog-title">Confirm member consent</h4>
+            <p>Before capturing a face template, confirm that this member has been informed about face recognition, its purpose, local storage on this device, the risks, and their right to refuse or request deletion.</p>
+            <p class="face-consent-selected" id="consent-member-name"></p>
+            <div class="face-consent-actions">
+              <button id="confirm-member-consent" class="face-success-button" type="button">Member has given consent</button>
+              <button id="cancel-member-consent" class="face-secondary-button" type="button">Cancel</button>
+            </div>
+          </div>
+        </div>
       </section>
       <section class="face-card">
         <div class="face-card-heading"><div><h3>Enrolled members</h3><p>Templates stored in this browser on this device.</p></div><span id="enrolled-count" class="face-count">Locked</span></div>
