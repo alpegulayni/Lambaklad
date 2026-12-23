@@ -110,6 +110,7 @@
   const MODEL_URL = "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights";
   let db, stream, modelsReady = false, selectedMatch = null;
   let detectionTimer = null, detectionBusy = false, lastDetectedId = null, detectionCooldownUntil = 0;
+  let selectedAlreadyPresent = false;
   const speakAnnouncement = text => {
     if (!("speechSynthesis" in globalThis) || !("SpeechSynthesisUtterance" in globalThis)) return;
     globalThis.speechSynthesis.cancel();
@@ -261,11 +262,18 @@
   const hideMemberConfirmation = () => {
     $("member-confirmation").hidden = true;
     selectedMatch = null;
+    selectedAlreadyPresent = false;
     detectionCooldownUntil = Date.now() + 2500;
     $("live-detection-status").textContent = "Looking for the next member…";
   };
-  const showMemberConfirmation = (member, distance) => {
+  const showMemberConfirmation = (member, distance, alreadyPresent = false) => {
     selectedMatch = member;
+    selectedAlreadyPresent = alreadyPresent;
+    $("confirmation-heading").textContent = alreadyPresent ? "Attendance already recorded" : "Member detected";
+    $("already-present-banner").hidden = !alreadyPresent;
+    $("confirm-present").hidden = alreadyPresent;
+    $("cancel-confirmation").hidden = alreadyPresent;
+    $("already-present-ok").hidden = !alreadyPresent;
     const photo = $("confirmation-photo");
     photo.src = member.photo ? `../${member.photo}` : "";
     photo.onerror = () => { photo.onerror = null; photo.removeAttribute("src"); photo.alt = "No member photo available"; };
@@ -279,9 +287,11 @@
       $("confirmation-details").append(line);
     });
     $("member-confirmation").hidden = false;
-    $("live-detection-status").textContent = "Member detected. Confirm attendance or cancel.";
-    speakAnnouncement(`${member.firstName} ${member.lastName}`);
-    $("confirm-present").focus();
+    $("live-detection-status").textContent = alreadyPresent
+      ? `${member.firstName} ${member.lastName} is already marked Present today.`
+      : "Member detected. Confirm attendance or cancel.";
+    if (!alreadyPresent) speakAnnouncement(`${member.firstName} ${member.lastName}`);
+    (alreadyPresent ? $("already-present-ok") : $("confirm-present")).focus();
   };
   const detectMember = async () => {
     if (detectionBusy || !stream || !attendanceIsVisible() || !$("member-confirmation").hidden || Date.now() < detectionCooldownUntil || video.readyState < 2) return;
@@ -311,10 +321,10 @@
       let attendance = {};
       try { attendance = JSON.parse(localStorage.getItem(key) || "{}"); } catch (error) { console.warn("Could not read today's attendance.", error); }
       if (attendance[best.member.id] === "present") {
-        $("live-detection-status").textContent = `${best.member.firstName} ${best.member.lastName} is already marked Present today.`;
+        showMemberConfirmation(best.member,best.distance,true);
         return;
       }
-      showMemberConfirmation(best.member,best.distance);
+      showMemberConfirmation(best.member,best.distance,false);
     } catch(error) {
       $("live-detection-status").textContent = error.message || "Face recognition failed. Try again.";
     } finally {
@@ -331,8 +341,9 @@
     detectionTimer = null;
     detectionBusy = false;
   };
+  $("already-present-ok").addEventListener("click", hideMemberConfirmation);
   $("confirm-present").addEventListener("click", () => {
-    if (!selectedMatch) return;
+    if (!selectedMatch || selectedAlreadyPresent) return;
     const today = dateKey(), storageKey = `gufa-fish-share-attendance:${today}`, lockKey = `gufa-fish-share-attendance-locked:${today}`;
     if (localStorage.getItem(lockKey) === "true") {
       $("live-detection-status").textContent = "Today's attendance is locked. Unlock it on the Fish Share page before marking attendance.";
@@ -350,11 +361,11 @@
     speakAnnouncement(`${announcedName} — Present`);
     $("live-detection-status").textContent = `${announcedName} marked Present.`;
     $("member-confirmation").hidden = true;
-    selectedMatch = null; detectionCooldownUntil = Date.now() + 3000; lastDetectedId = null;
+    selectedMatch = null; selectedAlreadyPresent = false; detectionCooldownUntil = Date.now() + 3000; lastDetectedId = null;
   });
   $("cancel-confirmation").addEventListener("click", hideMemberConfirmation);
   tabs[1].button.addEventListener("click", () => { if (stream) startContinuousDetection(); });
-  tabs[0].button.addEventListener("click", () => { $("member-confirmation").hidden = true; selectedMatch = null; });
+  tabs[0].button.addEventListener("click", () => { $("member-confirmation").hidden = true; selectedMatch = null; selectedAlreadyPresent = false; });
   $("export-vault").addEventListener("click",async()=>{
     try {
       const records = await allRecords();
