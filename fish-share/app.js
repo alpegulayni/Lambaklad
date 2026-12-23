@@ -168,6 +168,7 @@
   toolbar.after(lockToast);
 
   const officials = [
+    { title: "Swimmer/Pumpboat", ids: ["M055", "M050", "M060"] },
     { title: "GUFA Officials", ids: ["M009", "M049", "M046", "M038", "M048"] },
     { title: "Barangay Officials", ids: ["M047", "M052", "M094"] }
   ];
@@ -378,7 +379,7 @@
       lockedNotice.setAttribute("role", "status");
       root.prepend(lockedNotice);
     }
-    const note = create("p", "fish-share-excluded", "Swimmer/Pumpboat is excluded from this distribution order. Incomplete-attendance members are not displayed.");
+    const note = create("p", "fish-share-excluded", "Incomplete-attendance members are not displayed.");
     root.append(note);
   };
 
