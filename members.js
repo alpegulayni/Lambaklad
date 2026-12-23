@@ -244,23 +244,24 @@
       const address = document.createElement("td");
       address.textContent = member.address || "—";
       const status = document.createElement("td");
+      status.className = "member-status-cell";
       const normalizedStatus = (member.status || "Active").toLowerCase();
       const statusLabel = document.createElement("span");
       statusLabel.className = `member-status-label ${normalizedStatus}`;
       statusLabel.textContent = member.status || "Active";
+      status.append(statusLabel);
+
+      const action = document.createElement("td");
+      action.className = "member-action-cell";
       const viewProfile = document.createElement("button");
       viewProfile.type = "button";
       viewProfile.className = "member-view-profile-button";
       viewProfile.textContent = "View";
       viewProfile.setAttribute("aria-label", `View profile for ${fullName(member)}`);
       viewProfile.addEventListener("click", event => { event.stopPropagation(); selectedMemberId = member.id; openProfile(member); });
-      status.className = "member-status-cell";
-      const statusActions = document.createElement("div");
-      statusActions.className = "member-status-actions";
-      statusActions.append(statusLabel, viewProfile);
-      status.append(statusActions);
+      action.append(viewProfile);
 
-      row.append(name, address, status);
+      row.append(name, address, status, action);
       row.classList.add("member-data-row");
       row.tabIndex = 0;
       row.setAttribute("role", "button");
