@@ -51,3 +51,10 @@
 .member-profile-actions a[hidden]{display:none!important}
 @media(max-width:560px){.member-profile-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){.member-profile-actions{grid-template-columns:1fr}.member-profile-actions button,.member-profile-actions a{justify-content:flex-start}}
+
+/* Keep the QR's required white quiet zone tight to the code, not across the panel */
+.member-profile-qr{background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 0 2px!important;color:#e8f0f7!important}
+.member-profile-qr>div{display:inline-grid!important;place-items:center;min-height:0!important;width:auto!important;padding:5px!important;border:1px solid #d9e2e9;border-radius:5px;background:#fff!important;line-height:0}
+.member-profile-qr canvas,.member-profile-qr img{display:block;width:168px!important;height:168px!important;max-width:100%;background:#fff!important;image-rendering:pixelated}
+.member-profile-qr strong{margin-top:4px;color:#e8f0f7!important}
+.member-profile-qr small{color:#9fb1c1!important}
