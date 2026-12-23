@@ -2326,3 +2326,25 @@ body {
   display: none !important;
   content: none !important;
 }
+
+/* Keep row-selection/hover fills out of the Status column entirely. */
+.members-table tbody tr.member-data-row td.member-status-cell,
+.members-table tbody tr.member-data-row:hover td.member-status-cell,
+.members-table tbody tr.member-data-row.is-selected td.member-status-cell,
+.members-table tbody tr.member-data-row:focus-visible td.member-status-cell {
+  background: #080f16 !important;
+  background-color: #080f16 !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+.members-table tbody tr.member-data-row td.member-status-cell .member-status-label,
+.members-table tbody tr.member-data-row:hover td.member-status-cell .member-status-label,
+.members-table tbody tr.member-data-row.is-selected td.member-status-cell .member-status-label,
+.members-table tbody tr.member-data-row:focus-visible td.member-status-cell .member-status-label {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
