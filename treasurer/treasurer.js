@@ -23,9 +23,23 @@ function remaining(opId,fishId){const a=db.allocations.find(x=>x.operationId===o
 function availableForFish(fishId){return db.allocations.reduce((s,a)=>s+(a.fishId===fishId?remaining(a.operationId,fishId):0),0)}
 function outstanding(id){const charges=db.releases.filter(x=>x.mode==='utang'&&boseroIdOf(x)===id).reduce((s,x)=>s+x.total,0);const paid=db.payments.filter(x=>boseroIdOf(x)===id).reduce((s,x)=>s+x.amount,0);return Math.max(0,charges-paid)}
 function cashCollected(){return db.releases.filter(x=>x.mode==='sale').reduce((s,x)=>s+x.paid,0)+db.payments.reduce((s,x)=>s+x.amount,0)}
-function nav(page){if(page!=='fish-types')stopFishCamera();document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));document.getElementById('main-menu').value=page;const titles={dashboard:'GFMS Dashboard',catch:'Fish Catch',inventory:'Sale Allocation',sales:'Fish Sales & Utang',bosero:'Bosero Accounts','fish-types':'Fish Types & Prices',reports:'Financial Reports'};document.getElementById('page-title').textContent=titles[page];if(page==='reports')renderReport()}
-document.getElementById('main-menu').addEventListener('change',e=>nav(e.target.value));
+const pageTitles={dashboard:'GFMS Dashboard',catch:'Fish Catch',inventory:'Sale Allocation',sales:'Fish Sales & Utang',bosero:'Bosero Accounts','fish-types':'Fish Types & Prices',reports:'Financial Reports'};
+function nav(page){
+  const menu=document.getElementById('main-menu');
+  const target=Object.prototype.hasOwnProperty.call(pageTitles,page)?page:'dashboard';
+  if(target!=='fish-types')stopFishCamera();
+  document.querySelectorAll('.page').forEach(section=>section.classList.toggle('active',section.id==='page-'+target));
+  menu.value=target;
+  document.getElementById('page-title').textContent=pageTitles[target];
+  if(target==='reports')renderReport();
+}
+const mainMenu=document.getElementById('main-menu');
+mainMenu.addEventListener('change',e=>nav(e.target.value));
+mainMenu.addEventListener('input',e=>nav(e.target.value));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)nav(b.dataset.go)});
+// Mobile Safari may restore the select value without restoring the matching page.
+window.addEventListener('pageshow',()=>nav(mainMenu.value));
+nav(mainMenu.value||'dashboard');
 function addCatchRow(){const row=document.createElement('div');row.className='entry-row';row.innerHTML='<select required><option value="">Select fish type</option>'+options(db.fishTypes)+'</select><input type="number" min="0.01" step="0.01" placeholder="Catch kg" required><button type="button" class="icon-button" aria-label="Remove">×</button>';row.querySelector('button').onclick=()=>{row.remove();updateCatchTotal()};row.querySelector('input').oninput=updateCatchTotal;document.getElementById('catch-lines').append(row)}
 function updateCatchTotal(){const sum=[...document.querySelectorAll('#catch-lines .entry-row input')].reduce((s,x)=>s+(Number(x.value)||0),0);document.getElementById('catch-total').textContent='Total catch: '+kg(sum)}
 document.getElementById('add-catch-row').onclick=addCatchRow;
