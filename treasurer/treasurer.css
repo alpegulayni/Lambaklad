@@ -145,3 +145,16 @@
 .fish-camera-actions .btn{min-height:40px}
 .fish-photo-fallback{margin-top:13px}
 @media(max-width:640px){.fish-camera-frame{aspect-ratio:4/3;min-height:210px}.fish-camera-actions{display:grid;grid-template-columns:1fr 1fr}.fish-camera-actions #fish-camera-scan{grid-column:1/-1;grid-row:1}.fish-camera-actions .btn{width:100%}}
+
+/* Searchable Bosero member selectors — substring matching */
+.bosero-search{position:relative;width:100%}
+.bosero-native-select{display:none!important}
+.bosero-search-input{display:block;width:100%;min-height:42px;border:1px solid #35485b;border-radius:9px;background:#101b27;color:#edf4f8;padding:10px 12px;font:inherit;font-size:12px;outline:none}
+.bosero-search-input:focus{border-color:#36bd78;box-shadow:0 0 0 2px #36bd7820}
+.bosero-search-input::placeholder{color:#8295a7}
+.bosero-search-results{position:absolute;z-index:30;top:calc(100% + 5px);left:0;right:0;max-height:260px;overflow:auto;border:1px solid #35485b;border-radius:9px;background:#101b27;box-shadow:0 12px 28px #0009}
+.bosero-search-results[hidden]{display:none}
+.bosero-search-option{display:flex;width:100%;flex-direction:column;gap:3px;padding:10px 12px;border:0;border-bottom:1px solid #263747;background:transparent;color:#edf4f8;text-align:left;cursor:pointer}
+.bosero-search-option:hover,.bosero-search-option:focus{background:#183729;outline:none}
+.bosero-search-option strong{font-size:12px}.bosero-search-option small{color:#91a4b6;font-size:10px}
+.bosero-search-empty{padding:13px;color:#91a4b6;font-size:11px}
