@@ -71,10 +71,13 @@ menuTrigger.addEventListener('click',()=>{
 menuList.addEventListener('click',event=>{
   const option=event.target.closest('.menu-dropdown-option');
   if(!option)return;
-  mainMenu.value=option.dataset.value;
-  syncMenuDropdown();
+  const target=Object.prototype.hasOwnProperty.call(routeNames,option.dataset.value)?option.dataset.value:'dashboard';
+  const next=treasurerPath+(routeNames[target]?routeNames[target]+'/':'');
   closeMenuDropdown();
-  nav(mainMenu.value);
+  // Use a real route load so the URL, selected menu item, heading and visible page
+  // cannot drift apart when Safari restores a cached page or history state.
+  if(location.pathname!==next){location.assign(next);return}
+  nav(target,false);
 });
 document.addEventListener('click',event=>{if(!menuWrap.contains(event.target))closeMenuDropdown()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenuDropdown()});
