@@ -51,17 +51,17 @@ let fishImportRows=[];
 const fishPhoto=document.getElementById('fish-photo');
 const fishScanStatus=document.getElementById('fish-scan-status');
 const fishImportPreview=document.getElementById('fish-import-preview');
-const normalizeFishName=s=>String(s||'').toLocaleLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+const normalizeFishName=s=>String(s||'').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
 function parseFishPriceLines(text){
   const found=[];
-  for(const raw of String(text||'').split(/\\r?\\n/)){
-    let line=raw.replace(/[|]/g,' ').replace(/\\s+/g,' ').trim();
+  for(const raw of String(text||'').split(/\r?\n/)){
+    let line=raw.replace(/[|]/g,' ').replace(/\s+/g,' ').trim();
     if(!line||/^(fish|fish type|price|price list|name|species|per kg|₱|php)$/i.test(line))continue;
-    const match=line.match(/(?:₱|PHP\\s*)\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)|([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s*(?:\\/\\s*(?:kg|kilo)|per\\s*kg)?\\s*$/i);
+    const match=line.match(/(?:₱|PHP\s*)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)|([0-9][0-9,]*(?:\.[0-9]{1,2})?)\s*(?:\/\s*(?:kg|kilo)|per\s*kg)?\s*$/i);
     if(!match)continue;
     const price=Number((match[1]||match[2]||'').replace(/,/g,''));
-    let name=line.slice(0,match.index).replace(/[\\-:–—,₱]+$/,'').replace(/\\b(?:price|per kg)\\b/ig,'').trim();
-    name=name.replace(/^[•*\\d.)\\s-]+/,'').replace(/\\s*\\([^)]*\\)\\s*$/,'').trim();
+    let name=line.slice(0,match.index).replace(/[\-:–—,₱]+$/,'').replace(/\b(?:price|per kg)\b/ig,'').trim();
+    name=name.replace(/^[•*\d.)\s-]+/,'').replace(/\s*\([^)]*\)\s*$/,'').trim();
     if(name.length<2||name.length>60||!Number.isFinite(price)||price<0)continue;
     if(/^(total|subtotal|date|contact|phone|address|kg|kilo)$/i.test(name))continue;
     found.push({name,price,selected:true,duplicate:false});
@@ -92,7 +92,7 @@ function refreshFishImportPreview(){
 fishPhoto.addEventListener('change',async()=>{
   const file=fishPhoto.files?.[0];if(!file)return;
   fishImportRows=[];refreshFishImportPreview();
-  if(!/^image\\//i.test(file.type))return fishScanStatus.textContent='Please choose an image file.';
+  if(!/^image\//i.test(file.type))return fishScanStatus.textContent='Please choose an image file.';
   if(!window.Tesseract)return fishScanStatus.textContent='Photo scanning is unavailable. Please refresh and try again.';
   fishScanStatus.textContent='Reading photo… this may take a little while.';
   try{
