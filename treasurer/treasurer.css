@@ -188,3 +188,16 @@
 #bosero-ledger .data-table{min-width:560px}
 #bosero-ledger .data-table th:first-child,#bosero-ledger .data-table td:first-child{padding-left:12px}
 @media(max-width:640px){.ledger-search-modal{padding:17px}.ledger-search-modal-actions{display:grid;grid-template-columns:1fr 1fr}.ledger-search-modal-actions .btn{width:100%}.ledger-filter-bar .btn{flex:1}}
+
+
+/* Live Bosero suggestions inside the ledger search popup */
+.ledger-search-suggestions{display:grid;gap:5px;margin-top:10px;max-height:280px;overflow:auto}
+.ledger-suggestions-caption{padding:3px 2px 5px;color:#8fa1b2;font-size:10px;font-weight:800;letter-spacing:.9px;text-transform:uppercase}
+.ledger-suggestion{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:1px solid #2d3d4e;border-radius:10px;background:#111c29;color:#eaf2f7;text-align:left;transition:background .15s,border-color .15s}
+.ledger-suggestion:hover{border-color:#3e9b68;background:#173528}
+.ledger-suggestion-avatar{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#1d4934;color:#8cf0b2;font-size:13px;font-weight:800}
+.ledger-suggestion-name{display:grid;gap:2px;min-width:0}
+.ledger-suggestion-name strong{font-size:12px;font-weight:750}
+.ledger-suggestion-name small{color:#8fa1b2;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ledger-suggestion-arrow{margin-left:auto;color:#83dba5;font-size:16px}
+.ledger-suggestions-empty{padding:12px;border:1px dashed #35485b;border-radius:9px;color:#91a4b6;font-size:11px;text-align:center}
