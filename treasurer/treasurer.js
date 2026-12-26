@@ -23,7 +23,7 @@ function remaining(opId,fishId){const a=db.allocations.find(x=>x.operationId===o
 function availableForFish(fishId){return db.allocations.reduce((s,a)=>s+(a.fishId===fishId?remaining(a.operationId,fishId):0),0)}
 function outstanding(id){const charges=db.releases.filter(x=>x.mode==='utang'&&boseroIdOf(x)===id).reduce((s,x)=>s+x.total,0);const paid=db.payments.filter(x=>boseroIdOf(x)===id).reduce((s,x)=>s+x.amount,0);return Math.max(0,charges-paid)}
 function cashCollected(){return db.releases.filter(x=>x.mode==='sale').reduce((s,x)=>s+x.paid,0)+db.payments.reduce((s,x)=>s+x.amount,0)}
-function nav(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));document.getElementById('main-menu').value=page;const titles={dashboard:'GFMS Dashboard',catch:'Fish Catch',inventory:'Sale Allocation',sales:'Fish Sales & Utang',bosero:'Bosero Accounts','fish-types':'Fish Types & Prices',reports:'Financial Reports'};document.getElementById('page-title').textContent=titles[page];if(page==='reports')renderReport()}
+function nav(page){if(page!=='fish-types')stopFishCamera();document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));document.getElementById('main-menu').value=page;const titles={dashboard:'GFMS Dashboard',catch:'Fish Catch',inventory:'Sale Allocation',sales:'Fish Sales & Utang',bosero:'Bosero Accounts','fish-types':'Fish Types & Prices',reports:'Financial Reports'};document.getElementById('page-title').textContent=titles[page];if(page==='reports')renderReport()}
 document.getElementById('main-menu').addEventListener('change',e=>nav(e.target.value));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)nav(b.dataset.go)});
 function addCatchRow(){const row=document.createElement('div');row.className='entry-row';row.innerHTML='<select required><option value="">Select fish type</option>'+options(db.fishTypes)+'</select><input type="number" min="0.01" step="0.01" placeholder="Catch kg" required><button type="button" class="icon-button" aria-label="Remove">×</button>';row.querySelector('button').onclick=()=>{row.remove();updateCatchTotal()};row.querySelector('input').oninput=updateCatchTotal;document.getElementById('catch-lines').append(row)}
@@ -89,7 +89,64 @@ function refreshFishImportPreview(){
     save();fishImportRows=[];refreshFishImportPreview();fishScanStatus.textContent=added.length+' fish type(s) imported. Existing fish types were skipped.';toast(added.length+' fish type(s) imported.');
   };
 }
-fishPhoto.addEventListener('change',async()=>{
+
+// Live camera scanning, similar to a QR scanner. OCR runs on a captured frame.
+const fishCamera=document.getElementById('fish-camera');
+const fishCameraStart=document.getElementById('fish-camera-start');
+const fishCameraScan=document.getElementById('fish-camera-scan');
+const fishCameraStop=document.getElementById('fish-camera-stop');
+const fishCameraPlaceholder=document.getElementById('fish-camera-placeholder');
+let fishCameraStream=null;
+async function startFishCamera(){
+  if(!navigator.mediaDevices?.getUserMedia){fishScanStatus.textContent='Camera access is unavailable in this browser. Use Upload a photo instead.';return}
+  try{
+    stopFishCamera();
+    fishCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+    fishCamera.srcObject=fishCameraStream;
+    await fishCamera.play();
+    fishCameraPlaceholder.hidden=true;
+    fishCamera.classList.add('is-active');
+    fishCameraStart.disabled=true;fishCameraScan.disabled=false;fishCameraStop.disabled=false;
+    fishScanStatus.textContent='Camera ready. Keep the full board inside the guide and tap Scan price board.';
+  }catch(err){
+    stopFishCamera();
+    fishScanStatus.textContent=err.name==='NotAllowedError'?'Camera permission was denied. Allow camera access in your browser settings, or upload a photo instead.':'Could not start the camera. Check that no other app is using it, or upload a photo instead.';
+  }
+}
+function stopFishCamera(){
+  if(fishCameraStream)fishCameraStream.getTracks().forEach(track=>track.stop());
+  fishCameraStream=null;
+  if(fishCamera){fishCamera.pause();fishCamera.srcObject=null;fishCamera.classList.remove('is-active')}
+  if(fishCameraPlaceholder)fishCameraPlaceholder.hidden=false;
+  if(fishCameraStart)fishCameraStart.disabled=false;
+  if(fishCameraScan)fishCameraScan.disabled=true;
+  if(fishCameraStop)fishCameraStop.disabled=true;
+}
+async function scanFishBoard(){
+  if(!fishCameraStream||!fishCamera.videoWidth)return;
+  if(!window.Tesseract){fishScanStatus.textContent='Text scanner is still loading. Please try again.';return}
+  fishCameraScan.disabled=true;
+  fishScanStatus.textContent='Capturing board and reading fish names and prices…';
+  try{
+    const canvas=document.createElement('canvas');
+    canvas.width=fishCamera.videoWidth;canvas.height=fishCamera.videoHeight;
+    const ctx=canvas.getContext('2d');
+    ctx.drawImage(fishCamera,0,0,canvas.width,canvas.height);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.92));
+    if(!blob)throw new Error('Could not capture camera frame');
+    const result=await Tesseract.recognize(blob,'eng',{logger:m=>{if(m.status==='recognizing text')fishScanStatus.textContent='Reading board… '+Math.round((m.progress||0)*100)+'%'}});
+    fishImportRows=parseFishPriceLines(result.data.text);
+    const duplicates=fishImportRows.filter(r=>db.fishTypes.some(f=>normalizeFishName(f.name)===normalizeFishName(r.name))).length;
+    if(!fishImportRows.length){fishScanStatus.textContent='No fish and price pairs found. Move closer, reduce glare, keep the whole board visible, and scan again.';return}
+    fishScanStatus.textContent='Found '+fishImportRows.length+' possible fish entries; '+duplicates+' already exist. Review the results below before importing.';
+    refreshFishImportPreview();
+  }catch(err){fishScanStatus.textContent='Could not read the board clearly. Adjust the camera and scan again.'}
+  finally{fishCameraScan.disabled=!fishCameraStream}
+}
+fishCameraStart.addEventListener('click',startFishCamera);
+fishCameraScan.addEventListener('click',scanFishBoard);
+fishCameraStop.addEventListener('click',()=>{stopFishCamera();fishScanStatus.textContent='Camera stopped.'});
+\nfishPhoto.addEventListener('change',async()=>{
   const file=fishPhoto.files?.[0];if(!file)return;
   fishImportRows=[];refreshFishImportPreview();
   if(!/^image\//i.test(file.type))return fishScanStatus.textContent='Please choose an image file.';
