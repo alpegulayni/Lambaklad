@@ -298,3 +298,26 @@
   .menu-dropdown-trigger{min-height:59px;padding:14px 16px;font-size:16px}
   .menu-dropdown-option{min-height:67px;padding:16px 17px;font-size:17px}
 }
+
+
+/* Dashboard share action — polished GFMS header control */
+#share-dashboard{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:40px;padding:0 15px;border:1px solid #28764d;border-radius:10px;
+  background:linear-gradient(180deg,#1b7548 0%,#145b39 100%);
+  color:#f1fff6;font-size:12px;font-weight:800;letter-spacing:.15px;
+  box-shadow:0 3px 10px #0003,inset 0 1px 0 #ffffff20;
+  transition:background .18s,border-color .18s,box-shadow .18s,transform .18s;
+}
+#share-dashboard span[aria-hidden="true"]{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#ffffff18;font-size:16px;line-height:1}
+#share-dashboard:hover:not(:disabled){background:linear-gradient(180deg,#238a55 0%,#176b42 100%);border-color:#42b879;box-shadow:0 5px 14px #0004,0 0 0 3px #36bd7818;transform:translateY(-1px)}
+#share-dashboard:focus-visible{outline:2px solid #72e8a0;outline-offset:3px}
+#share-dashboard:active:not(:disabled){transform:translateY(0);box-shadow:inset 0 2px 5px #0004}
+#share-dashboard:disabled{opacity:.72;cursor:wait;transform:none;box-shadow:none}
+.topbar-right .storage-pill{margin-right:2px}
+@media(max-width:640px){
+  .topbar{align-items:center;gap:10px}
+  .topbar-right{flex-direction:row;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+  #share-dashboard{min-height:38px;padding:0 12px;font-size:11px}
+  #export-backup{min-height:38px;padding:0 10px;font-size:10px}
+}
