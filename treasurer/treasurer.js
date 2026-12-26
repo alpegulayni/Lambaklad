@@ -14,9 +14,11 @@ const memberById=id=>masterlistMembers.find(m=>m.id===id);
 const memberByName=name=>masterlistMembers.find(m=>memberName(m).toLowerCase()===String(name||'').toLowerCase());
 const boseroIdOf=record=>record.boseroId||memberByName(record.bosero)?.id||('legacy:'+String(record.bosero||'').toLowerCase());
 const boseroLabel=id=>memberById(id)?.firstName ? memberName(memberById(id)) : String(id||'').replace(/^legacy:/,'');
-let db=load();
-function load(){try{return {...seed,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{return structuredClone(seed)}}
-function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+const dataStore=window.GUFATreasurerData;
+if(!dataStore)throw new Error('GFMS data provider failed to load.');
+let db=structuredClone(seed);
+function load(){return dataStore.load(seed)}
+function save(){return dataStore.save(db).then(()=>render()).catch(error=>{console.error('GFMS save failed:',error);toast('Unable to save data. Please export a backup and try again.');throw error})}
 function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
 function options(items,selected=''){return items.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===selected?'selected':'')+'>'+esc(x.name)+'</option>').join('')}
 function fishById(id){return db.fishTypes.find(x=>x.id===id)}
@@ -244,5 +246,6 @@ function todayDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart
 document.getElementById('report-period').onchange=renderReport;document.getElementById('report-date').onchange=renderReport;document.getElementById('print-report').onclick=()=>window.print();
 document.getElementById('export-backup').onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gufa-treasurer-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)};
 function render(){renderDashboard();renderCatch();renderAllocation();renderReleases();renderBosero();renderFish();if(document.getElementById('page-reports').classList.contains('active'))renderReport()}
-document.getElementById('catch-date').value=today();document.getElementById('release-date').value=today();document.getElementById('payment-date').value=today();document.getElementById('report-date').value=today();addCatchRow();render();
+document.getElementById('catch-date').value=today();document.getElementById('release-date').value=today();document.getElementById('payment-date').value=today();document.getElementById('report-date').value=today();
+load().then(data=>{db={...structuredClone(seed),...data};addCatchRow();render()}).catch(error=>{console.error('GFMS load failed:',error);toast('Unable to load saved data. Check your connection or restore a backup.')});
 })();
