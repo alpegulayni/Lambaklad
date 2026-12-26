@@ -230,3 +230,22 @@
   .ledger-search-copy small{font-size:9px}
   .ledger-clear-trigger{padding:9px 10px;white-space:nowrap}
 }
+
+
+/* Larger, full-width custom navigation menu for touch screens. */
+.menu-dropdown{position:relative;width:100%;min-width:0}
+.menu-select-native-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.menu-dropdown-trigger{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:58px;padding:14px 17px;border:1px solid #36bd78;border-radius:12px;background:#142231;color:#eef4f8;font:inherit;font-size:16px;font-weight:700;text-align:left;box-shadow:0 0 0 2px #36bd7820}
+.menu-dropdown-trigger:focus-visible{outline:2px solid #45e58a;outline-offset:3px}
+.menu-dropdown-current{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-dropdown-chevron{flex:0 0 auto;color:#a9bac9;font-size:25px;line-height:1}
+.menu-dropdown-list{position:absolute;z-index:100;top:calc(100% + 8px);left:0;width:100%;max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:contain;padding:7px;border:1px solid #29465a;border-radius:20px;background:linear-gradient(160deg,#0c1b22,#0c131c 72%);box-shadow:0 18px 48px #000b}
+.menu-dropdown-list[hidden]{display:none}
+.menu-dropdown-option{display:flex;align-items:center;width:100%;min-height:64px;padding:15px 17px;border:0;border-radius:12px;background:transparent;color:#edf4f8;font:inherit;font-size:17px;font-weight:500;text-align:left;white-space:normal}
+.menu-dropdown-option:hover,.menu-dropdown-option:focus-visible{background:#172c34;outline:none}
+.menu-dropdown-option.active{background:#143725;color:#70f3a7;font-weight:750}
+@media(max-width:640px){
+  .menu-dropdown-trigger{min-height:60px;padding:15px 17px;font-size:17px}
+  .menu-dropdown-list{width:100%;max-height:72vh;border-radius:20px;padding:8px}
+  .menu-dropdown-option{min-height:68px;padding:17px 18px;font-size:18px}
+}
