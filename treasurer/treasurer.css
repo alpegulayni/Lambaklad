@@ -104,3 +104,44 @@
     padding: 18px 14px 20px;
   }
 }
+
+
+/* Fish type photo import */
+.fish-import-panel .panel-heading{align-items:center}
+.fish-scan-icon{width:38px;height:38px;display:grid;place-items:center;border:1px solid #28533f;border-radius:11px;background:#123324;color:#68e9a0;font-size:22px}
+.fish-photo-picker{display:flex;align-items:center;gap:13px;padding:15px;border:1px dashed #456078;border-radius:11px;background:#101b27;cursor:pointer;transition:border-color .18s,background .18s}
+.fish-photo-picker:hover{border-color:#45e58a;background:#13251f}
+.fish-photo-picker>span:nth-child(2){display:grid;gap:4px}
+.fish-photo-picker strong{color:#edf4f8;font-size:12px}
+.fish-photo-picker small{color:#8fa1b2;font-size:10px}
+.fish-photo-picker input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.fish-photo-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;background:#1b2d3c;font-size:20px}
+.fish-scan-status{margin-top:10px;color:#91a4b6;font-size:10px;line-height:1.6}
+.fish-import-preview{margin-top:16px}
+.fish-preview-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:9px;color:#eaf2f7;font-size:11px}
+.fish-preview-heading span{color:#76e9a5;font-size:10px}
+.fish-import-table{min-width:510px}
+.fish-import-table td{vertical-align:middle}
+.fish-import-table input:not([type=checkbox]){width:100%;min-width:90px;border:1px solid #35485b;border-radius:6px;background:#0e1822;color:#f1f5f9;padding:7px;font-size:11px}
+.fish-import-table input[type=checkbox]{accent-color:#36bd78;width:16px;height:16px}
+.fish-duplicate{color:#f5c46b;font-size:9px;font-weight:800}
+.fish-new{color:#72e8a0;font-size:9px;font-weight:800}
+.fish-import-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+@media(max-width:640px){.fish-photo-picker{padding:12px}.fish-import-actions{flex-direction:column-reverse}.fish-import-actions .btn{width:100%}.fish-preview-heading{align-items:flex-start;flex-direction:column}}
+
+
+/* Live fish price board scanner */
+.fish-camera-frame{position:relative;overflow:hidden;aspect-ratio:16/9;min-height:190px;border:1px solid #34495d;border-radius:13px;background:#050a10;display:grid;place-items:center}
+.fish-camera-frame video{display:none;width:100%;height:100%;object-fit:cover}
+.fish-camera-frame video.is-active{display:block}
+.fish-camera-guide{position:absolute;inset:12%;border:2px solid #52e69a;border-radius:12px;box-shadow:0 0 0 999px #0002;pointer-events:none}
+.fish-camera-guide:before,.fish-camera-guide:after{content:"";position:absolute;left:50%;width:22%;height:2px;background:#52e69a;transform:translateX(-50%)}
+.fish-camera-guide:before{top:-2px}.fish-camera-guide:after{bottom:-2px}
+.fish-camera-placeholder{display:grid;justify-items:center;gap:8px;color:#dce7ef;text-align:center;padding:18px}
+.fish-camera-placeholder>span{font-size:30px;color:#65e7a0}
+.fish-camera-placeholder strong{font-size:12px}
+.fish-camera-placeholder small{max-width:250px;color:#91a4b6;font-size:10px}
+.fish-camera-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.fish-camera-actions .btn{min-height:40px}
+.fish-photo-fallback{margin-top:13px}
+@media(max-width:640px){.fish-camera-frame{aspect-ratio:4/3;min-height:210px}.fish-camera-actions{display:grid;grid-template-columns:1fr 1fr}.fish-camera-actions #fish-camera-scan{grid-column:1/-1;grid-row:1}.fish-camera-actions .btn{width:100%}}
