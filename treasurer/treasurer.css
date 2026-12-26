@@ -289,3 +289,12 @@
   .side-nav,.menu-dropdown{overflow:visible}
   .menu-dropdown-list{max-height:min(65vh,520px)}
 }
+
+
+/* Slightly reduce the Treasurer menu sizing by 1px. */
+.menu-dropdown-trigger{min-height:57px;padding:13px 16px;font-size:15px}
+.menu-dropdown-option{min-height:63px;padding:14px 16px;font-size:16px}
+@media(max-width:640px){
+  .menu-dropdown-trigger{min-height:59px;padding:14px 16px;font-size:16px}
+  .menu-dropdown-option{min-height:67px;padding:16px 17px;font-size:17px}
+}
