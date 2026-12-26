@@ -8,6 +8,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const seed={fishTypes:[],operations:[],allocations:[],releases:[],payments:[]};
 const masterlistMembers=(window.GUFA_SCHEDULE?.members||[]).filter(m=>['active','suspended'].includes(String(m.status||'Active').toLowerCase()));
 const memberName=m=>[m.firstName,m.lastName].filter(Boolean).join(' ');
+const memberNickname=m=>String(m.nickname||m.NNAME||m.nname||'').trim();
+const memberSearchLabel=m=>memberName(m)+(memberNickname(m)?' · '+memberNickname(m):'');
 const memberById=id=>masterlistMembers.find(m=>m.id===id);
 const memberByName=name=>masterlistMembers.find(m=>memberName(m).toLowerCase()===String(name||'').toLowerCase());
 const boseroIdOf=record=>record.boseroId||memberByName(record.bosero)?.id||('legacy:'+String(record.bosero||'').toLowerCase());
@@ -67,10 +69,10 @@ function enhanceBoseroSearch(selectId,placeholder){
     const list=document.createElement('div');list.className='bosero-search-results';list.hidden=true;
     wrap.append(input,list);
     const close=()=>{list.hidden=true};
-    const choose=(m)=>{select.value=m.id;select.dispatchEvent(new Event('change',{bubbles:true}));input.value=memberName(m)+' · '+m.id;close()};
+    const choose=(m)=>{select.value=m.id;select.dispatchEvent(new Event('change',{bubbles:true}));input.value=memberSearchLabel(m)+' · '+m.id;close()};
     const populate=(query='')=>{
       const q=query.trim().toLocaleLowerCase();
-      const matches=masterlistMembers.filter(m=>(memberName(m)+' '+m.id+' '+m.status).toLocaleLowerCase().includes(q)).slice(0,50);
+      const matches=masterlistMembers.filter(m=>(memberName(m)+' '+memberNickname(m)+' '+m.id+' '+m.status).toLocaleLowerCase().includes(q)).slice(0,50);
       list.innerHTML=matches.length?matches.map(m=>'<button type="button" class="bosero-search-option" data-member-id="'+esc(m.id)+'"><strong>'+esc(memberName(m))+'</strong><small>'+esc(m.id)+' · '+esc(m.status)+'</small></button>').join(''):'<div class="bosero-search-empty">No matching Bosero found.</div>';
       list.hidden=false;
     };
