@@ -146,7 +146,8 @@ async function scanFishBoard(){
 fishCameraStart.addEventListener('click',startFishCamera);
 fishCameraScan.addEventListener('click',scanFishBoard);
 fishCameraStop.addEventListener('click',()=>{stopFishCamera();fishScanStatus.textContent='Camera stopped.'});
-\nfishPhoto.addEventListener('change',async()=>{
+
+fishPhoto.addEventListener('change',async()=>{
   const file=fishPhoto.files?.[0];if(!file)return;
   fishImportRows=[];refreshFishImportPreview();
   if(!/^image\//i.test(file.type))return fishScanStatus.textContent='Please choose an image file.';
