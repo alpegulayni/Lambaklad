@@ -25,6 +25,13 @@ jobs:
       - name: Setup repo
         uses: actions/checkout@v4
 
+      - name: Check JavaScript syntax
+        run: |
+          set -e
+          find . -type f -name '*.js' \
+            -not -path './.git/*' \
+            -print0 | xargs -0 -r -n1 node --check
+
       - name: Setup Deno
         # uses: denoland/setup-deno@v1
         uses: denoland/setup-deno@61fe2df320078202e33d7d5ad347e7dcfa0e8f31  # v1.1.2
