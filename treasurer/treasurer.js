@@ -60,7 +60,7 @@ function renderReleases(){const rows=db.releases.map(x=>'<tr><td>'+esc(x.date)+'
 function enhanceBoseroSearch(selectId,placeholder){
   const select=document.getElementById(selectId);
   if(!select)return;
-  let wrap=select.parentElement.querySelector('.bosero-search');
+  let wrap=select.parentElement.classList.contains('bosero-search')?select.parentElement:select.parentElement.querySelector('.bosero-search');
   if(!wrap){
     wrap=document.createElement('div');wrap.className='bosero-search';
     select.parentElement.insertBefore(wrap,select);wrap.append(select);
