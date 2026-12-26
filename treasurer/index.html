@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090f17"><title>GUFA Treasurer | Fish & Finance</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="treasurer.css">
+<script src="treasurer.js" defer></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="./"><span class="brand-mark">⚓</span><span><b>GUFA</b><small>TREASURER SYSTEM</small></span></a>
+    <div class="nav-caption">WORKSPACE</div>
+    <nav id="main-nav" class="side-nav">
+      <button class="nav-item active" data-page="dashboard"><span>▦</span> Dashboard</button>
+      <button class="nav-item" data-page="catch"><span>🐟</span> Fish Catch</button>
+      <button class="nav-item" data-page="inventory"><span>◫</span> Sale Allocation</button>
+      <button class="nav-item" data-page="sales"><span>₱</span> Fish Sales & Utang</button>
+      <button class="nav-item" data-page="bosero"><span>♙</span> Bosero Accounts</button>
+      <button class="nav-item" data-page="fish-types"><span>≋</span> Fish Types & Prices</button>
+      <button class="nav-item" data-page="reports"><span>▤</span> Reports</button>
+    </nav>
+    <div class="sidebar-note"><span class="dot"></span> Local browser storage<br><small>Data stays on this device/browser.</small></div>
+  </aside>
+  <main class="main-content">
+    <header class="topbar"><div><div class="eyebrow">GUINACOT UNITED FISHERMEN'S ASSOCIATION</div><h1 id="page-title">Treasurer Dashboard</h1></div><div class="topbar-right"><span class="storage-pill">● LOCAL DATA</span><button id="export-backup" class="btn btn-outline-light btn-sm">Export backup</button></div></header>
+    <section id="page-dashboard" class="page active">
+      <div class="welcome-row"><div><h2>Financial overview</h2><p>Fish catch, sale allocation, collections and Bosero balances.</p></div><button class="btn btn-primary" data-go="catch">＋ Record fish catch</button></div>
+      <div class="stat-grid">
+        <article class="stat-card"><span>Total fish caught</span><strong id="stat-catch">0 kg</strong><small>All recorded operations</small></article>
+        <article class="stat-card"><span>Available for sale</span><strong id="stat-available">0 kg</strong><small>Remaining sale allocation</small></article>
+        <article class="stat-card"><span>Cash collected</span><strong id="stat-cash">₱0.00</strong><small>Actual payments received</small></article>
+        <article class="stat-card"><span>Bosero outstanding</span><strong id="stat-utang">₱0.00</strong><small>Unpaid credit releases</small></article>
+      </div>
+      <div class="panel-grid"><article class="panel"><div class="panel-heading"><div><h3>Recent activity</h3><p>Latest catch, sales, credit and payment records</p></div><button class="text-button" data-go="reports">View reports →</button></div><div id="recent-activity" class="table-wrap"></div></article>
+      <article class="panel"><div class="panel-heading"><div><h3>Allocation rules</h3><p>Applied per fish type and fishing operation</p></div></div><div class="allocation-legend"><div><i class="g"></i><span>Bosero share<strong>60%</strong></span></div><div><i class="b"></i><span>Barangay<strong>20%</strong></span></div><div><i class="o"></i><span>Barangay maintenance<strong>20%</strong></span></div></div><p class="help-text">The normal fish distributed to Bosero families is not individually recorded. Only the remaining quantity from the 60% share that is made available for sale is entered in Sale Allocation.</p></article></div>
+    </section>
+    <section id="page-catch" class="page">
+      <div class="page-intro"><div><h2>Record fish catch</h2><p>Record each fishing operation and the catch by species.</p></div></div>
+      <article class="panel form-panel"><form id="catch-form"><div class="form-grid"><label>Fishing date<input type="date" id="catch-date" required></label><label>Operation / location<input id="catch-location" placeholder="e.g. Guinacot fishing trip" required></label><label>Recorded by<input id="catch-recorder" placeholder="Treasurer / recorder"></label><label>Remarks<input id="catch-remarks" placeholder="Optional notes"></label></div><div class="subheading"><h3>Catch by fish type</h3><button type="button" class="btn btn-outline-light btn-sm" id="add-catch-row">＋ Add fish type</button></div><div id="catch-lines" class="entry-lines"></div><div class="form-actions"><span class="muted" id="catch-total">Total catch: 0 kg</span><button class="btn btn-primary" type="submit">Save fishing operation</button></div></form></article>
+      <article class="panel"><div class="panel-heading"><h3>Fishing operations</h3></div><div id="catch-history" class="table-wrap"></div></article>
+    </section>
+    <section id="page-inventory" class="page">
+      <div class="page-intro"><div><h2>Sale allocation</h2><p>Track only the remaining fish from the Bosero 60% share that is made available for sale.</p></div></div>
+      <div class="notice">The normal Bosero family distribution is not entered here. Enter the final kilograms remaining and approved for sale after their family share has been distributed.</div>
+      <article class="panel"><div class="panel-heading"><h3>Available-for-sale fish</h3><p>Remaining quantity updates when sold or taken by a Bosero on credit.</p></div><div id="inventory-table" class="table-wrap"></div></article>
+      <article class="panel form-panel"><h3>Set quantity available for sale</h3><form id="allocation-form"><div class="form-grid"><label>Fishing operation<select id="allocation-operation" required></select></label><label>Fish type<select id="allocation-fish" required></select></label><label>Quantity available for sale (kg)<input id="allocation-kg" type="number" min="0" step="0.01" required></label></div><p class="help-text">This quantity must be from the Bosero 60% allocation only. The system checks that it does not exceed the calculated 60% share.</p><div class="form-actions"><span></span><button class="btn btn-primary">Save sale availability</button></div></form></article>
+    </section>
+    <section id="page-sales" class="page">
+      <div class="page-intro"><div><h2>Fish sales & Bosero utang</h2><p>Release fish from sale allocation as a cash sale or Bosero credit.</p></div></div>
+      <div class="segmented"><button class="active" data-mode="sale">Cash sale</button><button data-mode="utang">Bosero utang</button></div>
+      <article class="panel form-panel"><form id="release-form"><input type="hidden" id="release-mode" value="sale"><div class="form-grid"><label>Date<input type="date" id="release-date" required></label><label>Fish type<select id="release-fish" required></select></label><label>Quantity (kg)<input type="number" id="release-kg" min="0.01" step="0.01" required></label><label>Price per kg (₱)<input type="number" id="release-price" min="0.01" step="0.01" required></label><label id="buyer-field">Buyer name<input id="release-buyer" placeholder="Customer / buyer"></label><label id="bosero-field" hidden>Bosero name<input id="release-bosero" placeholder="Bosero who took the fish"></label><label id="payment-field">Amount received (₱)<input type="number" id="release-paid" min="0" step="0.01" value="0"></label><label>Reference / remarks<input id="release-remarks" placeholder="Optional"></label></div><div class="form-actions"><span class="muted" id="release-total">Total: ₱0.00</span><button class="btn btn-primary">Save transaction</button></div></form></article>
+      <article class="panel"><div class="panel-heading"><h3>Fish release history</h3></div><div id="release-history" class="table-wrap"></div></article>
+    </section>
+    <section id="page-bosero" class="page">
+      <div class="page-intro"><div><h2>Bosero accounts</h2><p>Utang comes only from fish taken out of the available-for-sale allocation.</p></div></div>
+      <article class="panel"><div class="panel-heading"><h3>Outstanding balances</h3></div><div id="bosero-summary" class="table-wrap"></div></article>
+      <article class="panel form-panel"><h3>Record Bosero payment</h3><form id="payment-form"><div class="form-grid"><label>Bosero<select id="payment-bosero" required></select></label><label>Payment date<input id="payment-date" type="date" required></label><label>Amount received (₱)<input id="payment-amount" type="number" min="0.01" step="0.01" required></label><label>Payment method<select id="payment-method"><option>Cash</option><option>GCash</option><option>Bank transfer</option><option>Other</option></select></label><label>Reference / remarks<input id="payment-remarks" placeholder="Optional"></label></div><div class="form-actions"><span></span><button class="btn btn-primary">Record payment</button></div></form></article>
+      <article class="panel"><div class="panel-heading"><h3>Bosero ledger</h3></div><div id="bosero-ledger" class="table-wrap"></div></article>
+    </section>
+    <section id="page-fish-types" class="page">
+      <div class="page-intro"><div><h2>Fish types & prices</h2><p>Maintain fish species and suggested prices per kilogram. Each saved transaction keeps its own price.</p></div></div>
+      <article class="panel form-panel"><form id="fish-form"><div class="form-grid"><label>Fish name<input id="fish-name" required placeholder="e.g. Tulingan"></label><label>Default price per kg (₱)<input id="fish-price" type="number" min="0" step="0.01" required></label></div><div class="form-actions"><span></span><button class="btn btn-primary">Add fish type</button></div></form></article>
+      <article class="panel"><div id="fish-types-table" class="table-wrap"></div></article>
+    </section>
+    <section id="page-reports" class="page">
+      <div class="page-intro"><div><h2>Financial reports</h2><p>Daily, weekly and monthly summaries based on locally stored records.</p></div></div>
+      <article class="panel"><div class="report-toolbar"><label>Report period<select id="report-period"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option></select></label><label>Reference date<input id="report-date" type="date"></label><button class="btn btn-outline-light" id="print-report">Print report</button></div><div id="report-output"></div></article>
+    </section>
+    <footer class="app-footer">GUFA Treasurer System · Local-only prototype · Export a backup regularly.</footer>
+  </main>
+</div>
+<div id="toast" class="toast-message" role="status" aria-live="polite"></div>
+</body></html>
