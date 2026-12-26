@@ -39,7 +39,6 @@ mainMenu.addEventListener('input',e=>nav(e.target.value));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)nav(b.dataset.go)});
 // Mobile Safari may restore the select value without restoring the matching page.
 window.addEventListener('pageshow',()=>nav(mainMenu.value));
-nav(mainMenu.value||'dashboard');
 function addCatchRow(){const row=document.createElement('div');row.className='entry-row';row.innerHTML='<select required><option value="">Select fish type</option>'+options(db.fishTypes)+'</select><input type="number" min="0.01" step="0.01" placeholder="Catch kg" required><button type="button" class="icon-button" aria-label="Remove">×</button>';row.querySelector('button').onclick=()=>{row.remove();updateCatchTotal()};row.querySelector('input').oninput=updateCatchTotal;document.getElementById('catch-lines').append(row)}
 function updateCatchTotal(){const sum=[...document.querySelectorAll('#catch-lines .entry-row input')].reduce((s,x)=>s+(Number(x.value)||0),0);document.getElementById('catch-total').textContent='Total catch: '+kg(sum)}
 document.getElementById('add-catch-row').onclick=addCatchRow;
