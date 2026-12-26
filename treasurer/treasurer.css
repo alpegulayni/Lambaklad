@@ -158,3 +158,9 @@
 .bosero-search-option:hover,.bosero-search-option:focus{background:#183729;outline:none}
 .bosero-search-option strong{font-size:12px}.bosero-search-option small{color:#91a4b6;font-size:10px}
 .bosero-search-empty{padding:13px;color:#91a4b6;font-size:11px}
+
+
+/* Prevent mobile date controls from overflowing their form panels. */
+.form-grid label{min-width:0;}
+.form-grid input[type="date"]{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;appearance:none;}
+@media(max-width:640px){.form-grid input[type="date"]{font-size:16px;}}
