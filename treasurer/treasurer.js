@@ -53,20 +53,47 @@ const fishScanStatus=document.getElementById('fish-scan-status');
 const fishImportPreview=document.getElementById('fish-import-preview');
 const normalizeFishName=s=>String(s||'').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
 function parseFishPriceLines(text){
-  const found=[];
-  for(const raw of String(text||'').split(/\r?\n/)){
-    let line=raw.replace(/[|]/g,' ').replace(/\s+/g,' ').trim();
-    if(!line||/^(fish|fish type|price|price list|name|species|per kg|₱|php)$/i.test(line))continue;
-    const match=line.match(/(?:₱|PHP\s*)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)|([0-9][0-9,]*(?:\.[0-9]{1,2})?)\s*(?:\/\s*(?:kg|kilo)|per\s*kg)?\s*$/i);
-    if(!match)continue;
+  const found=[],seen=new Set();
+  const cleanName=value=>String(value||'').replace(/^[^A-Za-zÀ-ÿ]+/,'').replace(/[^A-Za-zÀ-ÿ' -]+$/,'').replace(/\\s+/g,' ').trim();
+  for(const raw of String(text||'').split(/\\r?\\n/)){
+    const line=raw.replace(/[|]/g,' ').replace(/[•·]/g,' ').replace(/\\s+/g,' ').trim();
+    if(!line||/^(fish|fish type|price|price list|name|species|per kg|php|total)$/i.test(line))continue;
+    // Support prices before or after the fish name, currency symbols, and common OCR substitutions.
+    const candidates=[...line.matchAll(/(?:₱|P|PHP)\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)|([0-9][0-9,]*(?:\\.[0-9]{1,2})?)(?=\\s*(?:\\/\\s*(?:kg|kilo)|per\\s*kg|$))/gi)];
+    if(!candidates.length)continue;
+    const match=candidates[candidates.length-1];
     const price=Number((match[1]||match[2]||'').replace(/,/g,''));
-    let name=line.slice(0,match.index).replace(/[\-:–—,₱]+$/,'').replace(/\b(?:price|per kg)\b/ig,'').trim();
-    name=name.replace(/^[•*\d.)\s-]+/,'').replace(/\s*\([^)]*\)\s*$/,'').trim();
-    if(name.length<2||name.length>60||!Number.isFinite(price)||price<0)continue;
-    if(/^(total|subtotal|date|contact|phone|address|kg|kilo)$/i.test(name))continue;
-    found.push({name,price,selected:true,duplicate:false});
+    let name=cleanName(line.slice(0,match.index)+' '+line.slice(match.index+match[0].length).replace(/^\\s*(?:per\\s*kg|\\/\\s*kg)\\s*/i,''));
+    name=name.replace(/\\b(?:fish|type|price|per kg)\\b/ig,' ').replace(/^[\\d.)\\s-]+/,'').trim();
+    if(name.length<2||name.length>60||!Number.isFinite(price)||price<0||/^(total|subtotal|date|contact|phone|address|kg|kilo)$/i.test(name))continue;
+    const key=normalizeFishName(name);
+    if(!key||seen.has(key))continue;
+    seen.add(key);found.push({name,price,selected:true,duplicate:false});
   }
   return found;
+}
+async function recognizeFishPriceImage(source,onProgress){
+  const image=source instanceof Blob?await createImageBitmap(source):await createImageBitmap(source);
+  const canvas=document.createElement('canvas'),scale=Math.max(2,Math.min(3,1800/Math.max(image.width,image.height)));
+  canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  const pixels=ctx.getImageData(0,0,canvas.width,canvas.height),data=pixels.data;
+  // Grayscale + contrast stretch helps phone photos, marker writing and printed price boards.
+  let min=255,max=0;
+  for(let i=0;i<data.length;i+=4){const v=Math.round(data[i]*.299+data[i+1]*.587+data[i+2]*.114);data[i]=data[i+1]=data[i+2]=v;if(v<min)min=v;if(v>max)max=v}
+  const range=Math.max(1,max-min);
+  for(let i=0;i<data.length;i+=4){const v=Math.max(0,Math.min(255,Math.round((data[i]-min)*255/range)));data[i]=data[i+1]=data[i+2]=v}
+  ctx.putImageData(pixels,0,0);
+  const results=[];
+  for(const mode of [6,11,4]){
+    const result=await Tesseract.recognize(canvas,'eng',{logger:m=>{if(m.status==='recognizing text')onProgress?.(Math.round((m.progress||0)*100),mode)},tessedit_pageseg_mode:mode,preserve_interword_spaces:'1'});
+    const rows=parseFishPriceLines(result.data.text);
+    results.push({rows,text:result.data.text,confidence:result.data.confidence||0});
+  }
+  image.close?.();
+  results.sort((a,b)=>b.rows.length-a.rows.length||b.confidence-a.confidence);
+  return results[0];
 }
 function refreshFishImportPreview(){
   const seen=new Set(db.fishTypes.map(f=>normalizeFishName(f.name)));
