@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="treasurer.css?v=20261226-6">
 <script src="../data.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
-<script src="treasurer.js?v=20261226-11" defer></script>
+<script src="treasurer.js?v=20261226-12" defer></script>
 </head>
 <body>
 <div class="app-shell">
@@ -53,7 +53,7 @@
       <article class="panel form-panel"><h3>Set quantity available for sale</h3><form id="allocation-form"><div class="form-grid"><label>Fishing operation<select id="allocation-operation" required></select></label><label>Fish type<select id="allocation-fish" required></select></label><label>Quantity available for sale (kg)<input id="allocation-kg" type="number" min="0" step="0.01" required></label></div><p class="help-text">This quantity must be from the Bosero 60% allocation only. The system checks that it does not exceed the calculated 60% share.</p><div class="form-actions"><span></span><button class="btn btn-primary">Save sale availability</button></div></form></article>
     </section>
     <section id="page-sales" class="page">
-      <div class="page-intro"><div><h2>Fish sales & Bosero utang</h2><p>Release fish from sale allocation as a cash sale or Bosero credit.</p></div></div>
+      <div class="page-intro"><div><h2>Fish sales & Bosero utang</h2><p>Only fish caught on the selected date with remaining sale allocation can be released as a cash sale or Bosero credit.</p></div></div>
       <div class="segmented"><button class="active" data-mode="sale">Cash sale</button><button data-mode="utang">Bosero utang</button></div>
       <article class="panel form-panel"><form id="release-form"><input type="hidden" id="release-mode" value="sale"><div class="form-grid"><label>Date<input type="date" id="release-date" required></label><label>Fish type<select id="release-fish" required></select></label><label>Quantity (kg)<input type="number" id="release-kg" min="0.01" step="0.01" required></label><label>Price per kg (₱)<input type="number" id="release-price" min="0.01" step="0.01" required></label><label id="buyer-field">Buyer name<input id="release-buyer" placeholder="Customer / buyer"></label><label id="bosero-field" hidden>Bosero<select id="release-bosero"><option value="">Choose from Masterlist</option></select><small class="help-text">Active and Suspended members only.</small></label><label id="payment-field">Amount received (₱)<input type="number" id="release-paid" min="0" step="0.01" value="0"></label><label>Reference / remarks<input id="release-remarks" placeholder="Optional"></label></div><div class="form-actions"><span class="muted" id="release-total">Total: ₱0.00</span><button class="btn btn-primary">Save transaction</button></div></form></article>
       <article class="panel"><div class="panel-heading"><h3>Fish release history</h3></div><div id="release-history" class="table-wrap"></div></article>
