@@ -166,3 +166,25 @@
 @media(max-width:640px){.form-grid input[type="date"]{font-size:16px;}}
 
 .ledger-search-wrap{margin:0 0 14px;max-width:460px}.ledger-search-wrap input{background:#111c29;color:#e8eef6;border:1px solid #34465b}.ledger-search-wrap input::placeholder{color:#91a0b2}.ledger-search-wrap input:focus{background:#111c29;color:#fff;border-color:#4d8bd6;box-shadow:0 0 0 .2rem rgba(77,139,214,.18)}
+
+
+/* Bosero ledger search modal and consistent dark controls */
+.ledger-filter-bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 14px}
+.ledger-filter-bar .btn{min-height:40px;border-color:#35485b;background:#111c29;color:#e8eef6;font-size:12px;font-weight:650}
+.ledger-filter-bar .btn:hover{border-color:#45e58a;background:#153024;color:#f4fff8}
+.ledger-search-dialog{width:min( min(92vw,520px),520px);max-width:calc(100vw - 28px);padding:0;border:1px solid #35485b;border-radius:16px;background:#151e29;color:#eef4f8;box-shadow:0 24px 70px #000b}
+.ledger-search-dialog::backdrop{background:#02060bcc;backdrop-filter:blur(3px)}
+.ledger-search-modal{padding:20px}
+.ledger-search-modal-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:20px}
+.ledger-search-modal-heading h3{margin:0;font-size:17px;font-weight:800;color:#eef4f8}
+.ledger-search-modal-heading p{margin:5px 0 0;color:#9aabba;font-size:12px}
+.ledger-search-modal label{display:block;margin-bottom:7px;color:#b6c5d3;font-size:12px;font-weight:700}
+.ledger-search-modal input{display:block;width:100%;min-height:48px;border:1px solid #35485b;border-radius:10px;background:#0f1924!important;color:#f1f5f9!important;padding:11px 13px;font:inherit;font-size:15px;box-shadow:none!important}
+.ledger-search-modal input::placeholder{color:#8295a7}
+.ledger-search-modal input:focus{outline:none;border-color:#36bd78;box-shadow:0 0 0 3px #36bd7820!important}
+.ledger-search-modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+.ledger-modal-close{width:34px;height:34px;border:1px solid #35485b;border-radius:9px;background:#101a25;color:#b8c7d5;font-size:22px;line-height:1}
+#bosero-ledger{width:100%;min-width:0}
+#bosero-ledger .data-table{min-width:560px}
+#bosero-ledger .data-table th:first-child,#bosero-ledger .data-table td:first-child{padding-left:12px}
+@media(max-width:640px){.ledger-search-modal{padding:17px}.ledger-search-modal-actions{display:grid;grid-template-columns:1fr 1fr}.ledger-search-modal-actions .btn{width:100%}.ledger-filter-bar .btn{flex:1}}
