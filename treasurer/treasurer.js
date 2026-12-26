@@ -45,6 +45,66 @@ function renderReleases(){const rows=db.releases.map(x=>'<tr><td>'+esc(x.date)+'
 function renderBosero(){const ids=[...new Set([...db.releases.filter(x=>x.mode==='utang').map(boseroIdOf),...db.payments.map(boseroIdOf)])].sort((a,b)=>boseroLabel(a).localeCompare(boseroLabel(b)));document.getElementById('payment-bosero').innerHTML='<option value="">Choose Bosero</option>'+masterlistMembers.map(m=>'<option value="'+esc(m.id)+'">'+esc(memberName(m)+' · '+m.id+' · '+m.status)+'</option>').join('');document.getElementById('release-bosero').innerHTML='<option value="">Choose from Masterlist</option>'+masterlistMembers.map(m=>'<option value="'+esc(m.id)+'">'+esc(memberName(m)+' · '+m.id+' · '+m.status)+'</option>').join('');const rows=ids.map(id=>'<tr><td>'+esc(boseroLabel(id))+'</td><td class="number">'+money(db.releases.filter(x=>x.mode==='utang'&&boseroIdOf(x)===id).reduce((s,x)=>s+x.total,0))+'</td><td class="number">'+money(db.payments.filter(x=>boseroIdOf(x)===id).reduce((s,x)=>s+x.amount,0))+'</td><td class="number negative">'+money(outstanding(id))+'</td></tr>').join('');document.getElementById('bosero-summary').innerHTML=rows?table(['Bosero','Total utang','Payments','Outstanding'],rows):empty('No Bosero utang recorded.');const ledger=[...db.releases.filter(x=>x.mode==='utang').map(x=>({...x,kind:'Utang',amount:x.total,detail:(fishById(x.fishId)?.name||'Fish')+' · '+kg(x.kg)})),...db.payments.map(x=>({...x,kind:'Payment',amount:x.amount,detail:x.method||'Payment'}))].sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('bosero-ledger').innerHTML=ledger.length?table(['Date','Bosero','Type','Details','Amount'],ledger.map(x=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.bosero)+'</td><td>'+(x.kind==='Utang'?'<span class="badge-warn badge-soft">Utang</span>':'<span class="badge-soft">Payment</span>')+'</td><td>'+esc(x.detail)+'</td><td class="number">'+money(x.amount)+'</td></tr>').join('')):empty('No Bosero ledger entries.') }
 document.getElementById('payment-form').onsubmit=e=>{e.preventDefault();const boseroMember=memberById(document.getElementById('payment-bosero').value),bosero=boseroMember?memberName(boseroMember):'',boseroId=boseroMember?.id||'',amount=Number(document.getElementById('payment-amount').value);if(!boseroMember||amount<=0)return;if(amount>outstanding(boseroId))return toast('Payment exceeds this Bosero outstanding balance.');db.payments.unshift({id:uid(),bosero,boseroId,amount,date:document.getElementById('payment-date').value,method:document.getElementById('payment-method').value,remarks:document.getElementById('payment-remarks').value});save();e.target.reset();document.getElementById('payment-date').value=today();toast('Bosero payment recorded.')};
 document.getElementById('fish-form').onsubmit=e=>{e.preventDefault();const name=document.getElementById('fish-name').value.trim();if(db.fishTypes.some(x=>x.name.toLowerCase()===name.toLowerCase()))return toast('Fish type already exists.');db.fishTypes.push({id:uid(),name,price:Number(document.getElementById('fish-price').value)});save();e.target.reset();toast('Fish type added.')};
+
+// Photo import: OCR reads fish names and prices, then lets the user review before saving.
+let fishImportRows=[];
+const fishPhoto=document.getElementById('fish-photo');
+const fishScanStatus=document.getElementById('fish-scan-status');
+const fishImportPreview=document.getElementById('fish-import-preview');
+const normalizeFishName=s=>String(s||'').toLocaleLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+function parseFishPriceLines(text){
+  const found=[];
+  for(const raw of String(text||'').split(/\\r?\\n/)){
+    let line=raw.replace(/[|]/g,' ').replace(/\\s+/g,' ').trim();
+    if(!line||/^(fish|fish type|price|price list|name|species|per kg|₱|php)$/i.test(line))continue;
+    const match=line.match(/(?:₱|PHP\\s*)\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)|([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s*(?:\\/\\s*(?:kg|kilo)|per\\s*kg)?\\s*$/i);
+    if(!match)continue;
+    const price=Number((match[1]||match[2]||'').replace(/,/g,''));
+    let name=line.slice(0,match.index).replace(/[\\-:–—,₱]+$/,'').replace(/\\b(?:price|per kg)\\b/ig,'').trim();
+    name=name.replace(/^[•*\\d.)\\s-]+/,'').replace(/\\s*\\([^)]*\\)\\s*$/,'').trim();
+    if(name.length<2||name.length>60||!Number.isFinite(price)||price<0)continue;
+    if(/^(total|subtotal|date|contact|phone|address|kg|kilo)$/i.test(name))continue;
+    found.push({name,price,selected:true,duplicate:false});
+  }
+  return found;
+}
+function refreshFishImportPreview(){
+  const seen=new Set(db.fishTypes.map(f=>normalizeFishName(f.name)));
+  fishImportRows.forEach(row=>{const key=normalizeFishName(row.name);row.duplicate=seen.has(key);if(row.duplicate)row.selected=false;else if(!row._touched)row.selected=true;seen.add(key)});
+  if(!fishImportRows.length){fishImportPreview.hidden=true;fishImportPreview.innerHTML='';return}
+  fishImportPreview.hidden=false;
+  const rows=fishImportRows.map((r,i)=>'<tr><td><input type="checkbox" data-import-check="'+i+'" '+(r.selected?'checked':'')+' '+(r.duplicate?'disabled':'')+' aria-label="Import '+esc(r.name)+'"></td><td><input class="fish-import-name" data-import-name="'+i+'" value="'+esc(r.name)+'" '+(r.duplicate?'disabled':'')+'></td><td><input class="fish-import-price" data-import-price="'+i+'" type="number" min="0" step="0.01" value="'+r.price+'" '+(r.duplicate?'disabled':'')+'></td><td>'+(r.duplicate?'<span class="fish-duplicate">Already exists</span>':'<span class="fish-new">New</span>')+'</td></tr>').join('');
+  const count=fishImportRows.filter(r=>r.selected&&!r.duplicate).length;
+  fishImportPreview.innerHTML='<div class="fish-preview-heading"><strong>Review detected fish</strong><span>'+count+' ready to import</span></div><div class="table-wrap"><table class="data-table fish-import-table"><thead><tr><th>Import</th><th>Fish type</th><th>Price/kg (₱)</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="fish-import-actions"><button type="button" class="btn btn-outline-light btn-sm" id="fish-import-cancel">Cancel</button><button type="button" class="btn btn-primary btn-sm" id="fish-import-save" '+(count?'':'disabled')+'>Import selected fish</button></div>';
+  fishImportPreview.querySelectorAll('[data-import-check]').forEach(el=>el.onchange=()=>{fishImportRows[Number(el.dataset.importCheck)].selected=el.checked;refreshFishImportPreview()});
+  fishImportPreview.querySelectorAll('[data-import-name]').forEach(el=>el.oninput=()=>{const row=fishImportRows[Number(el.dataset.importName)];row.name=el.value;row._touched=true;refreshFishImportPreview()});
+  fishImportPreview.querySelectorAll('[data-import-price]').forEach(el=>el.oninput=()=>{fishImportRows[Number(el.dataset.importPrice)].price=Number(el.value)});
+  fishImportPreview.querySelector('#fish-import-cancel').onclick=()=>{fishImportRows=[];refreshFishImportPreview();fishScanStatus.textContent='Choose another photo whenever you’re ready.'};
+  fishImportPreview.querySelector('#fish-import-save').onclick=()=>{
+    const chosen=fishImportRows.filter(r=>r.selected&&!r.duplicate&&r.name.trim()&&Number.isFinite(Number(r.price))&&Number(r.price)>=0);
+    if(!chosen.length)return toast('Select at least one valid fish type.');
+    const added=[];
+    chosen.forEach(r=>{if(db.fishTypes.some(f=>normalizeFishName(f.name)===normalizeFishName(r.name)))return;db.fishTypes.push({id:uid(),name:r.name.trim(),price:Number(r.price)});added.push(r.name.trim())});
+    if(!added.length)return toast('All selected fish types already exist.');
+    save();fishImportRows=[];refreshFishImportPreview();fishScanStatus.textContent=added.length+' fish type(s) imported. Existing fish types were skipped.';toast(added.length+' fish type(s) imported.');
+  };
+}
+fishPhoto.addEventListener('change',async()=>{
+  const file=fishPhoto.files?.[0];if(!file)return;
+  fishImportRows=[];refreshFishImportPreview();
+  if(!/^image\\//i.test(file.type))return fishScanStatus.textContent='Please choose an image file.';
+  if(!window.Tesseract)return fishScanStatus.textContent='Photo scanning is unavailable. Please refresh and try again.';
+  fishScanStatus.textContent='Reading photo… this may take a little while.';
+  try{
+    const result=await Tesseract.recognize(file,'eng',{logger:m=>{if(m.status==='recognizing text')fishScanStatus.textContent='Reading photo… '+Math.round((m.progress||0)*100)+'%'}});
+    fishImportRows=parseFishPriceLines(result.data.text);
+    const duplicates=fishImportRows.filter(r=>db.fishTypes.some(f=>normalizeFishName(f.name)===normalizeFishName(r.name))).length;
+    if(!fishImportRows.length){fishScanStatus.textContent='No fish name and price pairs were detected. Try a clearer, well-lit photo with the full list visible.';return}
+    fishScanStatus.textContent='Detected '+fishImportRows.length+' fish type(s). '+duplicates+' duplicate(s) will be skipped. Review the names and prices before importing.';
+    refreshFishImportPreview();
+  }catch(err){fishScanStatus.textContent='Could not read this photo. Try another clear image.'}
+  finally{fishPhoto.value=''}
+});
 function renderFish(){const rows=db.fishTypes.map(f=>'<tr><td>'+esc(f.name)+'</td><td class="number">'+money(f.price)+'</td><td><button class="btn btn-sm btn-outline-light" data-edit-fish="'+f.id+'">Edit price</button></td></tr>').join('');document.getElementById('fish-types-table').innerHTML=rows?table(['Fish type','Default price/kg','Action'],rows):empty('Add your fish types and prices to get started.');document.getElementById('fish-types-table').querySelectorAll('[data-edit-fish]').forEach(b=>b.onclick=()=>{const f=fishById(b.dataset.editFish),v=prompt('New default price per kg for '+f.name,f.price);if(v===null)return;if(!Number.isFinite(Number(v))||Number(v)<0)return toast('Enter a valid price.');f.price=Number(v);save();toast('Default price updated. Existing records keep their saved prices.')})}
 function table(head,body){return '<table class="data-table"><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table>'}
 function empty(s){return '<div class="empty-state">'+s+'</div>'}
