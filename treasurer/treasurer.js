@@ -1,5 +1,4 @@
 (() => {
-const KEY='gufa_treasurer_local_v1';
 const today=()=>todayDate(new Date());
 const money=n=>new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(Number(n)||0);
 const kg=n=>Number(n||0).toLocaleString('en-PH',{maximumFractionDigits:2})+' kg';
@@ -18,7 +17,7 @@ const dataStore=window.GUFATreasurerData;
 if(!dataStore)throw new Error('GFMS data provider failed to load.');
 let db=structuredClone(seed);
 function load(){return dataStore.load(seed)}
-function save(){return dataStore.save(db).then(()=>render()).catch(error=>{console.error('GFMS save failed:',error);toast('Unable to save data. Please export a backup and try again.');throw error})}
+function save(){return dataStore.save(db).then(()=>render()).catch(error=>{console.error('GFMS save failed:',error);toast('Unable to save data. Please export a backup and try again.')})}
 function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
 function options(items,selected=''){return items.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===selected?'selected':'')+'>'+esc(x.name)+'</option>').join('')}
 function fishById(id){return db.fishTypes.find(x=>x.id===id)}
