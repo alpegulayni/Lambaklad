@@ -67,17 +67,17 @@ const fishImportPreview=document.getElementById('fish-import-preview');
 const normalizeFishName=s=>String(s||'').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
 function parseFishPriceLines(text){
   const found=[],seen=new Set();
-  const cleanName=value=>String(value||'').replace(/^[^A-Za-zÀ-ÿ]+/,'').replace(/[^A-Za-zÀ-ÿ' -]+$/,'').replace(/\\s+/g,' ').trim();
-  for(const raw of String(text||'').split(/\\r?\\n/)){
-    const line=raw.replace(/[|]/g,' ').replace(/[•·]/g,' ').replace(/\\s+/g,' ').trim();
+  const cleanName=value=>String(value||'').replace(/^[^A-Za-zÀ-ÿ]+/,'').replace(/[^A-Za-zÀ-ÿ' -]+$/,'').replace(/\s+/g,' ').trim();
+  for(const raw of String(text||'').split(/\r?\n/)){
+    const line=raw.replace(/[|]/g,' ').replace(/[•·]/g,' ').replace(/\s+/g,' ').trim();
     if(!line||/^(fish|fish type|price|price list|name|species|per kg|php|total)$/i.test(line))continue;
     // Support prices before or after the fish name, currency symbols, and common OCR substitutions.
-    const candidates=[...line.matchAll(/(?:₱|P|PHP)\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)|([0-9][0-9,]*(?:\\.[0-9]{1,2})?)(?=\\s*(?:\\/\\s*(?:kg|kilo)|per\\s*kg|$))/gi)];
+    const candidates=[...line.matchAll(/(?:₱|P|PHP)\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)|([0-9][0-9,]*(?:\.[0-9]{1,2})?)(?=\s*(?:\/\s*(?:kg|kilo)|per\s*kg|$))/gi)];
     if(!candidates.length)continue;
     const match=candidates[candidates.length-1];
     const price=Number((match[1]||match[2]||'').replace(/,/g,''));
-    let name=cleanName(line.slice(0,match.index)+' '+line.slice(match.index+match[0].length).replace(/^\\s*(?:per\\s*kg|\\/\\s*kg)\\s*/i,''));
-    name=name.replace(/\\b(?:fish|type|price|per kg)\\b/ig,' ').replace(/^[\\d.)\\s-]+/,'').trim();
+    let name=cleanName(line.slice(0,match.index)+' '+line.slice(match.index+match[0].length).replace(/^\s*(?:per\s*kg|\/\s*kg)\s*/i,''));
+    name=name.replace(/\b(?:fish|type|price|per kg)\b/ig,' ').replace(/^[\d.)\s-]+/,'').trim();
     if(name.length<2||name.length>60||!Number.isFinite(price)||price<0||/^(total|subtotal|date|contact|phone|address|kg|kilo)$/i.test(name))continue;
     const key=normalizeFishName(name);
     if(!key||seen.has(key))continue;
