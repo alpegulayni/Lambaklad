@@ -37,12 +37,49 @@ function nav(page,updateUrl=true){
   if(target!=='fish-types')stopFishCamera();
   document.querySelectorAll('.page').forEach(section=>section.classList.toggle('active',section.id==='page-'+target));
   menu.value=target;
+  syncMenuDropdown();
   document.getElementById('page-title').textContent=pageTitles[target];
   if(updateUrl){const next=treasurerPath+(routeNames[target]?routeNames[target]+'/':'');if(location.pathname!==next)history.pushState({page:target},'',next)}
   if(target==='reports')renderReport();
 }
 const mainMenu=document.getElementById('main-menu');
-mainMenu.addEventListener('change',e=>{if(e.target===mainMenu)nav(mainMenu.value)});
+const menuOptions=[...mainMenu.options].map(option=>({value:option.value,label:option.textContent}));
+const menuWrap=document.createElement('div');
+menuWrap.className='menu-dropdown';
+menuWrap.innerHTML='<button type="button" class="menu-dropdown-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="menu-dropdown-current"></span><span class="menu-dropdown-chevron" aria-hidden="true">⌄</span></button><div class="menu-dropdown-list" role="listbox" hidden></div>';
+mainMenu.insertAdjacentElement('afterend',menuWrap);
+mainMenu.classList.add('menu-select-native-hidden');
+const menuTrigger=menuWrap.querySelector('.menu-dropdown-trigger');
+const menuCurrent=menuWrap.querySelector('.menu-dropdown-current');
+const menuList=menuWrap.querySelector('.menu-dropdown-list');
+menuList.innerHTML=menuOptions.map(option=>'<button type="button" class="menu-dropdown-option" role="option" data-value="'+esc(option.value)+'">'+esc(option.label)+'</button>').join('');
+function syncMenuDropdown(){
+  const selected=menuOptions.find(option=>option.value===mainMenu.value)||menuOptions[0];
+  menuCurrent.textContent=selected.label;
+  menuList.querySelectorAll('.menu-dropdown-option').forEach(option=>{
+    const active=option.dataset.value===selected.value;
+    option.classList.toggle('active',active);
+    option.setAttribute('aria-selected',String(active));
+  });
+}
+function closeMenuDropdown(){menuList.hidden=true;menuTrigger.setAttribute('aria-expanded','false')}
+menuTrigger.addEventListener('click',()=>{
+  const opening=menuList.hidden;
+  menuList.hidden=!opening;
+  menuTrigger.setAttribute('aria-expanded',String(opening));
+});
+menuList.addEventListener('click',event=>{
+  const option=event.target.closest('.menu-dropdown-option');
+  if(!option)return;
+  mainMenu.value=option.dataset.value;
+  syncMenuDropdown();
+  closeMenuDropdown();
+  nav(mainMenu.value);
+});
+document.addEventListener('click',event=>{if(!menuWrap.contains(event.target))closeMenuDropdown()});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenuDropdown()});
+mainMenu.addEventListener('change',syncMenuDropdown);
+syncMenuDropdown();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)nav(b.dataset.go)});
 window.addEventListener('popstate',()=>nav(pageFromPath(),false));
 window.addEventListener('pageshow',()=>nav(pageFromPath(),false));
