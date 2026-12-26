@@ -201,3 +201,32 @@
 .ledger-suggestion-name small{color:#8fa1b2;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ledger-suggestion-arrow{margin-left:auto;color:#83dba5;font-size:16px}
 .ledger-suggestions-empty{padding:12px;border:1px dashed #35485b;border-radius:9px;color:#91a4b6;font-size:11px;text-align:center}
+
+
+/* Bosero ledger filter controls: clear hierarchy and mobile-friendly styling */
+.ledger-filter-bar{display:flex;align-items:stretch;gap:9px;flex-wrap:wrap;margin:0 0 14px}
+.ledger-search-trigger,.ledger-clear-trigger{
+  appearance:none;-webkit-appearance:none;display:flex;align-items:center;gap:9px;
+  min-height:44px;padding:9px 13px;border:1px solid #35485b;border-radius:10px;
+  background:#111c29;color:#e8eef6;font:inherit;text-align:left;cursor:pointer;
+  transition:border-color .16s,background .16s,transform .16s;
+}
+.ledger-search-trigger{flex:1 1 260px;min-width:0}
+.ledger-search-trigger:hover,.ledger-search-trigger:focus-visible{
+  border-color:#3e9b68;background:#14291f;outline:none;
+}
+.ledger-search-icon{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:8px;background:#173b2b;color:#72e8a0;font-size:20px}
+.ledger-search-copy{display:grid;gap:3px;min-width:0}
+.ledger-search-copy strong{color:#eaf2f7;font-size:12px;font-weight:750;line-height:1.3;overflow-wrap:anywhere}
+.ledger-search-copy small{color:#91a4b6;font-size:10px;line-height:1.3}
+.ledger-search-arrow{margin-left:auto;color:#83dba5;font-size:17px}
+.ledger-clear-trigger{flex:0 0 auto;justify-content:center;border-color:#4b3a3d;background:#241a20;color:#f0b5b8;font-size:11px;font-weight:700}
+.ledger-clear-trigger:hover,.ledger-clear-trigger:focus-visible{border-color:#b66b70;background:#332027;outline:none}
+.ledger-clear-trigger[hidden]{display:none!important}
+@media(max-width:640px){
+  .ledger-filter-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}
+  .ledger-search-trigger{min-width:0;padding:9px}
+  .ledger-search-copy strong{font-size:11px}
+  .ledger-search-copy small{font-size:9px}
+  .ledger-clear-trigger{padding:9px 10px;white-space:nowrap}
+}
