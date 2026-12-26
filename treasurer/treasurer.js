@@ -42,8 +42,7 @@ function nav(page,updateUrl=true){
   if(target==='reports')renderReport();
 }
 const mainMenu=document.getElementById('main-menu');
-mainMenu.addEventListener('change',e=>nav(e.target.value));
-mainMenu.addEventListener('input',e=>nav(e.target.value));
+mainMenu.addEventListener('change',e=>{if(e.target===mainMenu)nav(mainMenu.value)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)nav(b.dataset.go)});
 window.addEventListener('popstate',()=>nav(pageFromPath(),false));
 window.addEventListener('pageshow',()=>nav(pageFromPath(),false));
