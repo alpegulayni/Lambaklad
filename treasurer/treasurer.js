@@ -77,7 +77,7 @@ function refreshFishImportPreview(){
   const count=fishImportRows.filter(r=>r.selected&&!r.duplicate).length;
   fishImportPreview.innerHTML='<div class="fish-preview-heading"><strong>Review detected fish</strong><span>'+count+' ready to import</span></div><div class="table-wrap"><table class="data-table fish-import-table"><thead><tr><th>Import</th><th>Fish type</th><th>Price/kg (₱)</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="fish-import-actions"><button type="button" class="btn btn-outline-light btn-sm" id="fish-import-cancel">Cancel</button><button type="button" class="btn btn-primary btn-sm" id="fish-import-save" '+(count?'':'disabled')+'>Import selected fish</button></div>';
   fishImportPreview.querySelectorAll('[data-import-check]').forEach(el=>el.onchange=()=>{fishImportRows[Number(el.dataset.importCheck)].selected=el.checked;refreshFishImportPreview()});
-  fishImportPreview.querySelectorAll('[data-import-name]').forEach(el=>el.oninput=()=>{const row=fishImportRows[Number(el.dataset.importName)];row.name=el.value;row._touched=true;refreshFishImportPreview()});
+  fishImportPreview.querySelectorAll('[data-import-name]').forEach(el=>el.onchange=()=>{const row=fishImportRows[Number(el.dataset.importName)];row.name=el.value;row._touched=true;refreshFishImportPreview()});
   fishImportPreview.querySelectorAll('[data-import-price]').forEach(el=>el.oninput=()=>{fishImportRows[Number(el.dataset.importPrice)].price=Number(el.value)});
   fishImportPreview.querySelector('#fish-import-cancel').onclick=()=>{fishImportRows=[];refreshFishImportPreview();fishScanStatus.textContent='Choose another photo whenever you’re ready.'};
   fishImportPreview.querySelector('#fish-import-save').onclick=()=>{
