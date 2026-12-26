@@ -8,7 +8,8 @@
 <script src="../data.js"></script>
 <script src="data-provider.js?v=20261226-1"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
-<script src="treasurer.js?v=20261227-5" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+<script src="treasurer.js?v=20261227-6" defer></script>
 </head>
 <body>
 <div class="app-shell">
@@ -30,7 +31,7 @@
     <div class="sidebar-note"><span class="dot"></span> Local browser storage<br><small>Data stays on this device/browser.</small></div>
   </aside>
   <main class="main-content">
-    <header class="topbar"><div><div class="eyebrow">GUFA · FISHERY MANAGEMENT SYSTEM</div><h1 id="page-title">GFMS Dashboard</h1></div><div class="topbar-right"><span class="storage-pill">● LOCAL DATA</span><button id="export-backup" class="btn btn-outline-light btn-sm">Export backup</button></div></header>
+    <header class="topbar"><div><div class="eyebrow">GUFA · FISHERY MANAGEMENT SYSTEM</div><h1 id="page-title">GFMS Dashboard</h1></div><div class="topbar-right"><span class="storage-pill">● LOCAL DATA</span><button id="share-dashboard" class="btn btn-outline-light btn-sm" type="button" aria-label="Share dashboard as image" title="Share dashboard image"><span aria-hidden="true">↗</span> Share</button><button id="export-backup" class="btn btn-outline-light btn-sm">Export backup</button></div></header>
     <section id="page-dashboard" class="page active">
       <div class="welcome-row"><div><h2>Financial overview</h2><p>Fish catch, sale allocation, collections and Bosero balances.</p></div><button class="btn btn-primary" data-go="catch">＋ Record fish catch</button></div>
       <div class="stat-grid">
