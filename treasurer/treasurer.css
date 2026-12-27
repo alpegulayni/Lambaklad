@@ -321,3 +321,19 @@
   #share-dashboard{min-height:38px;padding:0 12px;font-size:11px}
   #export-backup{min-height:38px;padding:0 10px;font-size:10px}
 }
+
+
+/* Sale allocation table controls */
+.inventory-filter-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.inventory-filter-bar label{color:var(--muted,#9aabba);font-weight:600}
+.inventory-filter-bar select{width:min(100%,420px);min-height:42px;background:#101a26;color:#e8eef5;border:1px solid #34485b;border-radius:10px}
+.inventory-sort{display:inline-flex;align-items:center;gap:5px;padding:7px 4px;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;text-transform:inherit;white-space:nowrap}
+.inventory-sort:hover,.inventory-sort:focus-visible{color:#58dda0;text-decoration:underline}
+.inventory-table th.inventory-sort-head{padding:4px 8px}
+.inventory-actions{white-space:nowrap}
+#allocation-action-modal .modal-content{background:#15202c;color:#edf3f8;border:1px solid #34485b;border-radius:16px}
+#allocation-action-modal .modal-header,#allocation-action-modal .modal-footer{border-color:#34485b}
+#allocation-action-modal .form-control{background:#0e1823;color:#edf3f8;border-color:#40566c}
+#allocation-action-modal .form-control:focus{border-color:#249c68;box-shadow:0 0 0 .2rem rgba(36,156,104,.2)}
+#allocation-action-modal .form-text{color:#9aabba}
+@media(max-width:600px){.inventory-filter-bar{align-items:stretch;flex-direction:column}.inventory-filter-bar select{width:100%}}
