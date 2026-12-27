@@ -337,3 +337,17 @@
 #allocation-action-modal .form-control:focus{border-color:#249c68;box-shadow:0 0 0 .2rem rgba(36,156,104,.2)}
 #allocation-action-modal .form-text{color:#9aabba}
 @media(max-width:600px){.inventory-filter-bar{align-items:stretch;flex-direction:column}.inventory-filter-bar select{width:100%}}
+
+
+/* Refined, consistent actions for the sale allocation table */
+.inventory-action-group{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.inventory-action-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:6px 11px;border:1px solid transparent;border-radius:9px;font:600 12px/1.1 inherit;letter-spacing:.01em;transition:background .16s ease,border-color .16s ease,transform .16s ease,box-shadow .16s ease}
+.inventory-action-btn:not(:disabled):active{transform:translateY(1px)}
+.inventory-action-btn:focus-visible{outline:2px solid #d9e8f5;outline-offset:2px}
+.inventory-action-icon{display:inline-flex;align-items:center;justify-content:center;width:14px;font-size:15px;line-height:1}
+.inventory-action-edit{color:#b9dcff;background:rgba(45,132,214,.13);border-color:rgba(86,163,235,.34)}
+.inventory-action-edit:hover:not(:disabled){color:#fff;background:#2369a8;border-color:#398bd0;box-shadow:0 3px 12px rgba(35,105,168,.2)}
+.inventory-action-delete{color:#ffb8bd;background:rgba(220,75,85,.10);border-color:rgba(232,104,112,.3)}
+.inventory-action-delete:hover:not(:disabled){color:#fff;background:#a93642;border-color:#d45b66;box-shadow:0 3px 12px rgba(169,54,66,.2)}
+.inventory-action-btn:disabled{opacity:.28;cursor:not-allowed;filter:saturate(.45)}
+@media(max-width:700px){.inventory-action-group{gap:5px}.inventory-action-btn{min-height:36px;padding:7px 9px}}
