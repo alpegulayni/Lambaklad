@@ -18,8 +18,32 @@ const dataStore=window.GUFATreasurerData;
 if(!dataStore)throw new Error('GFMS data provider failed to load.');
 let db=structuredClone(seed);
 let fishCameraStream=null;
+let storageReady=false;
+function setStorageStatus(label,error=''){
+  const pill=document.querySelector('.storage-pill');
+  if(pill){pill.textContent=label;}
+  if(pill){pill.title=error||'Data is stored in this browser on this device.';pill.classList.toggle('storage-error',!!error)}
+}
+function lockDataEntry(){
+  document.querySelectorAll('.page form input,.page form select,.page form textarea,.page form button,.page [data-go],#export-backup').forEach(control=>{control.disabled=true});
+}
 function load(){return dataStore.load(seed)}
-function save(){return dataStore.save(db).then(()=>render()).catch(error=>{console.error('GFMS save failed:',error);toast('Unable to save data. Please export a backup and try again.')})}
+async function save(){
+  if(!storageReady){toast('Saving is disabled because local storage is not ready. Do not enter new records.');return false}
+  try{
+    await dataStore.save(db);
+    setStorageStatus('ALL CHANGES SAVED');
+    render();
+    return true;
+  }catch(error){
+    storageReady=false;
+    console.error('GFMS save failed:',error);
+    setStorageStatus('SAVE FAILED',error?.message||'Browser storage write failed.');
+    lockDataEntry();
+    toast(error?.message||'Unable to save data. Your changes may not be stored.');
+    return false;
+  }
+}
 function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
 function options(items,selected=''){return items.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===selected?'selected':'')+'>'+esc(x.name)+'</option>').join('')}
 function fishById(id){return db.fishTypes.find(x=>x.id===id)}
@@ -314,5 +338,18 @@ document.getElementById('report-period').onchange=renderReport;document.getEleme
 document.getElementById('export-backup').onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gufa-treasurer-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)};document.getElementById('share-dashboard').onclick=async()=>{const button=document.getElementById('share-dashboard');const original=button.innerHTML;button.disabled=true;button.innerHTML='Preparing…';let objectUrl='';try{if(typeof window.html2canvas!=='function')throw new Error('The image library did not load. Check your connection and try again.');const dashboard=document.getElementById('page-dashboard');const canvas=await window.html2canvas(dashboard,{backgroundColor:'#090f17',scale:Math.min(2,window.devicePixelRatio||1),useCORS:true,logging:false,scrollX:0,scrollY:0,windowWidth:Math.max(dashboard.scrollWidth,window.innerWidth),windowHeight:Math.max(dashboard.scrollHeight,dashboard.offsetHeight)});const blob=await new Promise((resolve,reject)=>{canvas.toBlob(result=>result?resolve(result):reject(new Error('The dashboard image could not be created.')),'image/png')});const file=new File([blob],'gufa-dashboard-'+today()+'.png',{type:'image/png'});if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){try{await navigator.share({files:[file],title:'GUFA Fishery Management Dashboard',text:'GUFA Fishery Management System — Dashboard'});toast('Dashboard image shared.')}catch(shareError){if(shareError?.name==='AbortError')return;console.warn('Native sharing unavailable; downloading image instead:',shareError);objectUrl=URL.createObjectURL(blob);const link=document.createElement('a');link.href=objectUrl;link.download=file.name;document.body.appendChild(link);link.click();link.remove();toast('Sharing is not supported here. Dashboard image downloaded — attach it in Messenger.')}}else{objectUrl=URL.createObjectURL(blob);const link=document.createElement('a');link.href=objectUrl;link.download=file.name;document.body.appendChild(link);link.click();link.remove();toast('Dashboard image downloaded — open Messenger and attach it.')}}catch(error){console.error('Dashboard image export failed:',error);toast(error?.message||'Unable to create dashboard image. Please try again.')}finally{if(objectUrl)setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);button.disabled=false;button.innerHTML=original}};
 function render(){renderDashboard();renderCatch();renderAllocation();renderReleases();renderBosero();renderFish();if(document.getElementById('page-reports').classList.contains('active'))renderReport()}
 document.getElementById('catch-date').value=today();document.getElementById('release-date').value=today();document.getElementById('payment-date').value=today();document.getElementById('report-date').value=today();
-load().then(data=>{db={...structuredClone(seed),...data};addCatchRow();render()}).catch(error=>{console.error('GFMS load failed:',error);toast('Unable to load saved data. Check your connection or restore a backup.')});
+setStorageStatus('CHECKING LOCAL DATA');
+load().then(data=>{
+  db={...structuredClone(seed),...data};
+  storageReady=true;
+  addCatchRow();
+  render();
+  setStorageStatus('LOCAL DATA LOADED');
+}).catch(error=>{
+  storageReady=false;
+  console.error('GFMS load failed:',error);
+  setStorageStatus('STORAGE ERROR',error?.message||'Unable to read local data.');
+  lockDataEntry();
+  toast(error?.message||'Unable to read saved data. Existing data has been protected.');
+});
 })();
