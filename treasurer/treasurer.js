@@ -245,11 +245,31 @@ function updateReleaseTotal(){
  const payable=document.getElementById('release-payable'),changeLabel=document.getElementById('release-change');
  if(payable)payable.textContent=money(total);if(changeLabel)changeLabel.textContent=money(change);
 }
+const addFishModalEl=document.getElementById('add-fish-item-modal');
+const addFishModal=addFishModalEl&&window.bootstrap?new bootstrap.Modal(addFishModalEl):null;
 document.getElementById('add-release-fish')?.addEventListener('click',()=>{
  const operationId=document.getElementById('release-operation-filter').value;if(!operationId)return toast('Choose a fishing operation first.');
+ const select=document.getElementById('new-release-fish');populateReleaseFishSelect(select);
+ document.getElementById('new-release-kg').value='';
+ document.getElementById('new-release-price').value='';
+ const available=document.getElementById('new-release-available');if(available)available.textContent='Select a fish to see its available quantity.';
+ if(addFishModal)addFishModal.show();else toast('Unable to open the add-fish dialog.');
+});
+document.getElementById('new-release-fish')?.addEventListener('change',()=>{
+ const id=document.getElementById('new-release-fish').value,fish=fishById(id),price=document.getElementById('new-release-price');
+ if(price)price.value=fish?.price||'';
+ const operationId=document.getElementById('release-operation-filter').value,available=remaining(operationId,id),note=document.getElementById('new-release-available');
+ if(note)note.textContent=id?'Available for this operation: '+kg(available):'Select a fish to see its available quantity.';
+});
+document.getElementById('confirm-add-release-fish')?.addEventListener('click',()=>{
+ const fishId=document.getElementById('new-release-fish').value,qty=Number(document.getElementById('new-release-kg').value),price=Number(document.getElementById('new-release-price').value),operationId=document.getElementById('release-operation-filter').value;
+ if(!fishId||!(qty>0)||!(price>0))return toast('Complete fish, quantity, and price.');
+ if(releaseItemRows().some(row=>row.querySelector('.release-fish')?.value===fishId))return toast('This fish is already in the transaction.');
+ if(qty>remaining(operationId,fishId))return toast('Quantity exceeds the available amount for this fish.');
  const container=document.getElementById('release-items'),row=document.createElement('div');row.className='release-item-row';
  row.innerHTML='<label>Fish type<select class="release-fish" required></select></label><label>Quantity (kg)<input class="release-kg" type="number" min="0.01" step="0.01" required></label><label>Price per kg (₱)<input class="release-price" type="number" min="0.01" step="0.01" required></label><button type="button" class="btn btn-danger remove-release-fish">Remove</button>';
- container.appendChild(row);populateReleaseFishSelect(row.querySelector('.release-fish'));updateReleaseAvailability();
+ container.appendChild(row);populateReleaseFishSelect(row.querySelector('.release-fish'));row.querySelector('.release-fish').value=fishId;row.querySelector('.release-kg').value=qty;row.querySelector('.release-price').value=price;
+ updateReleaseAvailability();updateReleaseTotal();if(addFishModal)addFishModal.hide();
 });
 function populateReleaseFishSelect(select){
  const operationId=document.getElementById('release-operation-filter')?.value||'',operation=opById(operationId);
