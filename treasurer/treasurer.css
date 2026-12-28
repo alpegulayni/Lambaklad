@@ -528,3 +528,10 @@
 .catch-operation-card-actions>*{display:flex;align-items:center;justify-content:center;min-width:0;min-height:40px}
 .catch-operation-card-actions .catch-allocation-button{white-space:normal;text-align:center}
 @media(max-width:420px){.catch-operation-card{padding:12px}.catch-operation-card-head{grid-template-columns:1fr}.catch-operation-card-actions{grid-template-columns:1fr 1fr}.catch-operation-card-actions .catch-allocation-button{grid-column:1/-1}}
+
+/* Make catch Bootstrap modal reliably visible and above all app content */
+#catch-operation-dialog.modal{z-index:1090;overflow-y:auto}
+#catch-operation-dialog.modal.show{display:block!important;opacity:1;visibility:visible}
+#catch-operation-dialog .modal-dialog{position:relative;z-index:1091}
+#catch-operation-dialog .modal-content{opacity:1;visibility:visible}
+#catch-operation-backdrop{position:fixed;inset:0;z-index:1080;background:rgba(0,0,0,.72)}
