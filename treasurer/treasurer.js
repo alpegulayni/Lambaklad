@@ -197,7 +197,50 @@ document.getElementById('allocation-modal-confirm')?.addEventListener('click',()
 document.getElementById('inventory-operation-filter')?.addEventListener('change',event=>{allocationFilterOperation=event.target.value;const params=new URLSearchParams(location.search);if(allocationFilterOperation==='all')params.delete('operationId');else params.set('operationId',allocationFilterOperation);const query=params.toString();history.replaceState({page:'inventory'},'',location.pathname+(query?'?'+query:'')+location.hash);renderAllocation()});
 document.getElementById('allocation-operation').onchange=()=>{const op=opById(document.getElementById('allocation-operation').value);const ids=op?.lines.map(x=>x.fishId)||[];document.getElementById('allocation-fish').innerHTML='<option value="">Choose fish</option>'+options(ids.map(id=>({id,name:fishById(id)?.name||'Unknown'})))};
 document.getElementById('allocation-form').onsubmit=e=>{e.preventDefault();const opId=document.getElementById('allocation-operation').value,fishId=document.getElementById('allocation-fish').value,availableKg=Number(document.getElementById('allocation-kg').value),op=opById(opId),line=op?.lines.find(x=>x.fishId===fishId);if(!line||availableKg<0||availableKg>fishShareBreakdown(line).bosero)return toast('Available-for-sale quantity cannot exceed the Bosero 60% allocation.');const existing=db.allocations.find(x=>x.operationId===opId&&x.fishId===fishId);if(existing){if(db.releases.some(x=>x.operationId===opId&&x.fishId===fishId)&&availableKg<db.releases.filter(x=>x.operationId===opId&&x.fishId===fishId).reduce((s,x)=>s+x.kg,0))return toast('Quantity cannot be lower than fish already released.');existing.setForSaleKg=availableKg}else db.allocations.push({id:uid(),operationId:opId,fishId,setForSaleKg:availableKg,availableKg});save();e.target.reset();document.getElementById('allocation-fish').innerHTML='<option value="">Choose fish</option>'+options(db.fishTypes);toast('Sale availability saved.')};
-function setMode(mode){document.getElementById('release-mode').value=mode;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));document.getElementById('buyer-field').hidden=mode!=='sale';document.getElementById('bosero-field').hidden=mode!=='utang';document.getElementById('payment-field').hidden=mode!=='sale';document.getElementById('release-paid').required=mode==='sale';document.getElementById('release-paid').value=mode==='sale'?'0':'';const payableField=document.getElementById('payable-field'),changeField=document.getElementById('change-field');if(payableField)payableField.hidden=mode!=='sale';if(changeField)changeField.hidden=mode!=='sale';updateReleaseTotal()}
+function setMode(mode){
+ const utang=mode==='utang';
+ document.getElementById('release-mode').value=mode;
+ document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+ document.getElementById('buyer-field').hidden=utang;
+ document.getElementById('bosero-field').hidden=!utang;
+ document.getElementById('payment-field').hidden=false;
+ document.getElementById('release-paid').required=true;
+ const payableField=document.getElementById('payable-field'),changeField=document.getElementById('change-field');
+ if(payableField)payableField.hidden=false;if(changeField)changeField.hidden=false;
+ document.getElementById('release-operation-filter').closest('label').hidden=utang;
+ document.getElementById('release-date').closest('label').hidden=utang;
+ document.getElementById('release-operation-filter').required=!utang;
+ document.getElementById('release-date').required=!utang;
+ document.querySelectorAll('#release-items input,#release-items select').forEach(field=>field.required=!utang);
+ document.getElementById('release-items').hidden=utang;
+ document.getElementById('add-release-fish').hidden=utang;
+ document.getElementById('utang-payment-items').hidden=!utang;
+ const text=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
+ text('release-items-title','Fish items');text('release-items-description','Add each fish type included in this buyer transaction.');
+ text('release-party-title',utang?'Bosero & payment':'Buyer & payment');
+ text('release-party-description',utang?'One Bosero and one payment for the selected outstanding records.':'One buyer and one payment for all fish items.');
+ text('release-payable-label','Total payable (₱)');
+ const boseroField=document.getElementById('release-bosero');if(boseroField)boseroField.required=utang;
+ if(utang)renderUtangPaymentRecords();updateReleaseTotal();
+}
+
+let selectedReleasePaymentIds=new Set();
+function renderUtangPaymentRecords(){
+ const memberId=document.getElementById('release-bosero')?.value||'',rows=memberId?boseroUtangRows(memberId):[],host=document.getElementById('utang-record-list');if(!host)return;
+ selectedReleasePaymentIds=new Set([...selectedReleasePaymentIds].filter(id=>rows.some(row=>row.id===id)));
+ host.innerHTML=rows.length?rows.map(row=>'<label class="utang-payment-record"><input type="checkbox" data-utang-release="'+esc(row.id)+'" '+(selectedReleasePaymentIds.has(row.id)?'checked':'')+'><span class="utang-payment-record-main"><strong>'+esc(fishById(row.fishId)?.name||'Fish')+' · '+kg(row.kg)+'</strong><small>'+esc(opById(row.operationId)?.location||'Fishing operation')+' · '+esc(displayDateTime(row))+' · '+money(row.price)+'/kg</small></span><strong class="utang-payment-record-balance">'+money(row.balance)+'</strong></label>').join(''):'<div class="empty-state">'+(memberId?'No unpaid utang records for this Bosero.':'Choose a Bosero to load unpaid utang records.')+'</div>';
+ syncUtangPaymentSummary();
+}
+function syncUtangPaymentSummary(){
+ const memberId=document.getElementById('release-bosero')?.value||'',rows=memberId?boseroUtangRows(memberId):[],selected=rows.filter(row=>selectedReleasePaymentIds.has(row.id)),total=selected.reduce((sum,row)=>sum+row.balance,0),given=Number(document.getElementById('release-paid').value)||0;
+ const count=document.getElementById('utang-record-count');if(count)count.textContent=selected.length+' selected';
+ const payable=document.getElementById('release-payable');if(payable)payable.textContent=money(total);
+ const change=document.getElementById('release-change');if(change)change.textContent=money(Math.max(0,given-total));
+ const totalLabel=document.getElementById('release-total');if(totalLabel)totalLabel.textContent='Total payable: '+money(total);
+}
+document.getElementById('release-bosero')?.addEventListener('change',()=>{selectedReleasePaymentIds.clear();renderUtangPaymentRecords()});
+document.getElementById('utang-record-list')?.addEventListener('change',event=>{const checkbox=event.target.closest('[data-utang-release]');if(!checkbox)return;if(checkbox.checked)selectedReleasePaymentIds.add(checkbox.dataset.utangRelease);else selectedReleasePaymentIds.delete(checkbox.dataset.utangRelease);syncUtangPaymentSummary()});
+document.getElementById('release-paid')?.addEventListener('input',()=>{if(document.getElementById('release-mode').value==='utang')syncUtangPaymentSummary()});
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 function applyReleasePrefill(){
  const params=new URLSearchParams(location.search),operationId=params.get('operationId'),fishId=params.get('fishId'),date=params.get('date');
@@ -241,7 +284,7 @@ function updateReleaseTotal(){
  const total=releaseItemRows().reduce((sum,row)=>sum+(Number(row.querySelector('.release-kg')?.value)||0)*(Number(row.querySelector('.release-price')?.value)||0),0);
  const itemCount=releaseItemRows().length,countLabel=document.getElementById('release-item-count');if(countLabel)countLabel.textContent=itemCount+' '+(itemCount===1?'item':'items');
  const mode=document.getElementById('release-mode').value,received=Number(document.getElementById('release-paid').value)||0,change=Math.max(0,received-total);
- document.getElementById('release-total').textContent=(mode==='sale'?'Total payable: ':'Utang charge: ')+money(total);
+ document.getElementById('release-total').textContent=(mode==='sale'?'Total payable: ':'Total utang: ')+money(total);
  const payable=document.getElementById('release-payable'),changeLabel=document.getElementById('release-change');
  if(payable)payable.textContent=money(total);if(changeLabel)changeLabel.textContent=money(change);
 }
@@ -267,7 +310,7 @@ document.getElementById('confirm-add-release-fish')?.addEventListener('click',()
  if(releaseItemRows().some(row=>row.querySelector('.release-fish')?.value===fishId))return toast('This fish is already in the transaction.');
  if(qty>remaining(operationId,fishId))return toast('Quantity exceeds the available amount for this fish.');
  const container=document.getElementById('release-items'),row=document.createElement('div');row.className='release-item-row';
- row.innerHTML='<label>Fish type<select class="release-fish" required></select></label><label>Quantity (kg)<input class="release-kg" type="number" min="0.01" step="0.01" required></label><label>Price per kg (₱)<input class="release-price" type="number" min="0.01" step="0.01" required></label><button type="button" class="btn btn-danger remove-release-fish">Remove</button>';
+ row.innerHTML='<label><span class="release-item-caption">Fish type</span><select class="release-fish" required></select></label><label>Quantity (kg)<input class="release-kg" type="number" min="0.01" step="0.01" required></label><label>Price per kg (₱)<input class="release-price" type="number" min="0.01" step="0.01" required></label><button type="button" class="btn btn-danger remove-release-fish">Remove</button>';
  container.appendChild(row);populateReleaseFishSelect(row.querySelector('.release-fish'));row.querySelector('.release-fish').value=fishId;row.querySelector('.release-kg').value=qty;row.querySelector('.release-price').value=price;
  updateReleaseAvailability();updateReleaseTotal();if(addFishModal)addFishModal.hide();
 });
@@ -317,10 +360,21 @@ document.getElementById('pending-transactions-list')?.addEventListener('click',a
  const toggle=event.target.closest('[data-toggle-bosero]');if(toggle){const id=toggle.dataset.toggleBosero,details=document.querySelector('[data-bosero-details="'+CSS.escape(id)+'"]'),opening=details?.hidden===true;if(details)details.hidden=!opening;toggle.setAttribute('aria-expanded',String(opening));const arrow=toggle.querySelector('span');if(arrow)arrow.textContent=opening?'⌃':'⌄';return;}
  const resume=event.target.closest('[data-resume-pending]'),remove=event.target.closest('[data-delete-pending]');
  if(remove){const id=remove.dataset.deletePending;db.pendingReleases=(db.pendingReleases||[]).filter(x=>x.id!==id);if(await save()){renderPendingTransactions();toast('Pending transaction removed.');}return;}
- if(resume){const draft=(db.pendingReleases||[]).find(x=>x.id===resume.dataset.resumePending);if(!draft)return;editingPendingId=draft.id;document.getElementById('release-mode').value=draft.mode||'sale';setMode(draft.mode||'sale');document.getElementById('release-operation-filter').value=draft.operationId||'';releaseFishOptions();document.getElementById('release-date').value=draft.date||today();document.getElementById('release-buyer').value=draft.buyer||'';document.getElementById('release-bosero').value=draft.boseroId||'';document.getElementById('release-paid').value=draft.cashReceived||'0';document.getElementById('release-remarks').value=draft.remarks||'';const container=document.getElementById('release-items');container.innerHTML='';(draft.items||[]).forEach((item,index)=>{const row=document.createElement('div');row.className='release-item-row';row.innerHTML='<label>Fish type<select class="release-fish" required></select></label><label>Quantity (kg)<input class="release-kg" type="number" min="0.01" step="0.01" required></label><label>Price per kg (₱)<input class="release-price" type="number" min="0.01" step="0.01" required></label>'+(index?'<button type="button" class="btn btn-danger remove-release-fish">Remove</button>':'');container.appendChild(row);populateReleaseFishSelect(row.querySelector('.release-fish'));row.querySelector('.release-fish').value=item.fishId||'';row.querySelector('.release-kg').value=item.kg||'';row.querySelector('.release-price').value=item.price||'';});if(!draft.items?.length){const row=document.createElement('div');row.className='release-item-row';row.innerHTML='<label>Fish type<select class="release-fish" required></select></label><label>Quantity (kg)<input class="release-kg" type="number" min="0.01" step="0.01" required></label><label>Price per kg (₱)<input class="release-price" type="number" min="0.01" step="0.01" required></label>';container.appendChild(row);populateReleaseFishSelect(row.querySelector('.release-fish'));}updateReleaseAvailability();updateReleaseTotal();document.getElementById('pending-transactions-dialog').close();document.getElementById('release-form').scrollIntoView({behavior:'smooth',block:'start'});toast('Pending transaction loaded. Continue editing and save when ready.');}
+ if(resume){const draft=(db.pendingReleases||[]).find(x=>x.id===resume.dataset.resumePending);if(!draft)return;editingPendingId=draft.id;document.getElementById('release-mode').value=draft.mode||'sale';setMode(draft.mode||'sale');document.getElementById('release-operation-filter').value=draft.operationId||'';releaseFishOptions();document.getElementById('release-date').value=draft.date||today();document.getElementById('release-buyer').value=draft.buyer||'';document.getElementById('release-bosero').value=draft.boseroId||'';document.getElementById('release-paid').value=draft.cashReceived||'0';document.getElementById('release-remarks').value=draft.remarks||'';const container=document.getElementById('release-items');container.innerHTML='';(draft.items||[]).forEach((item,index)=>{const row=document.createElement('div');row.className='release-item-row';row.innerHTML='<label><span class="release-item-caption">Fish type</span><select class="release-fish" required></select></label><label>Quantity (kg)<input class="release-kg" type="number" min="0.01" step="0.01" required></label><label>Price per kg (₱)<input class="release-price" type="number" min="0.01" step="0.01" required></label>'+(index?'<button type="button" class="btn btn-danger remove-release-fish">Remove</button>':'');container.appendChild(row);populateReleaseFishSelect(row.querySelector('.release-fish'));row.querySelector('.release-fish').value=item.fishId||'';row.querySelector('.release-kg').value=item.kg||'';row.querySelector('.release-price').value=item.price||'';});if(!draft.items?.length){const row=document.createElement('div');row.className='release-item-row';row.innerHTML='<label><span class="release-item-caption">Fish type</span><select class="release-fish" required></select></label><label>Quantity (kg)<input class="release-kg" type="number" min="0.01" step="0.01" required></label><label>Price per kg (₱)<input class="release-price" type="number" min="0.01" step="0.01" required></label>';container.appendChild(row);populateReleaseFishSelect(row.querySelector('.release-fish'));}updateReleaseAvailability();updateReleaseTotal();document.getElementById('pending-transactions-dialog').close();document.getElementById('release-form').scrollIntoView({behavior:'smooth',block:'start'});toast('Pending transaction loaded. Continue editing and save when ready.');}
 });
 const releaseForm=document.getElementById('release-form');if(releaseForm)releaseForm.onsubmit=e=>{
- e.preventDefault();const mode=document.getElementById('release-mode').value,opId=document.getElementById('release-operation-filter').value;
+ e.preventDefault();const mode=document.getElementById('release-mode').value;
+ if(mode==='utang'){
+  const boseroMember=memberById(document.getElementById('release-bosero').value),bosero=boseroMember?memberName(boseroMember):'',boseroId=boseroMember?.id||'',amount=Number(document.getElementById('release-paid').value),selected=boseroUtangRows(boseroId).filter(row=>selectedReleasePaymentIds.has(row.id)),selectedTotal=selected.reduce((sum,row)=>sum+row.balance,0);
+  if(!boseroMember)return toast('Choose a Bosero from the GUFA Masterlist.');
+  if(!selected.length)return toast('Select at least one existing unpaid utang record.');
+  if(!(amount>0))return toast('Enter the amount received.');
+  if(amount+0.001<selectedTotal)return toast('Cash received must cover the total payable.');
+  const allocations=selected.map(row=>({releaseId:row.id,amount:Math.round(row.balance*100)/100}));
+  const changeAmount=Math.max(0,amount-selectedTotal),payment={id:uid(),bosero,boseroId,amount:Math.round(selectedTotal*100)/100,cashReceived:Math.round(amount*100)/100,change:Math.round(changeAmount*100)/100,allocations,date:today(),method:'Cash',remarks:document.getElementById('release-remarks').value,createdAt:new Date().toISOString()};
+  db.payments.unshift(payment);const saved=await save();if(saved){selectedReleasePaymentIds.clear();releaseForm.reset();renderUtangPaymentRecords();syncUtangPaymentSummary();toast('Bosero payment recorded. Change: '+money(changeAmount));}return;
+ }
+ const opId=document.getElementById('release-operation-filter').value;
  if(!opId)return toast('Choose a fishing operation.');
  const items=releaseItemRows().map(row=>({fishId:row.querySelector('.release-fish').value,kg:Number(row.querySelector('.release-kg').value),price:Number(row.querySelector('.release-price').value)}));
  if(!items.length||items.some(item=>!item.fishId||!(item.kg>0)||!(item.price>0)))return toast('Complete the fish, quantity, and price for every item.');
@@ -333,7 +387,7 @@ const releaseForm=document.getElementById('release-form');if(releaseForm)release
  const records=items.map(item=>({id:uid(),transactionId,mode,date,operationId:opId,fishId:item.fishId,kg:item.kg,price:item.price,total:item.kg*item.price,paid:mode==='sale'?item.kg*item.price:0,cashReceived:mode==='sale'?cashReceived:0,change:mode==='sale'?change:0,buyer,bosero:selectedBosero?memberName(selectedBosero):'',boseroId:selectedBosero?.id||'',remarks,createdAt:new Date().toISOString()}));
  db.releases.unshift(...records);if(editingPendingId)db.pendingReleases=(db.pendingReleases||[]).filter(x=>x.id!==editingPendingId);editingPendingId=null;const keepOperationId=opId;save();releaseForm.reset();document.getElementById('release-date').value=today();document.getElementById('release-operation-filter').value=keepOperationId;
  const itemsContainer=document.getElementById('release-items');itemsContainer.innerHTML='<div class="release-item-row"><label>Fish type<select id="release-fish" class="release-fish" required></select></label><label>Quantity (kg)<input type="number" id="release-kg" class="release-kg" min="0.01" step="0.01" required></label><label>Price per kg (₱)<input type="number" id="release-price" class="release-price" min="0.01" step="0.01" required></label></div>';
- populateReleaseFishSelect(document.getElementById('release-fish'));updateReleaseAvailability();setMode(mode);toast(items.length>1?'Multi-fish transaction recorded.':(mode==='sale'?'Fish sale recorded.':'Bosero utang recorded.'));
+ populateReleaseFishSelect(document.getElementById('release-fish'));updateReleaseAvailability();setMode(mode);toast(mode==='sale'?(items.length>1?'Multi-fish transaction recorded.':'Fish sale recorded.'):(items.length>1?'Bosero utang items recorded.':'Bosero utang recorded.'));
 };
 let releaseHistoryFilter='all',releaseHistorySort='date',releaseHistoryDirection='desc';
 function renderReleases(){
