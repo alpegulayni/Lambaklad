@@ -207,18 +207,33 @@ function applyReleasePrefill(){
  const mode=params.get('mode');if(mode==='sale'||mode==='utang')setMode(mode);
  document.getElementById('release-form')?.scrollIntoView({behavior:'smooth',block:'start'});
 }
-function releaseFishOptions(){
-  const date=document.getElementById('release-date').value;
-  const eligibleIds=[...new Set(db.operations.filter(o=>o.date===date).flatMap(o=>o.lines.filter(line=>db.allocations.some(a=>a.operationId===o.id&&a.fishId===line.fishId&&remaining(o.id,line.fishId)>0)).map(line=>line.fishId)))];
-  const selected=document.getElementById('release-fish').value;
-  document.getElementById('release-fish').innerHTML='<option value="">'+(eligibleIds.length?'Choose fish caught on this date':'No available fish for this date')+'</option>'+options(eligibleIds.map(id=>({id,name:fishById(id)?.name||'Unknown'})),eligibleIds.includes(selected)?selected:'');
+function releaseOperationOptions(){
+ const select=document.getElementById('release-operation-filter'),selected=select.value;
+ select.innerHTML='<option value="">Choose fishing operation</option>'+db.operations.map(o=>'<option value="'+esc(o.id)+'">'+esc(displayDateTime(o)+' · '+o.location)+'</option>').join('');
+ select.value=db.operations.some(o=>o.id===selected)?selected:'';
 }
-releaseFishOptions();
-document.getElementById('release-date').addEventListener('change',()=>{document.getElementById('release-fish').value='';document.getElementById('release-price').value='';document.getElementById('release-kg').value='';releaseFishOptions();updateReleaseTotal()});
+function releaseFishOptions(){
+ const operationId=document.getElementById('release-operation-filter').value,operation=opById(operationId);
+ const eligible=operation?operation.lines.map(line=>({id:line.fishId,available:remaining(operationId,line.fishId)})).filter(item=>item.available>0):[];
+ const selected=document.getElementById('release-fish').value,fishSelect=document.getElementById('release-fish');
+ fishSelect.innerHTML='<option value="">'+(operation?(eligible.length?'Choose available fish':'No fish available for sale on this operation'):'Choose a fishing operation first')+'</option>'+eligible.map(item=>'<option value="'+esc(item.id)+'">'+esc(fishById(item.id)?.name||'Unknown')+' — '+esc(kg(item.available))+' available</option>').join('');
+ fishSelect.value=eligible.some(item=>item.id===selected)?selected:'';
+ updateReleaseAvailability();
+}
+function updateReleaseAvailability(){
+ const operationId=document.getElementById('release-operation-filter').value,fishId=document.getElementById('release-fish').value;
+ const item=opById(operationId)?.lines.find(line=>line.fishId===fishId),available=item?remaining(operationId,fishId):0;
+ const label=document.getElementById('release-available');
+ if(label)label.textContent=fishId?'Available for sale on this operation: '+kg(available):'Select an operation and fish type to view available quantity.';
+ const qty=document.getElementById('release-kg');if(qty){qty.max=available>0?String(available):'';if(Number(qty.value)>available)qty.value='';}
+}
+releaseOperationOptions();releaseFishOptions();
+document.getElementById('release-operation-filter').addEventListener('change',()=>{document.getElementById('release-fish').value='';document.getElementById('release-price').value='';document.getElementById('release-kg').value='';releaseFishOptions();updateReleaseTotal()});
+document.getElementById('release-date').addEventListener('change',()=>{});
 function updateReleaseTotal(){const total=(Number(document.getElementById('release-kg').value)||0)*(Number(document.getElementById('release-price').value)||0);document.getElementById('release-total').textContent=(document.getElementById('release-mode').value==='sale'?'Total sale: ':'Utang charge: ')+money(total);if(document.getElementById('release-mode').value==='sale')document.getElementById('release-paid').value=total.toFixed(2)}
 ['release-kg','release-price'].forEach(id=>document.getElementById(id).oninput=updateReleaseTotal);
-document.getElementById('release-fish').onchange=()=>{const f=fishById(document.getElementById('release-fish').value);document.getElementById('release-price').value=f?.price||'';updateReleaseTotal()};
-document.getElementById('release-form').onsubmit=e=>{e.preventDefault();const mode=document.getElementById('release-mode').value,fishId=document.getElementById('release-fish').value,qty=Number(document.getElementById('release-kg').value),price=Number(document.getElementById('release-price').value),total=qty*price;let allocations=db.allocations.filter(a=>a.fishId===fishId&&opById(a.operationId)?.date===document.getElementById('release-date').value&&remaining(a.operationId,fishId)>0);const opId=allocations.find(a=>remaining(a.operationId,fishId)>=qty)?.operationId;if(!opId)return toast('Not enough available fish for this type.');const selectedBosero=mode==='utang'?memberById(document.getElementById('release-bosero').value):null;if(mode==='utang'&&!selectedBosero)return toast('Choose a Bosero from the GUFA Masterlist.');const paid=mode==='sale'?Number(document.getElementById('release-paid').value||0):0;if(mode==='sale'&&Math.abs(paid-total)>0.009)return toast('Cash sales must be fully paid. Use Bosero utang for credit releases.');const rec={id:uid(),mode,date:document.getElementById('release-date').value,operationId:opId,fishId,kg:qty,price,total,paid,buyer:document.getElementById('release-buyer').value.trim(),bosero:selectedBosero?memberName(selectedBosero):'',boseroId:selectedBosero?.id||'',remarks:document.getElementById('release-remarks').value,createdAt:new Date().toISOString()};db.releases.unshift(rec);save();e.target.reset();document.getElementById('release-date').value=today();releaseFishOptions();setMode(mode);toast(mode==='sale'?'Fish sale recorded.':'Bosero utang recorded.')};
+document.getElementById('release-fish').onchange=()=>{const f=fishById(document.getElementById('release-fish').value);document.getElementById('release-price').value=f?.price||'';updateReleaseAvailability();updateReleaseTotal()};
+document.getElementById('release-form').onsubmit=e=>{e.preventDefault();const mode=document.getElementById('release-mode').value,fishId=document.getElementById('release-fish').value,qty=Number(document.getElementById('release-kg').value),price=Number(document.getElementById('release-price').value),total=qty*price;const opId=document.getElementById('release-operation-filter').value;if(!opId||!db.allocations.some(a=>a.operationId===opId&&a.fishId===fishId)||remaining(opId,fishId)<qty)return toast('Not enough available fish for this type on the selected fishing operation.');const selectedBosero=mode==='utang'?memberById(document.getElementById('release-bosero').value):null;if(mode==='utang'&&!selectedBosero)return toast('Choose a Bosero from the GUFA Masterlist.');const paid=mode==='sale'?Number(document.getElementById('release-paid').value||0):0;if(mode==='sale'&&Math.abs(paid-total)>0.009)return toast('Cash sales must be fully paid. Use Bosero utang for credit releases.');const rec={id:uid(),mode,date:document.getElementById('release-date').value,operationId:opId,fishId,kg:qty,price,total,paid,buyer:document.getElementById('release-buyer').value.trim(),bosero:selectedBosero?memberName(selectedBosero):'',boseroId:selectedBosero?.id||'',remarks:document.getElementById('release-remarks').value,createdAt:new Date().toISOString()};db.releases.unshift(rec);const keepOperationId=opId;save();e.target.reset();document.getElementById('release-date').value=today();releaseOperationOptions();document.getElementById('release-operation-filter').value=keepOperationId;releaseFishOptions();setMode(mode);toast(mode==='sale'?'Fish sale recorded.':'Bosero utang recorded.')};
 function renderReleases(){const rows=db.releases.map(x=>'<tr><td>'+esc(displayDateTime(x))+'</td><td><span class="badge-soft">'+(x.mode==='sale'?'Cash sale':'Bosero utang')+'</span></td><td>'+esc(fishById(x.fishId)?.name||'Unknown')+'</td><td class="number">'+kg(x.kg)+'</td><td class="number">'+money(x.price)+'</td><td>'+(x.mode==='sale'?esc(x.buyer):esc(x.bosero))+'</td><td class="number">'+money(x.total)+'</td><td class="number">'+money(x.mode==='sale'?x.paid:0)+'</td></tr>').join('');document.getElementById('release-history').innerHTML=rows?table(['Date','Type','Fish','Quantity','Price/kg','Buyer / Bosero','Total','Cash received'],rows):empty('No fish sales or Bosero credit records yet.')}
 function enhanceBoseroSearch(selectId,placeholder){
   const select=document.getElementById(selectId);
