@@ -351,3 +351,10 @@
 .inventory-action-delete:hover:not(:disabled){color:#fff;background:#a93642;border-color:#d45b66;box-shadow:0 3px 12px rgba(169,54,66,.2)}
 .inventory-action-btn:disabled{opacity:.28;cursor:not-allowed;filter:saturate(.45)}
 @media(max-width:700px){.inventory-action-group{gap:5px}.inventory-action-btn{min-height:36px;padding:7px 9px}}
+
+
+.catch-row-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.catch-allocation-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:7px 11px;border:1px solid rgba(48,190,132,.38);border-radius:9px;background:rgba(25,145,91,.13);color:#7ce0b1;text-decoration:none;font-size:12px;font-weight:700;white-space:nowrap;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.catch-allocation-button:hover{background:#176b4a;border-color:#35bd87;color:#fff;transform:translateY(-1px)}
+.catch-allocation-button:focus-visible{outline:2px solid #d9e8f5;outline-offset:2px}
+@media(max-width:700px){.catch-row-actions{gap:6px}.catch-allocation-button{min-height:36px;padding:7px 9px}}
