@@ -578,3 +578,44 @@
 #catch-form .catch-add-fish-button:focus-visible{outline:0;box-shadow:0 0 0 3px rgba(57,168,121,.28)}
 #catch-form .catch-add-fish-button:active{transform:translateY(1px)}
 @media(max-width:560px){#catch-form .subheading{align-items:center}#catch-form .catch-add-fish-button{min-height:42px;padding:9px 13px;font-size:13px}}
+
+/* Refined catch-entry actions */
+#catch-form .subheading{margin-bottom:14px}
+#catch-form .catch-add-fish-button,
+#catch-lines .catch-add-batch,
+#catch-edit-lines .catch-add-batch{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ gap:9px!important;min-height:44px!important;padding:0 16px!important;
+ border:1px solid #287b5b!important;border-radius:12px!important;
+ background:linear-gradient(180deg,#194b39 0%,#123a2d 100%)!important;
+ color:#a5edbf!important;font-size:14px!important;font-weight:750!important;
+ line-height:1!important;letter-spacing:.01em;white-space:nowrap!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 3px 8px rgba(0,0,0,.18)!important;
+ transition:background .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease!important;
+}
+#catch-form .catch-add-fish-button:hover,
+#catch-lines .catch-add-batch:hover,
+#catch-edit-lines .catch-add-batch:hover{
+ background:linear-gradient(180deg,#216448 0%,#174b37 100%)!important;
+ border-color:#43a879!important;color:#d0f8dc!important;
+ box-shadow:0 0 0 3px rgba(55,166,112,.12),0 4px 10px rgba(0,0,0,.2)!important;
+}
+#catch-form .catch-add-fish-button:focus-visible,
+#catch-lines .catch-add-batch:focus-visible,
+#catch-edit-lines .catch-add-batch:focus-visible{
+ outline:0!important;box-shadow:0 0 0 3px rgba(57,168,121,.28)!important;
+}
+#catch-form .catch-add-fish-button:active,
+#catch-lines .catch-add-batch:active,
+#catch-edit-lines .catch-add-batch:active{transform:translateY(1px)!important}
+#catch-lines .catch-fish-row,#catch-edit-lines .catch-fish-row{padding:14px!important;border:1px solid #30475b!important;border-radius:16px!important;background:linear-gradient(145deg,#142331 0%,#101b27 100%)!important;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+#catch-lines .catch-fish-heading,#catch-edit-lines .catch-fish-heading{gap:10px!important}
+#catch-lines .catch-fish-heading select,#catch-edit-lines .catch-fish-heading select{min-height:48px!important;border:1px solid #3a5369!important;border-radius:12px!important;background-color:#0e1924!important;color:#eef5fb!important;padding:11px 42px 11px 14px!important}
+#catch-lines .catch-fish-total,#catch-edit-lines .catch-fish-total{padding-top:9px;text-align:right;color:#a4b5c5;font-size:13px}
+#catch-lines .catch-fish-total strong,#catch-edit-lines .catch-fish-total strong{color:#75dfa0;font-size:16px}
+@media(max-width:560px){
+ #catch-form .subheading{align-items:center;gap:10px}
+ #catch-form .catch-add-fish-button{min-height:42px!important;padding:0 13px!important;font-size:13px!important}
+ #catch-lines .catch-fish-row,#catch-edit-lines .catch-fish-row{padding:12px!important}
+ #catch-lines .catch-add-batch,#catch-edit-lines .catch-add-batch{min-height:40px!important;padding:0 13px!important;font-size:13px!important}
+}
