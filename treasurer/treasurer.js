@@ -239,6 +239,7 @@ function updateReleaseAvailability(){
 function releaseItemRows(){return [...document.querySelectorAll('.release-item-row')]}
 function updateReleaseTotal(){
  const total=releaseItemRows().reduce((sum,row)=>sum+(Number(row.querySelector('.release-kg')?.value)||0)*(Number(row.querySelector('.release-price')?.value)||0),0);
+ const itemCount=releaseItemRows().length,countLabel=document.getElementById('release-item-count');if(countLabel)countLabel.textContent=itemCount+' '+(itemCount===1?'item':'items');
  const mode=document.getElementById('release-mode').value,received=Number(document.getElementById('release-paid').value)||0,change=Math.max(0,received-total);
  document.getElementById('release-total').textContent=(mode==='sale'?'Total payable: ':'Utang charge: ')+money(total);
  const payable=document.getElementById('release-payable'),changeLabel=document.getElementById('release-change');
