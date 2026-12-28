@@ -205,7 +205,7 @@ function applyReleasePrefill(){
  if(date)document.getElementById('release-date').value=date;
  releaseFishOptions();
  const fishSelect=document.getElementById('release-fish');
- if([...fishSelect.options].some(option=>option.value===fishId)){fishSelect.value=fishId;const fish=fishById(fishId);document.getElementById('release-price').value=fish?.price||'';updateReleaseTotal();}
+ if(fishId&&[...fishSelect.options].some(option=>option.value===fishId)){fishSelect.value=fishId;const fish=fishById(fishId);document.getElementById('release-price').value=fish?.price||'';updateReleaseAvailability();updateReleaseTotal();}
  const mode=params.get('mode');if(mode==='sale'||mode==='utang')setMode(mode);
  document.getElementById('release-form')?.scrollIntoView({behavior:'smooth',block:'start'});
 }
