@@ -373,3 +373,6 @@
 
 .inventory-action-sale{color:#8ce5b8;background:rgba(25,145,91,.13);border-color:rgba(48,190,132,.38);text-decoration:none}
 .inventory-action-sale:hover{color:#fff;background:#176b4a;border-color:#35bd87;box-shadow:0 3px 12px rgba(23,107,74,.2)}
+
+.available-quantity-button{border-color:rgba(46,190,132,.34);background:rgba(25,145,91,.12);color:#83e4b4}
+.available-quantity-button:hover{background:rgba(25,145,91,.24);border-color:#35bd87;color:#d0ffe5}
