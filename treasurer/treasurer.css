@@ -437,3 +437,15 @@
 .payment-utang-list-inline .payment-utang-option{min-height:58px}
 .payment-utang-selector-field>p{margin:0}
 @media(max-width:640px){.payment-utang-list-inline{max-height:240px}.payment-utang-list-inline .payment-utang-option{align-items:flex-start;flex-wrap:wrap}.payment-utang-list-inline .payment-utang-balance{margin-left:30px}}
+
+/* Fish catch batches */
+.catch-fish-row{display:grid;gap:10px;padding:14px;border:1px solid var(--border,#314253);border-radius:12px;background:rgba(8,18,28,.28);margin-bottom:10px}
+.catch-fish-heading{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.catch-fish-heading select{min-width:0}
+.catch-batches{display:grid;gap:7px}
+.catch-batch-row{display:grid;grid-template-columns:78px minmax(0,1fr) 38px;gap:8px;align-items:center}
+.catch-batch-label{font-size:12px;color:var(--muted,#9aabba);font-weight:700}
+.catch-batch-row input{width:100%;min-width:0}
+.catch-fish-total{font-size:13px;color:var(--muted,#9aabba);text-align:right}
+.catch-fish-total strong{color:var(--success,#65d99c)}
+@media(max-width:560px){.catch-fish-heading{grid-template-columns:minmax(0,1fr) auto}.catch-fish-heading .catch-remove-fish{grid-column:2;grid-row:1}.catch-fish-heading .catch-add-batch{grid-column:1;grid-row:2;justify-self:start}.catch-batch-row{grid-template-columns:64px minmax(0,1fr) 34px}}
