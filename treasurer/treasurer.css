@@ -569,3 +569,12 @@
 .allocation-card .allocation-card-editors{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%;margin-top:0}
 .allocation-card .allocation-card-editors button{width:100%;min-height:46px}
 @media(max-width:420px){.allocation-card .allocation-share-grid{gap:6px!important}.allocation-card .allocation-share-grid .allocation-card-metric{padding:10px 7px}.allocation-card .allocation-share-grid .allocation-card-metric>span{font-size:11px}.allocation-card .allocation-share-grid .allocation-card-metric strong{font-size:15px}}
+
+/* Catch form: themed, aligned Add fish type action */
+#catch-form .subheading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+#catch-form .subheading h3{margin:0;line-height:1.25}
+#catch-form .catch-add-fish-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border:1px solid #287b5b;border-radius:11px;background:#123a2d;color:#8ce5ae;font-size:14px;font-weight:750;line-height:1.2;white-space:nowrap;box-shadow:0 2px 7px rgba(0,0,0,.16);transition:background .15s ease,border-color .15s ease,transform .15s ease}
+#catch-form .catch-add-fish-button:hover{background:#194b39;border-color:#39a879;color:#b4f2ca}
+#catch-form .catch-add-fish-button:focus-visible{outline:0;box-shadow:0 0 0 3px rgba(57,168,121,.28)}
+#catch-form .catch-add-fish-button:active{transform:translateY(1px)}
+@media(max-width:560px){#catch-form .subheading{align-items:center}#catch-form .catch-add-fish-button{min-height:42px;padding:9px 13px;font-size:13px}}
