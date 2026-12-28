@@ -18,6 +18,8 @@ const dataStore=window.GUFATreasurerData;
 if(!dataStore)throw new Error('GFMS data provider failed to load.');
 let db=structuredClone(seed);
 let fishCameraStream=null;
+// Declare camera element bindings before any navigation or lifecycle callbacks can run.
+let fishCamera=null,fishCameraStart=null,fishCameraScan=null,fishCameraStop=null,fishCameraPlaceholder=null;
 let storageReady=false;
 function setStorageStatus(label,error=''){
   const pill=document.querySelector('.storage-pill');
@@ -230,12 +232,12 @@ function updateReleaseAvailability(){
  const qty=document.getElementById('release-kg');if(qty){qty.max=available>0?String(available):'';if(Number(qty.value)>available)qty.value='';}
 }
 releaseOperationOptions();releaseFishOptions();
-document.getElementById('release-operation-filter')?.addEventListener('change',()=>{document.getElementById('release-fish').value='';document.getElementById('release-price').value='';document.getElementById('release-kg').value='';releaseFishOptions();updateReleaseTotal()});
-document.getElementById('release-date').addEventListener('change',()=>{});
+document.getElementById('release-operation-filter')?.addEventListener('change',()=>{const fish=document.getElementById('release-fish'),price=document.getElementById('release-price'),qty=document.getElementById('release-kg');if(fish)fish.value='';if(price)price.value='';if(qty)qty.value='';releaseFishOptions();updateReleaseTotal()});
+document.getElementById('release-date')?.addEventListener('change',()=>{});
 function updateReleaseTotal(){const total=(Number(document.getElementById('release-kg').value)||0)*(Number(document.getElementById('release-price').value)||0);document.getElementById('release-total').textContent=(document.getElementById('release-mode').value==='sale'?'Total sale: ':'Utang charge: ')+money(total);if(document.getElementById('release-mode').value==='sale')document.getElementById('release-paid').value=total.toFixed(2)}
-['release-kg','release-price'].forEach(id=>document.getElementById(id).oninput=updateReleaseTotal);
-document.getElementById('release-fish').onchange=()=>{const f=fishById(document.getElementById('release-fish').value);document.getElementById('release-price').value=f?.price||'';updateReleaseAvailability();updateReleaseTotal()};
-document.getElementById('release-form').onsubmit=e=>{e.preventDefault();const mode=document.getElementById('release-mode').value,fishId=document.getElementById('release-fish').value,qty=Number(document.getElementById('release-kg').value),price=Number(document.getElementById('release-price').value),total=qty*price;const opId=document.getElementById('release-operation-filter').value;if(!opId||!db.allocations.some(a=>a.operationId===opId&&a.fishId===fishId)||remaining(opId,fishId)<qty)return toast('Not enough available fish for this type on the selected fishing operation.');const selectedBosero=mode==='utang'?memberById(document.getElementById('release-bosero').value):null;if(mode==='utang'&&!selectedBosero)return toast('Choose a Bosero from the GUFA Masterlist.');const paid=mode==='sale'?Number(document.getElementById('release-paid').value||0):0;if(mode==='sale'&&Math.abs(paid-total)>0.009)return toast('Cash sales must be fully paid. Use Bosero utang for credit releases.');const rec={id:uid(),mode,date:document.getElementById('release-date').value,operationId:opId,fishId,kg:qty,price,total,paid,buyer:document.getElementById('release-buyer').value.trim(),bosero:selectedBosero?memberName(selectedBosero):'',boseroId:selectedBosero?.id||'',remarks:document.getElementById('release-remarks').value,createdAt:new Date().toISOString()};db.releases.unshift(rec);const keepOperationId=opId;save();e.target.reset();document.getElementById('release-date').value=today();releaseOperationOptions();document.getElementById('release-operation-filter').value=keepOperationId;releaseFishOptions();setMode(mode);toast(mode==='sale'?'Fish sale recorded.':'Bosero utang recorded.')};
+['release-kg','release-price'].forEach(id=>{const field=document.getElementById(id);if(field)field.oninput=updateReleaseTotal});
+const releaseFishSelect=document.getElementById('release-fish');if(releaseFishSelect)releaseFishSelect.onchange=()=>{const f=fishById(releaseFishSelect.value),price=document.getElementById('release-price');if(price)price.value=f?.price||'';updateReleaseAvailability();updateReleaseTotal()};
+const releaseForm=document.getElementById('release-form');if(releaseForm)releaseForm.onsubmit=e=>{e.preventDefault();const mode=document.getElementById('release-mode').value,fishId=document.getElementById('release-fish').value,qty=Number(document.getElementById('release-kg').value),price=Number(document.getElementById('release-price').value),total=qty*price;const opId=document.getElementById('release-operation-filter').value;if(!opId||!db.allocations.some(a=>a.operationId===opId&&a.fishId===fishId)||remaining(opId,fishId)<qty)return toast('Not enough available fish for this type on the selected fishing operation.');const selectedBosero=mode==='utang'?memberById(document.getElementById('release-bosero').value):null;if(mode==='utang'&&!selectedBosero)return toast('Choose a Bosero from the GUFA Masterlist.');const paid=mode==='sale'?Number(document.getElementById('release-paid').value||0):0;if(mode==='sale'&&Math.abs(paid-total)>0.009)return toast('Cash sales must be fully paid. Use Bosero utang for credit releases.');const rec={id:uid(),mode,date:document.getElementById('release-date').value,operationId:opId,fishId,kg:qty,price,total,paid,buyer:document.getElementById('release-buyer').value.trim(),bosero:selectedBosero?memberName(selectedBosero):'',boseroId:selectedBosero?.id||'',remarks:document.getElementById('release-remarks').value,createdAt:new Date().toISOString()};db.releases.unshift(rec);const keepOperationId=opId;save();e.target.reset();document.getElementById('release-date').value=today();releaseOperationOptions();document.getElementById('release-operation-filter').value=keepOperationId;releaseFishOptions();setMode(mode);toast(mode==='sale'?'Fish sale recorded.':'Bosero utang recorded.')};
 function renderReleases(){const rows=db.releases.map(x=>'<tr><td>'+esc(displayDateTime(x))+'</td><td><span class="badge-soft">'+(x.mode==='sale'?'Cash sale':'Bosero utang')+'</span></td><td>'+esc(fishById(x.fishId)?.name||'Unknown')+'</td><td class="number">'+kg(x.kg)+'</td><td class="number">'+money(x.price)+'</td><td>'+(x.mode==='sale'?esc(x.buyer):esc(x.bosero))+'</td><td class="number">'+money(x.total)+'</td><td class="number">'+money(x.mode==='sale'?x.paid:0)+'</td></tr>').join('');document.getElementById('release-history').innerHTML=rows?table(['Date','Type','Fish','Quantity','Price/kg','Buyer / Bosero','Total','Cash received'],rows):empty('No fish sales or Bosero credit records yet.')}
 function enhanceBoseroSearch(selectId,placeholder){
   const select=document.getElementById(selectId);
@@ -343,11 +345,11 @@ function refreshFishImportPreview(){
 }
 
 // Live camera scanning, similar to a QR scanner. OCR runs on a captured frame.
-const fishCamera=document.getElementById('fish-camera');
-const fishCameraStart=document.getElementById('fish-camera-start');
-const fishCameraScan=document.getElementById('fish-camera-scan');
-const fishCameraStop=document.getElementById('fish-camera-stop');
-const fishCameraPlaceholder=document.getElementById('fish-camera-placeholder');
+fishCamera=document.getElementById('fish-camera');
+fishCameraStart=document.getElementById('fish-camera-start');
+fishCameraScan=document.getElementById('fish-camera-scan');
+fishCameraStop=document.getElementById('fish-camera-stop');
+fishCameraPlaceholder=document.getElementById('fish-camera-placeholder');
 // Run initial navigation only after camera bindings exist; nav() may stop the camera.
 nav(pageFromPath(),false);
 async function startFishCamera(){
@@ -397,9 +399,9 @@ async function scanFishBoard(){
   }catch(err){fishScanStatus.textContent='Could not read the board clearly. Adjust the camera and scan again.'}
   finally{fishCameraScan.disabled=!fishCameraStream}
 }
-fishCameraStart.addEventListener('click',startFishCamera);
-fishCameraScan.addEventListener('click',scanFishBoard);
-fishCameraStop.addEventListener('click',()=>{stopFishCamera();fishScanStatus.textContent='Camera stopped.'});
+fishCameraStart?.addEventListener('click',startFishCamera);
+fishCameraScan?.addEventListener('click',scanFishBoard);
+fishCameraStop?.addEventListener('click',()=>{stopFishCamera();if(fishScanStatus)fishScanStatus.textContent='Camera stopped.'});
 
 fishPhoto.addEventListener('change',async()=>{
   const file=fishPhoto.files?.[0];if(!file)return;
