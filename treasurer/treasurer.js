@@ -123,7 +123,36 @@ document.getElementById('catch-form').onsubmit=e=>{e.preventDefault();const line
 const GUFA_TEMP_PASSWORD='gufa'; // Temporary client-side password; replace with server-side authentication later.
 let activeCatchOperationId=null,activeCatchAction='edit';
 function renderCatch(){const host=document.getElementById('catch-history');host.innerHTML=db.operations.length?'<div class="catch-operation-cards">'+db.operations.map(o=>'<article class="catch-operation-card"><header class="catch-operation-card-head"><div><span class="catch-operation-label">Fishing date</span><strong>'+esc(displayDateTime(o))+'</strong></div><div><span class="catch-operation-label">Operation</span><strong>'+esc(o.location)+'</strong></div></header><div class="catch-operation-fish-list">'+o.lines.map(l=>'<section class="catch-operation-fish"><div class="catch-operation-fish-head"><strong>'+esc(fishById(l.fishId)?.name||'Unknown')+'</strong><b>'+kg(l.kg)+'</b></div>'+(l.batches?.length?'<div class="catch-operation-batches">'+l.batches.map((value,i)=>'<span>Batch '+(i+1)+' <strong>'+kg(value)+'</strong></span>').join('')+'</div>':'')+'</section>').join('')+'</div><div class="catch-operation-card-total"><span>Total catch</span><strong>'+kg(o.lines.reduce((s,l)=>s+l.kg,0))+'</strong></div><div class="catch-operation-card-actions"><button type="button" class="catch-edit-button" data-catch-edit="'+esc(o.id)+'">Edit</button><button type="button" class="catch-remove-button" data-catch-remove="'+esc(o.id)+'">Remove</button><a class="catch-allocation-button" href="'+treasurerPath+'inventory/?operationId='+encodeURIComponent(o.id)+'">Sale allocation <span aria-hidden="true">→</span></a></div></article>').join('')+'</div>':empty('No fishing operations recorded yet.');host.querySelectorAll('[data-catch-edit]').forEach(b=>b.addEventListener('click',()=>openCatchProtection(b.dataset.catchEdit,'edit')));host.querySelectorAll('[data-catch-remove]').forEach(b=>b.addEventListener('click',()=>openCatchProtection(b.dataset.catchRemove,'remove')))}
-function openCatchProtection(id,action){const op=opById(id);if(!op)return;activeCatchOperationId=id;activeCatchAction=action;const modalEl=document.getElementById('catch-operation-dialog');if(!modalEl)return toast('The edit popup is unavailable. Please refresh the page.');if(modalEl.parentElement!==document.body)document.body.appendChild(modalEl);document.getElementById('catch-auth-section').hidden=false;document.getElementById('catch-edit-section').hidden=true;document.getElementById('catch-remove-section').hidden=true;document.getElementById('catch-auth-password').value='';document.getElementById('catch-auth-error').textContent='';document.getElementById('catch-auth-title').textContent=action==='edit'?'Authorize editing':'Authorize removal';document.getElementById('catch-auth-description').textContent=action==='edit'?'Enter the GUFA password to modify this fishing operation.':'Enter the GUFA password to continue removing this fishing operation.';const modal=bootstrap.Modal.getOrCreateInstance(modalEl,{backdrop:'static',keyboard:true,focus:true});modalEl.addEventListener('shown.bs.modal',()=>{const field=document.getElementById('catch-auth-password');field.focus();field.select()},{once:true});modal.show();}
+function openCatchProtection(id,action){
+ const op=opById(id);if(!op)return;
+ activeCatchOperationId=id;activeCatchAction=action;
+ const modalEl=document.getElementById('catch-operation-dialog');
+ if(!modalEl){toast('Password popup is missing from this page. Refresh and try again.');return}
+ if(modalEl.parentElement!==document.body)document.body.appendChild(modalEl);
+ const auth=document.getElementById('catch-auth-section'),edit=document.getElementById('catch-edit-section'),remove=document.getElementById('catch-remove-section');
+ auth.hidden=false;edit.hidden=true;remove.hidden=true;
+ document.getElementById('catch-auth-password').value='';
+ document.getElementById('catch-auth-error').textContent='';
+ document.getElementById('catch-auth-title').textContent=action==='edit'?'Authorize editing':'Authorize removal';
+ document.getElementById('catch-auth-description').textContent=action==='edit'?'Enter the GUFA password to modify this fishing operation.':'Enter the GUFA password to continue removing this fishing operation.';
+ const focusPassword=()=>{const field=document.getElementById('catch-auth-password');if(field){field.focus({preventScroll:true});field.select()}};
+ try{
+  if(window.bootstrap?.Modal){
+   const modal=window.bootstrap.Modal.getOrCreateInstance(modalEl,{backdrop:'static',keyboard:true,focus:true});
+   modalEl.addEventListener('shown.bs.modal',focusPassword,{once:true});
+   modal.show();
+   setTimeout(focusPassword,350);
+  }else{
+   // Bootstrap-styled fallback if the CDN JavaScript is unavailable.
+   let backdrop=document.getElementById('catch-operation-backdrop');
+   if(!backdrop){backdrop=document.createElement('div');backdrop.id='catch-operation-backdrop';backdrop.className='modal-backdrop fade';document.body.appendChild(backdrop)}
+   backdrop.classList.add('show');modalEl.style.display='block';modalEl.removeAttribute('aria-hidden');modalEl.setAttribute('aria-modal','true');modalEl.setAttribute('role','dialog');modalEl.classList.add('show');document.body.classList.add('modal-open');focusPassword();
+  }
+ }catch(error){
+  console.error('Unable to open Bootstrap catch modal:',error);
+  modalEl.style.display='block';modalEl.removeAttribute('aria-hidden');modalEl.setAttribute('aria-modal','true');modalEl.setAttribute('role','dialog');modalEl.classList.add('show');document.body.classList.add('modal-open');focusPassword();
+ }
+}
 function addEditCatchLine(line={fishId:'',kg:''}){const row=document.createElement('div');row.className='catch-fish-row';row.innerHTML='<div class="catch-fish-heading"><select aria-label="Fish type" required><option value="">Select fish type</option>'+options(db.fishTypes,line.fishId)+'</select><button type="button" class="btn btn-outline-light btn-sm catch-add-batch">＋ Add batch</button><button type="button" class="icon-button catch-remove-fish" aria-label="Remove fish type">×</button></div><div class="catch-batches"></div><div class="catch-fish-total">Fish total: <strong>0 kg</strong></div>';const batches=row.querySelector('.catch-batches');(line.batches?.length?line.batches:[line.kg??'']).forEach(value=>addCatchBatch(batches,value));row.querySelector('.catch-add-batch').addEventListener('click',()=>addCatchBatch(batches));row.querySelector('.catch-remove-fish').addEventListener('click',()=>row.remove());document.getElementById('catch-edit-lines').append(row);const total=row.querySelector('.catch-fish-total strong');total.textContent=kg([...batches.querySelectorAll('.catch-batch-kg')].reduce((s,input)=>s+(Number(input.value)||0),0))}
 const catchAuthForm=document.getElementById('catch-auth-form');
 if(catchAuthForm){
