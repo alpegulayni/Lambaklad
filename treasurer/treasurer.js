@@ -209,6 +209,9 @@ function setMode(mode){
  if(payableField)payableField.hidden=false;if(changeField)changeField.hidden=false;
  document.getElementById('release-operation-filter').closest('label').hidden=utang;
  document.getElementById('release-date').closest('label').hidden=utang;
+ document.getElementById('release-operation-filter').required=!utang;
+ document.getElementById('release-date').required=!utang;
+ document.querySelectorAll('#release-items input,#release-items select').forEach(field=>field.required=!utang);
  document.getElementById('release-items').hidden=utang;
  document.getElementById('add-release-fish').hidden=utang;
  document.getElementById('utang-payment-items').hidden=!utang;
