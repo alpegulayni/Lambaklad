@@ -406,3 +406,14 @@
 
 /* Expandable Bosero profile details in pending utang cards */
 .pending-bosero-toggle{display:inline-flex;align-items:center;gap:7px;margin-top:7px;padding:5px 9px;border:1px solid #34475a;border-radius:7px;background:#14212e;color:#8fe7b1;font-size:10px;font-weight:750;cursor:pointer}.pending-bosero-toggle span{font-size:13px}.pending-bosero-details[hidden]{display:none}.pending-bosero-details:not([hidden]){display:flex;align-items:center;gap:9px;margin-top:8px;padding:9px 10px;border:1px solid #34475a;border-radius:8px;background:#111d29}.pending-bosero-details .pending-bosero-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.pending-bosero-details .pending-bosero-copy strong{font-size:11px}.pending-bosero-details .pending-bosero-copy small{font-size:10px;color:#9aabba;overflow-wrap:anywhere}
+
+
+/* Specific Bosero utang payment selection summary */
+.payment-selection-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;margin-top:12px;padding:13px 14px;border:1px solid #304153;border-radius:10px;background:#101a25;color:#aebdca;font-size:11px}
+.payment-selection-summary strong,.payment-modal-total strong{color:#86e8b0;font-size:13px;font-weight:850;font-variant-numeric:tabular-nums;text-align:right}
+.payment-utang-picker-button{width:100%;min-height:54px;padding:10px 13px;border:1px solid #3b5266;background:#101b27;color:#eaf1f6;border-radius:10px}
+.payment-utang-picker-button:hover{border-color:#42bd7d;background:#14271f;color:#fff}
+.payment-utang-picker-button small{color:#9aabba;font-size:10px;font-weight:500}
+.payment-utang-selector-field>small{line-height:1.5}
+.payment-modal-total{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:13px;padding:13px;border:1px solid #315441;border-radius:9px;background:#10271e;color:#b5d4c1;font-size:11px;font-weight:700}
+@media(max-width:640px){.payment-selection-summary{grid-template-columns:1fr auto}.payment-utang-picker-button{align-items:flex-start}}
