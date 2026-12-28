@@ -358,3 +358,12 @@
 .catch-allocation-button:hover{background:#176b4a;border-color:#35bd87;color:#fff;transform:translateY(-1px)}
 .catch-allocation-button:focus-visible{outline:2px solid #d9e8f5;outline-offset:2px}
 @media(max-width:700px){.catch-row-actions{gap:6px}.catch-allocation-button{min-height:36px;padding:7px 9px}}
+
+
+.share-edit-cell{white-space:nowrap}
+.share-value-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:78px;padding:5px 8px;border:1px solid rgba(91,161,220,.3);border-radius:8px;background:rgba(45,132,214,.09);color:#d8eaff;font:600 12px/1.2 inherit;white-space:nowrap}
+.share-value-button span{color:#75baff;font-size:13px}
+.share-value-button:hover{background:rgba(45,132,214,.22);border-color:#559bd4}
+.share-value-button:focus-visible{outline:2px solid #d9e8f5;outline-offset:2px}
+.bosero-share-value{color:#58dda0;font-weight:750}
+.share-preview{padding:12px 14px;border:1px solid rgba(46,190,132,.35);border-radius:10px;background:rgba(25,145,91,.12);color:#70e0ac;font-weight:750}
