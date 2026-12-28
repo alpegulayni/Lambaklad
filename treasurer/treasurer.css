@@ -628,3 +628,161 @@
   #catch-lines .catch-add-batch,#catch-edit-lines .catch-add-batch{min-height:42px;padding:9px 12px}
   #fish-form .form-actions .btn-primary{width:100%;min-height:48px}
 }
+
+
+/* GFMS Treasurer — unified professional button system */
+.app-shell button:not(.btn-close):not(.ledger-modal-close),
+.app-shell .btn,
+.ledger-search-dialog button,
+.modal .modal-footer .btn,
+.modal .catch-modal-actions button,
+.modal .fish-camera-actions button,
+.modal .catch-edit-subheading button {
+  min-height: 38px;
+  border-radius: 9px;
+  padding: 9px 14px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .01em;
+  line-height: 1.2;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease,
+              box-shadow .18s ease, transform .18s ease;
+}
+.app-shell .btn-primary,
+.modal .btn-primary,
+.ledger-search-dialog .btn-primary,
+.catch-modal-actions .btn-primary {
+  color: #f4fff8;
+  border: 1px solid #218653;
+  background: linear-gradient(180deg, #208653 0%, #176b43 100%);
+  box-shadow: 0 3px 9px #061b1080, inset 0 1px 0 #ffffff18;
+}
+.app-shell .btn-primary:hover:not(:disabled),
+.modal .btn-primary:hover:not(:disabled),
+.ledger-search-dialog .btn-primary:hover:not(:disabled) {
+  color: #fff;
+  border-color: #39bd79;
+  background: linear-gradient(180deg, #279b60 0%, #1b7b4c 100%);
+  box-shadow: 0 5px 14px #061b108f, 0 0 0 2px #45e58a18;
+  transform: translateY(-1px);
+}
+.app-shell .btn-outline-light,
+.modal .btn-outline-light,
+.ledger-search-dialog .btn-outline-light {
+  color: #d7e5ed;
+  border: 1px solid #3b5366;
+  background: linear-gradient(180deg, #1b2a38 0%, #14212d 100%);
+  box-shadow: inset 0 1px 0 #ffffff0b;
+}
+.app-shell .btn-outline-light:hover:not(:disabled),
+.modal .btn-outline-light:hover:not(:disabled),
+.ledger-search-dialog .btn-outline-light:hover:not(:disabled) {
+  color: #f3fff8;
+  border-color: #39845c;
+  background: linear-gradient(180deg, #1b3b2d 0%, #153024 100%);
+  box-shadow: 0 0 0 2px #45e58a12;
+}
+.app-shell .btn:focus-visible,
+.app-shell button:not(.btn-close):not(.ledger-modal-close):focus-visible,
+.modal button:not(.btn-close):focus-visible,
+.ledger-search-dialog button:focus-visible {
+  outline: 2px solid #55e99a;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px #45e58a20;
+}
+.app-shell .btn:active:not(:disabled),
+.app-shell button:not(.btn-close):not(.ledger-modal-close):active:not(:disabled),
+.modal button:not(.btn-close):active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: inset 0 2px 5px #0004;
+}
+.app-shell .btn:disabled,
+.modal .btn:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+.app-shell .btn-sm,
+.modal .btn-sm {
+  min-height: 32px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 10px;
+}
+.app-shell .text-button {
+  min-height: 32px;
+  padding: 6px 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #79e9a7;
+  background: transparent;
+}
+.app-shell .text-button:hover {
+  border-color: #28583f;
+  background: #143324;
+  color: #a1f5c0;
+}
+.app-shell .icon-button,
+.app-shell .catch-remove-confirm {
+  min-height: 34px;
+  border-radius: 8px;
+  padding: 7px 11px;
+  font-weight: 750;
+}
+.app-shell .segmented button {
+  min-height: 36px;
+  padding: 8px 15px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #a9bac8;
+}
+.app-shell .segmented button:hover {
+  color: #eafff2;
+  background: #173326;
+}
+.app-shell .segmented button.active {
+  border-color: #2c704a;
+  background: linear-gradient(180deg, #1b4a32 0%, #153b29 100%);
+  color: #8bf0b2;
+  box-shadow: inset 0 1px 0 #ffffff10;
+}
+.app-shell .catch-add-fish-button,
+.app-shell .catch-add-batch,
+.app-shell #fish-form .form-actions .btn-primary {
+  min-height: 40px;
+  border: 1px solid #2a8756;
+  border-radius: 9px;
+  padding: 9px 14px;
+  color: #eafff2;
+  background: linear-gradient(180deg, #1d7549 0%, #155b39 100%);
+  box-shadow: 0 3px 9px #061b1070, inset 0 1px 0 #ffffff14;
+  font-size: 11px;
+  font-weight: 800;
+}
+.app-shell .catch-add-fish-button:hover,
+.app-shell .catch-add-batch:hover,
+.app-shell #fish-form .form-actions .btn-primary:hover {
+  border-color: #50d990;
+  background: linear-gradient(180deg, #238b56 0%, #196d43 100%);
+  transform: translateY(-1px);
+}
+@media (max-width: 640px) {
+  .app-shell button:not(.btn-close):not(.ledger-modal-close),
+  .app-shell .btn,
+  .ledger-search-dialog button,
+  .modal .modal-footer .btn,
+  .modal .catch-modal-actions button {
+    min-height: 40px;
+  }
+  .app-shell .btn-sm,
+  .modal .btn-sm {
+    min-height: 36px;
+  }
+  .app-shell .form-actions .btn,
+  .app-shell .ledger-search-modal-actions .btn {
+    width: 100%;
+  }
+}
