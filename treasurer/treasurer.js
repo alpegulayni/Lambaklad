@@ -223,12 +223,7 @@ function releaseOperationOptions(){
  select.value=db.operations.some(o=>o.id===selected)?selected:'';
 }
 function releaseFishOptions(){
- const operationSelect=document.getElementById('release-operation-filter'),fishSelect=document.getElementById('release-fish');if(!operationSelect||!fishSelect)return;
- const operationId=operationSelect.value,operation=opById(operationId);
- const eligible=operation?operation.lines.map(line=>({id:line.fishId,available:remaining(operationId,line.fishId)})).filter(item=>item.available>0):[];
- const selected=fishSelect.value;
- fishSelect.innerHTML='<option value="">'+(operation?(eligible.length?'Choose available fish':'No fish available for sale on this operation'):'Choose a fishing operation first')+'</option>'+eligible.map(item=>'<option value="'+esc(item.id)+'">'+esc(fishById(item.id)?.name||'Unknown')+' — '+esc(kg(item.available))+' available</option>').join('');
- fishSelect.value=eligible.some(item=>item.id===selected)?selected:'';
+ document.querySelectorAll('.release-fish').forEach(select=>{const selected=select.value;populateReleaseFishSelect(select);if([...select.options].some(option=>option.value===selected))select.value=selected;});
  updateReleaseAvailability();
 }
 function updateReleaseAvailability(){
