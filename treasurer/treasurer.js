@@ -438,6 +438,9 @@ load().then(data=>{
   storageReady=true;
   addCatchRow();
   render();
+  // Populate selectors only after saved local data has loaded.
+  releaseOperationOptions();
+  releaseFishOptions();
   applyReleasePrefill();
   setStorageStatus('LOCAL DATA LOADED');
 }).catch(error=>{
