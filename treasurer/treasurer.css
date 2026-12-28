@@ -449,3 +449,14 @@
 .catch-fish-total{font-size:13px;color:var(--muted,#9aabba);text-align:right}
 .catch-fish-total strong{color:var(--success,#65d99c)}
 @media(max-width:560px){.catch-fish-heading{grid-template-columns:minmax(0,1fr) auto}.catch-fish-heading .catch-remove-fish{grid-column:2;grid-row:1}.catch-fish-heading .catch-add-batch{grid-column:1;grid-row:2;justify-self:start}.catch-batch-row{grid-template-columns:64px minmax(0,1fr) 34px}}
+
+/* Bootstrap catch authorization/editor modal */
+#catch-operation-dialog .modal-dialog{max-width:min(900px,calc(100vw - 24px))}
+#catch-operation-dialog .modal-content{background:#15212d;color:#edf4fb;border:1px solid #34495d;border-radius:18px}
+#catch-operation-dialog .modal-header{border-bottom:1px solid #34495d;align-items:flex-start}
+#catch-operation-dialog .modal-header p{margin:.35rem 0 0;color:#9aabba}
+#catch-operation-dialog .modal-body{padding:20px}
+#catch-operation-dialog .form-control{background:#0e1822;color:#edf4fb;border-color:#40566c}
+#catch-operation-dialog .modal-body label{display:grid;gap:7px;margin-bottom:12px}
+#catch-operation-dialog .catch-modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.catch-batch-row{order:0}
