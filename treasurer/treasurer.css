@@ -426,3 +426,14 @@
 .utang-payment-record-main small{font-size:10px;color:#9aabba}
 .utang-payment-record-balance{white-space:nowrap;color:#83e8aa;font-size:13px;font-weight:850}
 #utang-payment-items[hidden],#release-items[hidden]{display:none!important}
+
+
+/* Keep pending Bosero utang visible directly in the payment form. */
+.payment-utang-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.payment-utang-heading>strong{color:#eaf1f6;font-size:13px;font-weight:850}
+.payment-utang-heading>span{padding:5px 9px;border:1px solid #315441;border-radius:20px;background:#10271e;color:#8ce5ae;font-size:10px;font-weight:800;white-space:nowrap}
+.payment-utang-list-inline{display:grid;gap:8px;max-height:280px;overflow:auto;padding:3px 2px}
+.payment-utang-list-inline:empty{display:block}
+.payment-utang-list-inline .payment-utang-option{min-height:58px}
+.payment-utang-selector-field>p{margin:0}
+@media(max-width:640px){.payment-utang-list-inline{max-height:240px}.payment-utang-list-inline .payment-utang-option{align-items:flex-start;flex-wrap:wrap}.payment-utang-list-inline .payment-utang-balance{margin-left:30px}}
