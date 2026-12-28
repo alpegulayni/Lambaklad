@@ -161,12 +161,13 @@ function renderAllocation(){
 }
 function openSetForSaleModal(opId,fishId){
  const operation=opById(opId),line=operation?.lines.find(x=>x.fishId===fishId);if(!line)return;
- const allocation=db.allocations.find(a=>a.operationId===opId&&a.fishId===fishId);if(!allocation)return toast('Set the initial sale quantity first.');
+ const allocation=db.allocations.find(a=>a.operationId===opId&&a.fishId===fishId);
  const sold=db.releases.filter(x=>x.operationId===opId&&x.fishId===fishId).reduce((sum,x)=>sum+x.kg,0),bosero=fishShareBreakdown(line).bosero,modal=document.getElementById('allocation-action-modal');
- allocationModalContext={mode:'set-for-sale',opId,fishId,sold,max:bosero,previous:allocation.setForSaleKg??allocation.availableKg};
- document.getElementById('allocation-modal-title').textContent='Edit set-for-sale quantity';
- document.getElementById('allocation-modal-body').innerHTML='<p>'+esc(fishById(fishId)?.name||'Fish')+' · '+esc(operation.location)+'</p><label class="form-label" for="set-for-sale-kg">Set for sale (kg)</label><input class="form-control" id="set-for-sale-kg" type="number" min="'+sold+'" max="'+bosero+'" step="0.01" value="'+(allocation.setForSaleKg??allocation.availableKg)+'"><div class="form-text">Already released: '+kg(sold)+' · Available after releases: '+kg(Math.max(0,(allocation.setForSaleKg??allocation.availableKg)-sold))+' · Maximum Bosero share: '+kg(bosero)+'. Available will decrease automatically when fish is sold or taken as utang.</div>';
- const confirm=document.getElementById('allocation-modal-confirm');confirm.textContent='Save set-for-sale quantity';confirm.className='btn btn-primary';bootstrap.Modal.getOrCreateInstance(modal).show();
+ const current=allocation?(allocation.setForSaleKg??allocation.availableKg??0):0;
+ allocationModalContext={mode:'set-for-sale',opId,fishId,sold,max:bosero,previous:current};
+ document.getElementById('allocation-modal-title').textContent=allocation?'Edit set-for-sale quantity':'Set initial sale quantity';
+ document.getElementById('allocation-modal-body').innerHTML='<p>'+esc(fishById(fishId)?.name||'Fish')+' · '+esc(operation.location)+'</p><label class="form-label" for="set-for-sale-kg">Set for sale (kg)</label><input class="form-control" id="set-for-sale-kg" type="number" min="'+sold+'" max="'+bosero+'" step="0.01" value="'+current+'"><div class="form-text">Already released: '+kg(sold)+' · Available after releases: '+kg(Math.max(0,current-sold))+' · Maximum Bosero share: '+kg(bosero)+'. You can update this quantity at any time, but it cannot be lower than fish already released.</div>';
+ const confirm=document.getElementById('allocation-modal-confirm');confirm.textContent=allocation?'Update sale quantity':'Save initial sale quantity';confirm.className='btn btn-primary';bootstrap.Modal.getOrCreateInstance(modal).show();
 }
 function openShareModal(opId,fishId){
  const operation=opById(opId),line=operation?.lines.find(x=>x.fishId===fishId);if(!line)return;
