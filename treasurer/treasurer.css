@@ -460,3 +460,21 @@
 #catch-operation-dialog .modal-body label{display:grid;gap:7px;margin-bottom:12px}
 #catch-operation-dialog .catch-modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
 .catch-batch-row{order:0}
+
+/* Sale Allocation: responsive block cards instead of a clipped data table */
+.allocation-card-list{display:grid;gap:14px;width:100%}
+.allocation-card{display:grid;gap:14px;min-width:0;padding:16px;border:1px solid #34485b;border-radius:14px;background:#111d29}
+.allocation-card-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:12px;border-bottom:1px solid #2c4052}
+.allocation-card-heading>div{display:grid;gap:4px;min-width:0}
+.allocation-card-label,.allocation-card-metric>span{font-size:11px;color:#9aabba;font-weight:700}
+.allocation-card-heading strong{font-size:14px;color:#edf4fa;overflow-wrap:anywhere}
+.allocation-fish-name{padding:6px 10px;border:1px solid #315441;border-radius:20px;background:#10271e;color:#8ce5ae;font-size:12px;font-weight:850;white-space:nowrap}
+.allocation-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.allocation-card-metric{display:grid;gap:5px;min-width:0;padding:10px;border-radius:9px;background:#192938}
+.allocation-card-metric strong{font-size:15px;color:#edf4fa;overflow-wrap:anywhere}
+.allocation-card-metric:last-child strong{color:#75dfa0}
+.allocation-card-editors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.allocation-card-editors button{width:100%;min-height:42px}
+.allocation-card .allocation-action-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.allocation-card .inventory-action-btn{justify-content:center;width:100%;min-width:0}
+@media(max-width:420px){.allocation-card{padding:12px}.allocation-card-grid{gap:7px}.allocation-card-metric{padding:8px}.allocation-card-metric strong{font-size:14px}.allocation-card-heading{flex-direction:column}.allocation-fish-name{white-space:normal}}
