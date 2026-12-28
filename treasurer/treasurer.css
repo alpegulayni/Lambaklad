@@ -478,3 +478,53 @@
 .allocation-card .allocation-action-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .allocation-card .inventory-action-btn{justify-content:center;width:100%;min-width:0}
 @media(max-width:420px){.allocation-card{padding:12px}.allocation-card-grid{gap:7px}.allocation-card-metric{padding:8px}.allocation-card-metric strong{font-size:14px}.allocation-card-heading{flex-direction:column}.allocation-fish-name{white-space:normal}}
+
+/* Fish Catch form: consistent dark controls on mobile Safari */
+#catch-form select,#catch-form input,#catch-edit-form select,#catch-edit-form input,
+#catch-lines select,#catch-lines input,#catch-edit-lines select,#catch-edit-lines input{
+ box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:11px 14px;
+ border:1px solid #40566c!important;border-radius:12px!important;
+ background-color:#0e1823!important;background-image:none!important;
+ color:#edf4fb!important;-webkit-text-fill-color:#edf4fb;
+ color-scheme:dark;font:inherit;line-height:1.35;box-shadow:none!important;
+}
+#catch-form select,#catch-edit-form select,#catch-lines select,#catch-edit-lines select{
+ appearance:none;-webkit-appearance:none;padding-right:42px;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23b9c9d8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E")!important;
+ background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:16px!important;
+}
+#catch-form input::placeholder,#catch-edit-form input::placeholder{color:#91a2b3!important;opacity:1}
+#catch-form select:focus,#catch-form input:focus,#catch-edit-form select:focus,#catch-edit-form input:focus{border-color:#2ca875!important;outline:0;box-shadow:0 0 0 3px rgba(44,168,117,.18)!important}
+#catch-lines .catch-fish-heading,#catch-edit-lines .catch-fish-heading{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:9px;align-items:center}
+#catch-lines .catch-fish-heading select,#catch-edit-lines .catch-fish-heading select{border-radius:12px!important}
+#catch-lines .catch-batch-row,#catch-edit-lines .catch-batch-row{display:grid;grid-template-columns:68px minmax(0,1fr) 42px;gap:9px;align-items:center}
+#catch-lines .catch-batch-row input,#catch-edit-lines .catch-batch-row input{min-width:0;background:#0e1823!important;border-radius:12px!important}
+#catch-lines .catch-fish-row,#catch-edit-lines .catch-fish-row{min-width:0;overflow:hidden}
+#catch-lines .catch-remove-fish,#catch-lines .catch-remove-batch,#catch-edit-lines .catch-remove-fish,#catch-edit-lines .catch-remove-batch{min-width:42px;min-height:42px}
+@media(max-width:560px){
+ #catch-lines .catch-fish-heading,#catch-edit-lines .catch-fish-heading{grid-template-columns:minmax(0,1fr) 42px}
+ #catch-lines .catch-fish-heading .catch-add-batch,#catch-edit-lines .catch-fish-heading .catch-add-batch{grid-column:1;grid-row:2;justify-self:start}
+ #catch-lines .catch-fish-heading .catch-remove-fish,#catch-edit-lines .catch-fish-heading .catch-remove-fish{grid-column:2;grid-row:1}
+ #catch-lines .catch-batch-row,#catch-edit-lines .catch-batch-row{grid-template-columns:58px minmax(0,1fr) 40px}
+}
+/* Fishing operation history as stacked cards, not a clipped table */
+.catch-operation-cards{display:grid;gap:14px;width:100%}
+.catch-operation-card{display:grid;gap:13px;min-width:0;padding:15px;border:1px solid #34485b;border-radius:14px;background:#111d29}
+.catch-operation-card-head{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:12px;border-bottom:1px solid #2c4052}
+.catch-operation-card-head>div{display:grid;gap:4px;min-width:0}
+.catch-operation-label{font-size:11px;color:#9aabba;font-weight:750}
+.catch-operation-card-head strong{font-size:13px;color:#edf4fa;overflow-wrap:anywhere}
+.catch-operation-fish-list{display:grid;gap:9px}
+.catch-operation-fish{display:grid;gap:7px;padding:10px;border-radius:10px;background:#192938}
+.catch-operation-fish-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.catch-operation-fish-head strong{font-size:13px;color:#edf4fa}
+.catch-operation-fish-head b{font-size:14px;color:#75dfa0;white-space:nowrap}
+.catch-operation-batches{display:flex;flex-wrap:wrap;gap:6px}
+.catch-operation-batches span{display:inline-flex;gap:5px;padding:4px 8px;border:1px solid #34485b;border-radius:7px;color:#9aabba;font-size:11px}
+.catch-operation-batches strong{color:#dce8f2}
+.catch-operation-card-total{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid #2c4052;color:#9aabba;font-size:12px;font-weight:700}
+.catch-operation-card-total strong{color:#75dfa0;font-size:16px}
+.catch-operation-card-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.catch-operation-card-actions>*{display:flex;align-items:center;justify-content:center;min-width:0;min-height:40px}
+.catch-operation-card-actions .catch-allocation-button{white-space:normal;text-align:center}
+@media(max-width:420px){.catch-operation-card{padding:12px}.catch-operation-card-head{grid-template-columns:1fr}.catch-operation-card-actions{grid-template-columns:1fr 1fr}.catch-operation-card-actions .catch-allocation-button{grid-column:1/-1}}
