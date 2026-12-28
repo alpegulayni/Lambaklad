@@ -557,3 +557,15 @@
 .allocation-release-availability .allocation-card-metric{display:grid;align-content:center;gap:7px}
 .allocation-release-availability .allocation-card-metric strong{font-size:17px}
 @media(max-width:420px){.allocation-share-grid{gap:6px}.allocation-share-grid .allocation-card-metric{padding:10px 7px}.allocation-share-grid .allocation-card-metric>span{font-size:10px}.allocation-share-grid .allocation-card-metric strong{font-size:14px}.allocation-release-availability{gap:8px}}
+
+/* Correct Sale Allocation hierarchy: single-column metric stack */
+.allocation-card .allocation-card-metrics{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;width:100%;min-width:0}
+.allocation-card .allocation-total,.allocation-card .allocation-bosero-sharing,.allocation-card .allocation-set-for-sale{grid-column:1/-1!important;width:100%;display:flex!important;justify-content:space-between!important;align-items:center!important}
+.allocation-card .allocation-shares-group{grid-column:1/-1!important;width:100%;min-width:0}
+.allocation-card .allocation-share-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;width:100%}
+.allocation-card .allocation-share-grid .allocation-card-metric{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;min-width:0;overflow:hidden}
+.allocation-card .allocation-share-grid .allocation-card-metric>span{white-space:normal;overflow-wrap:anywhere}
+.allocation-card .allocation-release-availability{grid-column:1/-1!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;width:100%}
+.allocation-card .allocation-card-editors{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%;margin-top:0}
+.allocation-card .allocation-card-editors button{width:100%;min-height:46px}
+@media(max-width:420px){.allocation-card .allocation-share-grid{gap:6px!important}.allocation-card .allocation-share-grid .allocation-card-metric{padding:10px 7px}.allocation-card .allocation-share-grid .allocation-card-metric>span{font-size:11px}.allocation-card .allocation-share-grid .allocation-card-metric strong{font-size:15px}}
