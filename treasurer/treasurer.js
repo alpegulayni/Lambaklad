@@ -159,7 +159,7 @@ function renderAllocation(){
 function openSetForSaleModal(opId,fishId){
  const operation=opById(opId),line=operation?.lines.find(x=>x.fishId===fishId);if(!line)return;
  const allocation=db.allocations.find(a=>a.operationId===opId&&a.fishId===fishId),sold=db.releases.filter(x=>x.operationId===opId&&x.fishId===fishId).reduce((sum,x)=>sum+x.kg,0),bosero=fishShareBreakdown(line).bosero,modal=document.getElementById('allocation-action-modal');
- allocationModalContext={mode:'set-sale',opId,fishId,sold,max:bosero};
+ allocationModalContext={mode:'set-sale',opId,fishId,sold,max:bosero,previous:allocation?.availableKg??0};
  document.getElementById('allocation-modal-title').textContent='Edit set-for-sale quantity';
  document.getElementById('allocation-modal-body').innerHTML='<p>'+esc(fishById(fishId)?.name||'Fish')+' · '+esc(operation.location)+' · Bosero share: '+kg(bosero)+'</p><label class="form-label" for="set-for-sale-kg">Quantity to set for sale (kg)</label><input class="form-control" id="set-for-sale-kg" type="number" min="'+sold+'" max="'+bosero+'" step="0.01" value="'+(allocation?.availableKg??0)+'"><div class="form-text">Minimum: already released '+kg(sold)+'. Maximum: Bosero share '+kg(bosero)+'. Reducing this amount leaves the balance with Bosero.</div>';
  const confirm=document.getElementById('allocation-modal-confirm');confirm.textContent='Save quantity';confirm.className='btn btn-primary';bootstrap.Modal.getOrCreateInstance(modal).show();
