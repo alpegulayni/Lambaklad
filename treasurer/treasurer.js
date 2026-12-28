@@ -200,12 +200,19 @@ document.getElementById('allocation-form').onsubmit=e=>{e.preventDefault();const
 function setMode(mode){document.getElementById('release-mode').value=mode;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));document.getElementById('buyer-field').hidden=mode!=='sale';document.getElementById('bosero-field').hidden=mode!=='utang';document.getElementById('payment-field').hidden=mode!=='sale';document.getElementById('release-paid').required=mode==='sale';document.getElementById('release-paid').value=mode==='sale'?'0':'';document.getElementById('release-total').textContent=mode==='sale'?'Total sale: ₱0.00':'Utang charge: ₱0.00'}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 function applyReleasePrefill(){
- const params=new URLSearchParams(location.search),fishId=params.get('fishId'),date=params.get('date');
- if(!fishId||pageFromPath()!=='sales')return;
- if(date)document.getElementById('release-date').value=date;
+ const params=new URLSearchParams(location.search),operationId=params.get('operationId'),fishId=params.get('fishId'),date=params.get('date');
+ if(pageFromPath()!=='sales')return;
+ const operationSelect=document.getElementById('release-operation-filter');
+ if(operationId&&operationSelect&&db.operations.some(operation=>operation.id===operationId))operationSelect.value=operationId;
+ if(date){const dateInput=document.getElementById('release-date');if(dateInput)dateInput.value=date;}
  releaseFishOptions();
  const fishSelect=document.getElementById('release-fish');
- if(fishId&&[...fishSelect.options].some(option=>option.value===fishId)){fishSelect.value=fishId;const fish=fishById(fishId);document.getElementById('release-price').value=fish?.price||'';updateReleaseAvailability();updateReleaseTotal();}
+ if(fishId&&fishSelect&&[...fishSelect.options].some(option=>option.value===fishId)){
+  fishSelect.value=fishId;
+  const fish=fishById(fishId),priceInput=document.getElementById('release-price');
+  if(priceInput)priceInput.value=fish?.price||'';
+  updateReleaseAvailability();updateReleaseTotal();
+ }
  const mode=params.get('mode');if(mode==='sale'||mode==='utang')setMode(mode);
  document.getElementById('release-form')?.scrollIntoView({behavior:'smooth',block:'start'});
 }
