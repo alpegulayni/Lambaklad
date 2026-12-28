@@ -208,27 +208,29 @@ function applyReleasePrefill(){
  document.getElementById('release-form')?.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function releaseOperationOptions(){
- const select=document.getElementById('release-operation-filter'),selected=select.value;
+ const select=document.getElementById('release-operation-filter');if(!select)return;
+ const selected=select.value;
  select.innerHTML='<option value="">Choose fishing operation</option>'+db.operations.map(o=>'<option value="'+esc(o.id)+'">'+esc(displayDateTime(o)+' · '+o.location)+'</option>').join('');
  select.value=db.operations.some(o=>o.id===selected)?selected:'';
 }
 function releaseFishOptions(){
- const operationId=document.getElementById('release-operation-filter').value,operation=opById(operationId);
+ const operationSelect=document.getElementById('release-operation-filter'),fishSelect=document.getElementById('release-fish');if(!operationSelect||!fishSelect)return;
+ const operationId=operationSelect.value,operation=opById(operationId);
  const eligible=operation?operation.lines.map(line=>({id:line.fishId,available:remaining(operationId,line.fishId)})).filter(item=>item.available>0):[];
- const selected=document.getElementById('release-fish').value,fishSelect=document.getElementById('release-fish');
+ const selected=fishSelect.value;
  fishSelect.innerHTML='<option value="">'+(operation?(eligible.length?'Choose available fish':'No fish available for sale on this operation'):'Choose a fishing operation first')+'</option>'+eligible.map(item=>'<option value="'+esc(item.id)+'">'+esc(fishById(item.id)?.name||'Unknown')+' — '+esc(kg(item.available))+' available</option>').join('');
  fishSelect.value=eligible.some(item=>item.id===selected)?selected:'';
  updateReleaseAvailability();
 }
 function updateReleaseAvailability(){
- const operationId=document.getElementById('release-operation-filter').value,fishId=document.getElementById('release-fish').value;
+ const operationId=document.getElementById('release-operation-filter')?.value||'',fishId=document.getElementById('release-fish')?.value||'';
  const item=opById(operationId)?.lines.find(line=>line.fishId===fishId),available=item?remaining(operationId,fishId):0;
  const label=document.getElementById('release-available');
  if(label)label.textContent=fishId?'Available for sale on this operation: '+kg(available):'Select an operation and fish type to view available quantity.';
  const qty=document.getElementById('release-kg');if(qty){qty.max=available>0?String(available):'';if(Number(qty.value)>available)qty.value='';}
 }
 releaseOperationOptions();releaseFishOptions();
-document.getElementById('release-operation-filter').addEventListener('change',()=>{document.getElementById('release-fish').value='';document.getElementById('release-price').value='';document.getElementById('release-kg').value='';releaseFishOptions();updateReleaseTotal()});
+document.getElementById('release-operation-filter')?.addEventListener('change',()=>{document.getElementById('release-fish').value='';document.getElementById('release-price').value='';document.getElementById('release-kg').value='';releaseFishOptions();updateReleaseTotal()});
 document.getElementById('release-date').addEventListener('change',()=>{});
 function updateReleaseTotal(){const total=(Number(document.getElementById('release-kg').value)||0)*(Number(document.getElementById('release-price').value)||0);document.getElementById('release-total').textContent=(document.getElementById('release-mode').value==='sale'?'Total sale: ':'Utang charge: ')+money(total);if(document.getElementById('release-mode').value==='sale')document.getElementById('release-paid').value=total.toFixed(2)}
 ['release-kg','release-price'].forEach(id=>document.getElementById(id).oninput=updateReleaseTotal);
@@ -367,11 +369,12 @@ async function startFishCamera(){
 function stopFishCamera(){
   if(fishCameraStream)fishCameraStream.getTracks().forEach(track=>track.stop());
   fishCameraStream=null;
-  if(fishCamera){fishCamera.pause();fishCamera.srcObject=null;fishCamera.classList.remove('is-active')}
-  if(fishCameraPlaceholder)fishCameraPlaceholder.hidden=false;
-  if(fishCameraStart)fishCameraStart.disabled=false;
-  if(fishCameraScan)fishCameraScan.disabled=true;
-  if(fishCameraStop)fishCameraStop.disabled=true;
+  const camera=document.getElementById('fish-camera'),placeholder=document.getElementById('fish-camera-placeholder'),start=document.getElementById('fish-camera-start'),scan=document.getElementById('fish-camera-scan'),stop=document.getElementById('fish-camera-stop');
+  if(camera){camera.pause();camera.srcObject=null;camera.classList.remove('is-active')}
+  if(placeholder)placeholder.hidden=false;
+  if(start)start.disabled=false;
+  if(scan)scan.disabled=true;
+  if(stop)stop.disabled=true;
 }
 async function scanFishBoard(){
   if(!fishCameraStream||!fishCamera.videoWidth)return;
