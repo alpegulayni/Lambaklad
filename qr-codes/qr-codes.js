@@ -39,7 +39,10 @@
       name.className = "qr-member-name";
       name.textContent = maskedName(member);
       name.setAttribute("aria-label", "Partially masked GUFA member name");
-      card.append(codeFrame, name);
+      const label = document.createElement("small");
+      label.className = "qr-profile-label";
+      label.textContent = "GUFA MEMBER PROFILE";
+      card.append(codeFrame, name, label);
       grid.append(card);
       if (window.QRCode) {
         new QRCode(code, {text:profileUrl(member),width:420,height:420,colorDark:"#050505",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
