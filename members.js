@@ -137,13 +137,13 @@
     scheduleLink.hidden = !hasSchedule;
     scheduleLink.href = hasSchedule ? `schedule/?member=${encodeURIComponent(member.id)}` : "#";
     const qr = document.getElementById("profile-qr"); qr.replaceChildren();
-    const attendancePayload = `GUFA|${member.id}`;
+    const profileQrUrl = new URL("profiles/" + encodeURIComponent(member.id) + "/", "https://alpegulayni.github.io/Lambaklad/").href;
     const displayName = fullName(member).replace(/\\s+/g, " ").trim();
     const maskedName = displayName.length <= 5
       ? (displayName.length <= 2 ? displayName : displayName[0] + "......" + displayName.slice(-1))
       : displayName.slice(0, 3) + "......" + displayName.slice(-2);
     document.getElementById("profile-qr-name").textContent = maskedName;
-    if (window.QRCode) new QRCode(qr,{text:attendancePayload,width:420,height:420,colorDark:"#050505",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
+    if (window.QRCode) new QRCode(qr,{text:profileQrUrl,width:420,height:420,colorDark:"#050505",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
     else qr.textContent = "QR generator unavailable";
     profileOverlay.hidden = false;
     document.body.classList.add("member-profile-open");
