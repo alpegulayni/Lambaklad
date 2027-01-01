@@ -251,11 +251,7 @@
       return;
     }
     try {
-      await navigator.share({
-        title: "GUFA Member Profile",
-        text: "View this GUFA member profile:",
-        url: shareUrl
-      });
+      await navigator.share({ url: shareUrl });
       feedback.textContent = "Share sheet opened. Select Messenger to send the profile link.";
     } catch (error) {
       if (error?.name !== "AbortError") {
