@@ -6,6 +6,12 @@
   const count = document.getElementById("qr-count");
   const profileUrl = member => new URL(`profiles/${encodeURIComponent(member.id)}/`, "https://alpegulayni.github.io/Lambaklad/").href;
   const fullName = member => [member.firstName, member.lastName].filter(Boolean).join(" ");
+  // Keep only the first three and last two characters visible, like a masked GCash name.
+  const maskedName = member => {
+    const name = fullName(member).replace(/\\s+/g, " ").trim();
+    if (name.length <= 5) return name.length <= 2 ? name : name[0] + "......" + name.slice(-1);
+    return name.slice(0, 3) + "......" + name.slice(-2);
+  };
   const render = () => {
     const query = search.value.trim().toLocaleLowerCase();
     const filtered = members.filter(member =>
@@ -29,21 +35,11 @@
       logo.alt = "";
       logo.setAttribute("aria-hidden", "true");
       codeFrame.append(code, logo);
-      const divider = document.createElement("div");
-      divider.className = "qr-card-divider";
       const name = document.createElement("strong");
       name.className = "qr-member-name";
-      name.textContent = fullName(member);
-      const id = document.createElement("span");
-      id.className = "qr-member-id";
-      id.textContent = member.id;
-      const label = document.createElement("small");
-      label.className = "qr-profile-label";
-      label.textContent = "GUFA MEMBER PROFILE";
-      const state = document.createElement("small");
-      state.className = "qr-member-status";
-      state.textContent = member.status || "Active";
-      card.append(codeFrame, divider, name, id, label, state);
+      name.textContent = maskedName(member);
+      name.setAttribute("aria-label", "Partially masked GUFA member name");
+      card.append(codeFrame, name);
       grid.append(card);
       if (window.QRCode) {
         new QRCode(code, {text:profileUrl(member),width:320,height:320,colorDark:"#050505",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
