@@ -42,7 +42,31 @@
       const label = document.createElement("small");
       label.className = "qr-profile-label";
       label.textContent = "GUFA MEMBER PROFILE";
-      card.append(codeFrame, name, label);
+      const share = document.createElement("button");
+      share.type = "button";
+      share.className = "qr-share-button";
+      share.textContent = "Share to Messenger";
+      share.setAttribute("aria-label", `Share ${fullName(member)}'s GUFA profile`);
+      share.addEventListener("click", async () => {
+        const url = profileUrl(member);
+        const shareData = { title: "GUFA Member Profile", text: "GUFA member profile", url };
+        try {
+          if (navigator.share) {
+            await navigator.share(shareData);
+          } else if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(url);
+            share.textContent = "Profile link copied";
+            window.setTimeout(() => { share.textContent = "Share to Messenger"; }, 2200);
+          } else {
+            window.prompt("Copy this GUFA member profile link:", url);
+          }
+        } catch (error) {
+          if (error?.name !== "AbortError") {
+            window.prompt("Copy this GUFA member profile link:", url);
+          }
+        }
+      });
+      card.append(codeFrame, name, label, share);
       grid.append(card);
       if (window.QRCode) {
         new QRCode(code, {text:profileUrl(member),width:420,height:420,colorDark:"#050505",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
