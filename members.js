@@ -102,7 +102,7 @@
     <div class="member-profile-top"><div class="member-profile-photo" id="profile-photo"></div><div><span class="member-profile-kicker">GUFA MEMBER PROFILE</span><h2 id="member-profile-name"></h2><span id="profile-member-id" class="member-profile-id"></span></div></div>
     <div class="member-profile-details" id="profile-details"></div>
     <div class="member-profile-actions"><a id="profile-attendance" href="#"><span class="profile-action-icon" aria-hidden="true">▤</span><span>View Attendance</span></a><a id="profile-schedule" href="#" hidden><span class="profile-action-icon" aria-hidden="true">⚓</span><span>View Bantay Schedule</span></a><button type="button" id="profile-share"><span class="profile-action-icon" aria-hidden="true">↗</span><span>Share Profile</span></button><button type="button" class="member-profile-close-secondary"><span class="profile-action-icon" aria-hidden="true">×</span><span>Close</span></button></div>
-    <div class="member-profile-qr"><div class="member-profile-qr-frame"><div id="profile-qr"></div><img class="member-profile-qr-logo" src="favicon.svg" alt="" aria-hidden="true"></div><strong id="profile-qr-name"></strong><small>GUFA MEMBER PROFILE</small></div>
+    <div class="member-profile-qr"><div class="member-profile-qr-frame"><div id="profile-qr"></div><img class="member-profile-qr-logo" src="favicon.svg" alt="" aria-hidden="true"></div><strong id="profile-qr-name"></strong><small>GUFA MEMBER PROFILE</small><button type="button" id="profile-qr-share" class="member-profile-qr-share">Share to Messenger</button></div>
   </section>`;
   document.body.append(profileOverlay);
   const closeProfile = () => { profileOverlay.hidden = true; document.body.classList.remove("member-profile-open"); };
@@ -137,14 +137,28 @@
     scheduleLink.hidden = !hasSchedule;
     scheduleLink.href = hasSchedule ? `schedule/?member=${encodeURIComponent(member.id)}` : "#";
     const qr = document.getElementById("profile-qr"); qr.replaceChildren();
-    const attendancePayload = `GUFA|${member.id}`;
+    const profileQrUrl = new URL("profiles/" + encodeURIComponent(member.id) + "/", "https://alpegulayni.github.io/Lambaklad/").href;
     const displayName = fullName(member).replace(/\\s+/g, " ").trim();
     const maskedName = displayName.length <= 5
       ? (displayName.length <= 2 ? displayName : displayName[0] + "......" + displayName.slice(-1))
       : displayName.slice(0, 3) + "......" + displayName.slice(-2);
     document.getElementById("profile-qr-name").textContent = maskedName;
-    if (window.QRCode) new QRCode(qr,{text:attendancePayload,width:420,height:420,colorDark:"#050505",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
+    if (window.QRCode) new QRCode(qr,{text:profileQrUrl,width:420,height:420,colorDark:"#050505",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
     else qr.textContent = "QR generator unavailable";
+    document.getElementById("profile-qr-share").onclick = async () => {
+      const url = new URL("profiles/" + encodeURIComponent(member.id) + "/", "https://alpegulayni.github.io/Lambaklad/").href;
+      try {
+        if (navigator.share) await navigator.share({ url });
+        else if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(url);
+          const button = document.getElementById("profile-qr-share");
+          button.textContent = "Profile link copied";
+          window.setTimeout(() => { button.textContent = "Share to Messenger"; }, 2200);
+        } else window.prompt("Copy this GUFA member profile link:", url);
+      } catch (error) {
+        if (error?.name !== "AbortError") window.prompt("Copy this GUFA member profile link:", url);
+      }
+    };
     profileOverlay.hidden = false;
     document.body.classList.add("member-profile-open");
   };
