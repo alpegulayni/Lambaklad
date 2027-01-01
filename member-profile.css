@@ -76,3 +76,10 @@
 .member-profile-qr strong{margin-top:4px;color:#292d30!important;font-size:20px!important;font-weight:850;letter-spacing:0!important}
 .member-profile-qr small{color:#858b90!important;font-size:11px!important;font-weight:800;letter-spacing:.13em}
 @media(max-width:480px){.member-profile-qr-frame{width:min(100%,300px)!important}.member-profile-qr-logo{width:58px;height:58px}}
+
+/* Exact sizing and center-mark proportions shared with the Member QR Codes page. */
+.member-profile-qr{gap:8px!important;padding:16px!important}
+.member-profile-qr-frame{width:min(100%,370px)!important;max-width:370px!important;min-height:0!important;aspect-ratio:1}
+.member-profile-qr-frame #profile-qr canvas,.member-profile-qr-frame #profile-qr img{width:100%!important;height:100%!important}
+.member-profile-qr-logo{width:68px!important;height:68px!important;padding:8px!important;border-width:5px!important;border-radius:15px!important}
+@media(max-width:480px){.member-profile-qr-frame{width:min(100%,370px)!important}.member-profile-qr-logo{width:68px!important;height:68px!important}}
