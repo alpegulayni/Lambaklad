@@ -4,6 +4,7 @@
   const search = document.getElementById("qr-search");
   const status = document.getElementById("qr-status");
   const count = document.getElementById("qr-count");
+  const profileUrl = member => new URL(`profiles/${encodeURIComponent(member.id)}/`, "https://alpegulayni.github.io/Lambaklad/").href;
   const fullName = member => [member.firstName, member.lastName].filter(Boolean).join(" ");
   const render = () => {
     const query = search.value.trim().toLocaleLowerCase();
@@ -16,22 +17,39 @@
     filtered.forEach(member => {
       const card = document.createElement("article");
       card.className = "qr-member-card";
+      const codeFrame = document.createElement("div");
+      codeFrame.className = "qr-code-frame";
       const code = document.createElement("div");
       code.className = "qr-image";
+      code.setAttribute("role", "img");
+      code.setAttribute("aria-label", `QR code linking to ${fullName(member)}'s GUFA member profile`);
+      const logo = document.createElement("img");
+      logo.className = "qr-center-logo";
+      logo.src = "../favicon.svg";
+      logo.alt = "";
+      logo.setAttribute("aria-hidden", "true");
+      codeFrame.append(code, logo);
+      const divider = document.createElement("div");
+      divider.className = "qr-card-divider";
       const name = document.createElement("strong");
+      name.className = "qr-member-name";
       name.textContent = fullName(member);
       const id = document.createElement("span");
       id.className = "qr-member-id";
       id.textContent = member.id;
-      const address = document.createElement("small");
-      address.textContent = member.address || "No address";
+      const label = document.createElement("small");
+      label.className = "qr-profile-label";
+      label.textContent = "GUFA MEMBER PROFILE";
       const state = document.createElement("small");
       state.className = "qr-member-status";
       state.textContent = member.status || "Active";
-      card.append(code,name,id,address,state);
+      card.append(codeFrame, divider, name, id, label, state);
       grid.append(card);
-      if (window.QRCode) new QRCode(code, {text:`GUFA|${member.id}`,width:144,height:144,colorDark:"#07111b",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
-      else code.textContent = "QR library unavailable";
+      if (window.QRCode) {
+        new QRCode(code, {text:profileUrl(member),width:320,height:320,colorDark:"#050505",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
+      } else {
+        code.textContent = "QR library unavailable";
+      }
     });
   };
   search.addEventListener("input", render);
