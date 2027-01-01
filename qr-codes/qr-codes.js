@@ -49,7 +49,7 @@
       share.setAttribute("aria-label", `Share ${fullName(member)}'s GUFA profile`);
       share.addEventListener("click", async () => {
         const url = profileUrl(member);
-        const shareData = { title: "GUFA Member Profile", text: "GUFA member profile", url };
+        const shareData = { url };
         try {
           if (navigator.share) {
             await navigator.share(shareData);
