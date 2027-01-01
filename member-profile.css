@@ -88,3 +88,9 @@
 .member-profile-qr-share{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin-top:14px;padding:9px 18px;border:0;border-radius:9px;background:#17633d;color:#fff;font-size:13px;font-weight:850;cursor:pointer}
 .member-profile-qr-share:hover,.member-profile-qr-share:focus-visible{background:#21864f;outline:2px solid #8af0b2;outline-offset:2px}
 @media print{.member-profile-qr-share{display:none!important}}
+
+
+/* Keep the profile logo at the exact same rendered size as the QR list logo.
+   The broader .member-profile-qr img rule above otherwise overrides its dimensions. */
+.member-profile-qr .member-profile-qr-logo{position:absolute!important;left:50%!important;top:50%!important;width:68px!important;height:68px!important;min-width:68px!important;min-height:68px!important;max-width:68px!important;max-height:68px!important;padding:8px!important;border:5px solid #fff!important;border-radius:15px!important;transform:translate(-50%,-50%)!important;object-fit:contain!important;z-index:2}
+@media(max-width:480px){.member-profile-qr .member-profile-qr-logo{width:68px!important;height:68px!important;min-width:68px!important;min-height:68px!important;max-width:68px!important;max-height:68px!important}}

@@ -12,6 +12,67 @@
     if (name.length <= 5) return name.length <= 2 ? name : name[0] + "......" + name.slice(-1);
     return name.slice(0, 3) + "......" + name.slice(-2);
   };
+  const buildQrCardFile = async (qrRoot, logoUrl, maskedName, fileName) => {
+    const source = qrRoot.querySelector("canvas, img");
+    if (!source) throw new Error("QR image is not ready yet.");
+    const size = 900, qrSize = 760, top = 40;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = 1030;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = "#d9dcdf";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(12, 12, size - 24, canvas.height - 24, 38);
+    ctx.stroke();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(source, (size - qrSize) / 2, top, qrSize, qrSize);
+    const logo = new Image();
+    logo.src = logoUrl;
+    try { await logo.decode(); } catch { /* QR remains shareable if logo cannot load. */ }
+    if (logo.complete && logo.naturalWidth) {
+      const logoSize = 126, x = (size - logoSize) / 2, y = top + (qrSize - logoSize) / 2;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.roundRect(x - 14, y - 14, logoSize + 28, logoSize + 28, 24);
+      ctx.fill();
+      ctx.drawImage(logo, x, y, logoSize, logoSize);
+    }
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#292d30";
+    ctx.font = "bold 52px Arial";
+    ctx.fillText(maskedName, size / 2, 885);
+    ctx.fillStyle = "#858b90";
+    ctx.font = "bold 24px Arial";
+    ctx.fillText("GUFA MEMBER PROFILE", size / 2, 940);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    if (!blob) throw new Error("Could not create the QR image.");
+    return new File([blob], fileName, { type: "image/png" });
+  };
+  const shareQrImage = async (qrRoot, logoUrl, maskedName, fileName, button) => {
+    const original = button.textContent;
+    try {
+      const file = await buildQrCardFile(qrRoot, logoUrl, maskedName, fileName);
+      if (navigator.canShare?.({ files: [file] }) && navigator.share) {
+        await navigator.share({ files: [file] });
+        return;
+      }
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(file);
+      link.download = fileName;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+      button.textContent = "QR image downloaded";
+    } catch (error) {
+      if (error?.name !== "AbortError") {
+        button.textContent = "Unable to share QR image";
+        console.error("QR image sharing failed", error);
+      }
+    }
+    window.setTimeout(() => { button.textContent = original; }, 2400);
+  };
   const render = () => {
     const query = search.value.trim().toLocaleLowerCase();
     const filtered = members.filter(member =>
@@ -47,24 +108,8 @@
       share.className = "qr-share-button";
       share.textContent = "Share to Messenger";
       share.setAttribute("aria-label", `Share ${fullName(member)}'s GUFA profile`);
-      share.addEventListener("click", async () => {
-        const url = profileUrl(member);
-        const shareData = { url };
-        try {
-          if (navigator.share) {
-            await navigator.share(shareData);
-          } else if (navigator.clipboard?.writeText) {
-            await navigator.clipboard.writeText(url);
-            share.textContent = "Profile link copied";
-            window.setTimeout(() => { share.textContent = "Share to Messenger"; }, 2200);
-          } else {
-            window.prompt("Copy this GUFA member profile link:", url);
-          }
-        } catch (error) {
-          if (error?.name !== "AbortError") {
-            window.prompt("Copy this GUFA member profile link:", url);
-          }
-        }
+      share.addEventListener("click", () => {
+        shareQrImage(code, logo.src, maskedName(member), `GUFA-QR-${member.id}.png`, share);
       });
       card.append(codeFrame, name, label, share);
       grid.append(card);
