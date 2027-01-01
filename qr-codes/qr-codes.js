@@ -42,7 +42,7 @@
       card.append(codeFrame, name);
       grid.append(card);
       if (window.QRCode) {
-        new QRCode(code, {text:profileUrl(member),width:320,height:320,colorDark:"#050505",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
+        new QRCode(code, {text:profileUrl(member),width:420,height:420,colorDark:"#050505",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
       } else {
         code.textContent = "QR library unavailable";
       }
