@@ -108,8 +108,17 @@
     if (processing || selectedMember) return;
     processing = true;
     await stopScanner();
-    const match = /^GUFA\|([A-Za-z0-9-]+)$/.exec(decodedText.trim());
-    const member = match ? members.find(item => item.id === match[1]) : null;
+    const scannedValue = decodedText.trim();
+    const legacyMatch = /^GUFA\\|([A-Za-z0-9-]+)$/.exec(scannedValue);
+    let memberId = legacyMatch?.[1] || null;
+    if (!memberId) {
+      try {
+        const scannedUrl = new URL(scannedValue);
+        const profileMatch = /^\\/Lambaklad\\/profiles\\/([A-Za-z0-9-]+)\\/?$/.exec(scannedUrl.pathname);
+        memberId = profileMatch?.[1] || null;
+      } catch { /* Not a URL. */ }
+    }
+    const member = memberId ? members.find(item => item.id === memberId) : null;
     if (!member) {
       setMessage("QR code not recognized as a GUFA member code. Start scanning again.");
       processing = false;
