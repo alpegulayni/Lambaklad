@@ -130,23 +130,33 @@ function openCatchProtection(id,action){
  const op=opById(id);if(!op)return;
  activeCatchOperationId=id;activeCatchAction=action;
  const modalEl=document.getElementById('catch-operation-dialog');
- if(!modalEl){toast('Password popup is missing from this page. Refresh and try again.');return}
+ if(!modalEl){toast('Operation editor is unavailable. Refresh and try again.');return}
  if(modalEl.parentElement!==document.body)document.body.appendChild(modalEl);
  const auth=document.getElementById('catch-auth-section'),edit=document.getElementById('catch-edit-section'),remove=document.getElementById('catch-remove-section');
- auth.hidden=false;edit.hidden=true;remove.hidden=true;
+ auth.hidden=action==='edit';edit.hidden=action!=='edit';remove.hidden=true;
  document.getElementById('catch-auth-password').value='';
  document.getElementById('catch-auth-error').textContent='';
- document.getElementById('catch-auth-title').textContent=action==='edit'?'Authorize editing':'Authorize removal';
- document.getElementById('catch-auth-description').textContent=action==='edit'?'Enter the GUFA password to modify this fishing operation.':'Enter the GUFA password to continue removing this fishing operation.';
- const focusPassword=()=>{const field=document.getElementById('catch-auth-password');if(field){field.focus({preventScroll:true});field.select()}};
+ if(action==='edit'){
+  document.getElementById('catch-auth-title').textContent='Edit fishing operation';
+  document.getElementById('catch-auth-description').textContent='Update the fishing operation details and catch quantities.';
+  document.getElementById('edit-catch-date').value=op.date||'';
+  document.getElementById('edit-catch-location').value=op.location||'';
+  document.getElementById('edit-catch-recorder').value=op.recorder||'';
+  document.getElementById('edit-catch-remarks').value=op.remarks||'';
+  document.getElementById('catch-edit-lines').innerHTML='';
+  op.lines.forEach(line=>addEditCatchLine(line));
+ }else{
+  document.getElementById('catch-auth-title').textContent='Authorize removal';
+  document.getElementById('catch-auth-description').textContent='Enter the GUFA password to continue removing this fishing operation.';
+ }
+ const focusPassword=()=>{const field=document.getElementById('catch-auth-password');if(action==='remove'&&field){field.focus({preventScroll:true});field.select()}};
  try{
   if(window.bootstrap?.Modal){
    const modal=window.bootstrap.Modal.getOrCreateInstance(modalEl,{backdrop:'static',keyboard:true,focus:true});
-   modalEl.addEventListener('shown.bs.modal',focusPassword,{once:true});
+   if(action==='remove')modalEl.addEventListener('shown.bs.modal',focusPassword,{once:true});
    modal.show();
-   setTimeout(focusPassword,350);
+   if(action==='remove')setTimeout(focusPassword,350);
   }else{
-   // Bootstrap-styled fallback if the CDN JavaScript is unavailable.
    let backdrop=document.getElementById('catch-operation-backdrop');
    if(!backdrop){backdrop=document.createElement('div');backdrop.id='catch-operation-backdrop';backdrop.className='modal-backdrop fade';document.body.appendChild(backdrop)}
    backdrop.classList.add('show');modalEl.style.display='block';modalEl.removeAttribute('aria-hidden');modalEl.setAttribute('aria-modal','true');modalEl.setAttribute('role','dialog');modalEl.classList.add('show');document.body.classList.add('modal-open');focusPassword();
